@@ -1,0 +1,11 @@
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.parmoveDefs.eqenv	'a 1:HOL4.option.option 'b 2:-> 'a 1:HOL4.option.option 'b 2:-> 0:bool 2:-> 2:->
+HOL4.parmoveDefs.parmove	'a 'a 2:HOL4.pair.prod 1:HOL4.list.list 'a 1:HOL4.option.option 'a 1:HOL4.option.option 2:HOL4.pair.prod 1:HOL4.list.list 2:->
+HOL4.parmoveDefs.parsem	'a 'a 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 2:-> 'a 'b 2:-> 2:-> 2:->
+HOL4.parmoveDefs.seqsem	'a 'a 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 2:-> 'a 'b 2:-> 2:-> 2:->
+HOL4.parmoveDefs.windmill	'a 'a 2:HOL4.pair.prod 1:HOL4.list.list 0:bool 2:->
