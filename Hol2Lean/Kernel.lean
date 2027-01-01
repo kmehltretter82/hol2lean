@@ -1,6 +1,7 @@
 import Hol2Lean.Model
 
 namespace Hol2Lean
+open scoped SourceNames
 
 /-- Each theorem object carries its exact source obligations. The proof field
     is erased at runtime, even when a dictionary object is reused. -/
@@ -79,8 +80,38 @@ private theorem underBinder (v : Var) (a : Fact) (e : Equation a)
         (congrArg M.holds (M.unchanged w v x t dx flags.1 fresh)).mpr (H t ht)).trans
       (M.abstraction w v e.rhs hy).symm)
 
+abbrev Defs := List (Var × Definition)
+
+def definitionsSubst (ds : Defs) : Subst :=
+  {terms := ds.map fun (v,d) => (v,d.lhs)}
+
+private def validateBody (d : Definition) : Check Unit := do
+  unless d.body.freeVars.isEmpty do throw "expected closed constant definition"
+  unless d.body.params.all d.body.ty.vars.contains do throw "extra type variables in definition"
+
+/-- The simultaneous rule is substitution followed by discharge of the
+    instantiated equations. Every such equation evaluates by reflexivity. -/
+private def defineList (line : Nat) (ds : Defs) (p : Fact) : Check Fact := do
+  for (_,d) in ds do validateBody d
+  let σ := definitionsSubst ds
+  if ht : σ.typed then
+    if hp : (p.seq.goal :: p.seq.hyps).all (Term.typed []) then
+      let hs := (p.seq.hyps.map σ.term).eraseDups
+      if he : hs.all (fun t => t.typed [] && ds.any (fun e => t == e.2.lhs.eq e.2.body)) then
+        return ⟨line, ⟨[],σ.term p.seq.goal⟩, p.imports, fun M i w _ =>
+          underSubst p σ ht hp M i w fun t h =>
+            let ok := Bool.and_eq_true_iff.mp (List.all_eq_true.mp he t h)
+            (List.any_eq_true.mp ok.2).elim fun e witness =>
+              let eq := eq_of_beq witness.2
+              (congrArg (M.TrueAt w) eq).mpr
+                ((M.eq w e.2.lhs e.2.body (eq ▸ ok.1)).mpr rfl)⟩
+  throw "invalid simultaneous constant definition"
+
 inductive Rule where
   | external (s : Seq)
+  | defineConst (d : Definition)
+  | defineConstList (ds : Defs) (a : Fact)
+  | proveHyp (a b : Fact)
   | assume (p : Term)
   | refl (t : Term)
   | betaConv (t : Term)
@@ -94,8 +125,8 @@ inductive Rule where
   deriving Inhabited
 
 def Rule.parents : Rule → List Fact
-  | .sym a | .absThm _ a | .subst _ a => [a]
-  | .trans a b | .appThm a b | .eqMp a b | .deductAntisym a b => [a,b]
+  | .sym a | .absThm _ a | .subst _ a | .defineConstList _ a => [a]
+  | .trans a b | .appThm a b | .eqMp a b | .deductAntisym a b | .proveHyp a b => [a,b]
   | _ => []
 
 /-- This is both the rule checker used by the VM and a construction of
@@ -105,6 +136,17 @@ def Rule.check (r : Rule) (line : Nat) : Check Fact := do
   | .external s =>
     unless s.typed do throw "expected boolean sequent"
     return givenFact line s
+  | .defineConst d =>
+    validateBody d
+    equality line [] [] d.lhs d.body (fun _ _ _ _ => rfl)
+  | .defineConstList ds a => defineList line ds a
+  | .proveHyp a b =>
+    let remaining := without b.seq.hyps a.seq.goal
+    return ⟨line, ⟨union a.seq.hyps remaining, b.seq.goal⟩, union a.imports b.imports,
+      fun M i w H =>
+        let ha := a.valid M (fun t ht => i t (left _ ht)) w (fun t ht => H t (left _ ht))
+        b.valid M (fun t ht => i t (right _ ht)) w
+          (restore (fun t ht => H t (right _ ht)) ha)⟩
   | .assume p =>
     unless boolean p do throw "expected boolean assumption"
     return ⟨line, ⟨[p],p⟩, [], fun _ _ _ H => H p List.mem_cons_self⟩

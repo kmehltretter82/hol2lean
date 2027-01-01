@@ -2,6 +2,7 @@
 """Check the HOL4 fixture offline, optionally rebuilding the two upstream tools."""
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -17,6 +18,8 @@ OUT = ROOT / ".replay"
 FIX = ROOT / "experiments/list-export"
 ARTICLE = FIX / "hol4/listPilot.art"
 CHECK = FIX / "check"
+PACKAGES = ROOT / "experiments/opentheory"
+ARTICLES = json.loads((PACKAGES / "articles.json").read_text())
 OT = OUT / "opentheory"
 PIN = "4e7d25943446ff209fb627167b93567bd8c38118"
 LEAP = Path.home() / ".local/bin/leap"
@@ -103,6 +106,15 @@ def negatives():
     consumer = (ROOT / "Tests/Consumer.lean").read_text()
     with tempfile.TemporaryDirectory(dir=ROOT / "Tests", prefix="Withheld") as tmp:
         base = Path(tmp)
+        mismatch = base / "Mismatch.lean"
+        mismatch.write_text("""import Hol2Lean
+open Hol2Lean
+run_cmd do
+  let some (_,nilLaw) := Reference.targets.head? | throwError "missing target"
+  Lean.Elab.Command.liftCoreM (Bridge.certify ``APPEND_ASSOC nilLaw)
+""")
+        file_check("mismatched correspondence certificate", mismatch.relative_to(ROOT),
+                   rejection=r"declaration type mismatch[^\n]*APPEND_ASSOC")
         for i, name in enumerate(TARGETS):
             module = f"Tests.{base.name}.Public{i}"
             lines = [s for s in public if not s.endswith("." + name)]
@@ -144,42 +156,119 @@ def reference(tool, work):
     run("reference shortcut", *checker, shortcut, rejection="3 exported sequents also occur")
 
 
-def coverage(tool, work):
+def coverage(tool, work, library):
     repo = [tool, "--root-dir", work / "packages"]
     run("empty package repository", *repo, "init", quiet=True)
-    for name, count, digest in [
-        ("bool-def", 10, "c91af3859eeb7c9d4443c1a0c0995830ef608fd504880716efa25d5cd93ebcc3"),
-        ("axiom-extensionality", 1, "bce31a4a394df31716e9e6060fe2399557c597e5d935f7ff5f31dd66534ecd95"),
-    ]:
+    for article in ARTICLES:
+        if not library and article["scope"] != "standard":
+            continue
+        name, count = article["name"], article["exports"]
         src = OT / "data/theories" / name / (name + ".art")
-        require_hash(src, digest)
+        require_hash(src, article["sha256"])
         dst = work / (name + ".art")
         run("reference " + name, *repo, "info", "--manual-install", "--theorems",
             "-o", dst, "article:" + str(src), quiet=True)
         for path in (src, dst):
             require(path.read_bytes().splitlines().count(b"thm") == count, "Wrong package size")
         print(f"  {name} has {count} source and reference exports")
-    file_check("package coverage", "Tests/Coverage.lean")
+
+
+def export_table(packages, path):
+    with path.open("w", newline="", encoding="utf-8") as f:
+        table = csv.writer(f, lineterminator="\n")
+        table.writerow(["article", "exportLine", "declaration", "localSteps", "sharedSteps",
+                        "axiomFree", "choice", "axioms", "sourceObligations"])
+        for package in packages:
+            for e in package["exports"]:
+                table.writerow([package["package"], e["line"], e["declaration"], e["distinct"],
+                                e["distinct"] - e["new"], e["axiomFree"], e["choice"],
+                                " ".join(e["axioms"]), " ".join(e["needs"])])
+
+
+def profiles(library):
+    # Re-run the report writers under fresh module names even with cached proofs.
+    drivers = ["Profiles"]
+    if library:
+        for stage in ("Boolean", "Functions", "Numbers", "Lists", "Addition"):
+            run(stage + " proofs", LEAP, "build", "--wfail", "+Tests." + stage)
+        drivers.append("LibraryProfiles")
+    with tempfile.TemporaryDirectory(dir=ROOT / "Tests", prefix="Audit") as tmp:
+        for name in drivers:
+            path = Path(tmp) / (name + ".lean")
+            path.write_bytes((ROOT / "Tests" / path.name).read_bytes())
+            file_check("axiom profiles " + name, path.relative_to(ROOT))
+    rows = json.loads((OUT / "list-axioms.json").read_text())
+    lines = [edge[0] for edge in json.loads((OUT / "inventory.json").read_text())["edges"]]
+    require([row["line"] for row in rows] == lines and not any(r["choice"] for r in rows),
+            "Wrong list inference audit")
+    packages = json.loads((OUT / "packages.json").read_text())
+    if library:
+        packages.extend(json.loads((OUT / "library.json").read_text()))
+    expected = {a["name"]: a["exports"] for a in ARTICLES
+                if a["scope"] == "standard" or (library and a["scope"] == "library")}
+    require([p["package"] for p in packages] == list(expected), "Wrong package order")
+    summary = {}
+    for p in packages:
+        name, nodes, exports = p["package"], p["nodes"], p["exports"]
+        src = (PACKAGES if name in ("bool-def", "axiom-extensionality")
+               else OT / "data/theories" / name) / (name + ".art")
+        inference = {"defineConst", "defineConstList", "proveHyp", "axiom", "assume", "refl",
+                     "betaConv", "absThm", "appThm", "trans", "sym", "eqMp", "subst",
+                     "deductAntisym"}
+        commands = enumerate(src.read_text().splitlines(), 1)
+        require([(row["line"], row["rule"]) for row in nodes] ==
+                [(i, cmd) for i, cmd in commands if cmd in inference], f"Wrong inferences for {name}")
+        require(len(exports) == expected[name], f"Wrong export count for {name}")
+        require(sum(e["new"] for e in exports) == p["used"], f"Wrong DAG size for {name}")
+        for e in nodes + exports:
+            require(e["choice"] == ("Classical.choice" in e["axioms"]) and
+                    e["axiomFree"] == (not e["axioms"]), "Inconsistent axiom profile")
+        if name == "bool-def":
+            require(all(not e["needs"] for e in exports) and
+                    [e["line"] for e in exports if e["choice"]] == [789] and
+                    sum(e["axiomFree"] for e in exports) == 9, "Boolean definition drift")
+        if name == "axiom-extensionality":
+            require(exports[0]["needs"] == ["extensionality"], "Wrong extensionality obligations")
+        if name in ("bool-int", "bool-ext", "axiom-extensionality", "function-def"):
+            require(not any(e["choice"] for e in nodes + exports), f"Choice leakage in {name}")
+        summary[name] = dict(exports=len(exports), steps=len(nodes), used=p["used"],
+            reused=sum(e["distinct"] - e["new"] for e in exports),
+            links=sum(n["import"] is not None for n in nodes),
+            holChoice=sum("choice" in e["needs"] for e in exports),
+            choice=sum(e["choice"] for e in exports),
+            choiceSteps=sum(n["choice"] for n in nodes),
+            axiomFree=sum(e["axiomFree"] for e in exports))
+        print(f"  {name} {summary[name]}")
+    table = OUT / "exports.csv"
+    export_table(packages, table)
+    if library:
+        require(table.read_bytes() == (PACKAGES / "exports.csv").read_bytes(),
+                "Per-export dependency or axiom drift")
+    return summary
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--full", action="store_true", help="regenerate HOL4 and check OpenTheory")
     parser.add_argument("--coverage", action="store_true", help="test the pinned standard package")
+    parser.add_argument("--library", action="store_true", help="replay 11 standard articles and survey the next five")
     parser.add_argument("--scale", action="store_true", help="also check a 10,001-node proof")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     version, _ = run("Leap version", LEAP, "--version")
     require_hash(ARTICLE, (CHECK / "listPilot.txt").read_text().splitlines()[1].split()[1])
-    if args.full or args.coverage:
+    for article in ARTICLES:
+        if article["scope"] == "standard":
+            require_hash(PACKAGES / (article["name"] + ".art"), article["sha256"])
+    if args.full or args.coverage or args.library:
         tool = reference_tool()
         with tempfile.TemporaryDirectory(dir=OUT) as work:
             if args.full:
                 reference(tool, Path(work))
-            coverage(tool, Path(work))
+            coverage(tool, Path(work), args.library)
     run("proofs, signatures, consumer and negative controls", LEAP, "build", "--wfail",
         "+Hol2Lean", "+Tests.Signatures", "+Tests.Consumer", "+Tests.Reader",
-        "+Tests.WithoutReverse", "+Tests.Audit")
+        "+Tests.WithoutReverse", "+Tests.Audit", "+Tests.Bytes")
     # This file writes reports. Give it a fresh module name so a cache hit
     # cannot suppress its IO when .replay was removed between runs.
     with tempfile.TemporaryDirectory(dir=ROOT / "Tests", prefix="Inventory") as tmp:
@@ -188,11 +277,22 @@ def main():
         file_check("article inventory", driver.relative_to(ROOT))
     _, audit = file_check("transitive dependency audit", "Tests/Audit.lean")
     exports = verify_inventory(audit)
+    packages = profiles(args.library)
+    survey = {}
+    if args.library:
+        _, log = file_check("remaining package survey", "Tests/Survey.lean")
+        for article in ARTICLES:
+            if article["scope"] != "survey":
+                continue
+            name = article["name"]
+            m = re.search(rf"{re.escape(name)} (\d+)ms ([^\n]+)", log)
+            require(m, f"Missing survey for {name}")
+            survey[name] = dict(source=article["exports"], checked=0, ms=int(m[1]), blocker=m[2])
     negatives()
     if args.scale:
         file_check("synthetic proof", "Tests/Scale.lean")
-    result = dict(leap=version.strip(), exports=exports, consumer=proof_audit(audit, "consumer"),
-                  stages=measurements)
+    result = dict(leap=version.strip(), openTheory=PIN, packages=packages, exports=exports,
+                  consumer=proof_audit(audit, "consumer"), survey=survey, stages=measurements)
     (OUT / "results.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     print("All checks passed. See .replay/results.json")
 

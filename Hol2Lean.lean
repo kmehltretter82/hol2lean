@@ -1,4 +1,6 @@
-import Hol2Lean.Generated
+import Hol2Lean.Certificates
+import Hol2Lean.Audit
+import Hol2Lean.Data
 
 namespace Hol2Lean
 

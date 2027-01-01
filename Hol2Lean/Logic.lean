@@ -2,11 +2,18 @@ import Init
 
 namespace Hol2Lean
 
+-- String equality for source identifiers needs no order or classical decidability.
+namespace SourceNames
+scoped instance (priority := high) : BEq String := ⟨fun a b => decide (a = b)⟩
+end SourceNames
+open scoped SourceNames
+
 abbrev Check := Except String
 
 inductive Ty where
   | param (name : String)
   | bool
+  | nat
   | fn (dom ran : Ty)
   | list (elem : Ty)
   deriving DecidableEq, Inhabited
@@ -14,12 +21,13 @@ inductive Ty where
 def Ty.ofOp : String → List Ty → Check Ty
   | "bool", [] => .ok .bool
   | "->", [a,b] => .ok (.fn a b)
-  | "HOL4.list.list", [a] => .ok (.list a)
+  | "HOL4.list.list", [a] | "Data.List.list", [a] => .ok (.list a)
+  | "Number.Natural.natural", [] => .ok .nat
   | op, args => .error s!"expected supported type operator and arity, got {op}/{args.length}"
 
 def Ty.vars : Ty → List String
   | .param n => [n]
-  | .bool => []
+  | .bool | .nat => []
   | .fn a b => (a.vars ++ b.vars).eraseDups
   | .list a => a.vars
 
@@ -34,6 +42,7 @@ inductive Term where
   | free (v : Var)
   | bound (index : Nat) (ty : Ty)
   | const (name : String) (ty : Ty)
+  | defined (id : Nat) (args : List Ty) (rhs : Term)
   | app (f x : Term)
   | lam (dom : Ty) (body : Term)
   deriving DecidableEq, Inhabited
@@ -43,6 +52,7 @@ namespace Term
 def ty : Term → Ty
   | .free v => v.ty
   | .bound _ a | .const _ a => a
+  | .defined _ _ t => t.ty
   | .lam a t => .fn a t.ty
   | .app f _ => match f.ty with
     | .fn _ b => b
@@ -52,6 +62,8 @@ def ty : Term → Ty
 def constant (n : String) (t : Ty) : Check Term := do
   let ok := match n, t with
     | "=", .fn a (.fn b .bool) => a == b
+    | "select", .fn (.fn a .bool) b => a == b
+    | "Number.Natural.zero", .nat | "Number.Natural.suc", .fn .nat .nat => true
     | "HOL4.bool.T", .bool => true
     | "HOL4.bool.!", .fn (.fn _ .bool) .bool => true
     | "HOL4.bool./\\\\", .fn .bool (.fn .bool .bool)
@@ -72,12 +84,13 @@ def apply (f x : Term) : Check Term := do
 def freeVars : Term → List Var
   | .free v => [v]
   | .app f x => (f.freeVars ++ x.freeVars).eraseDups
-  | .lam _ b => b.freeVars
+  | .lam _ b | .defined _ _ b => b.freeVars
   | _ => []
 
 def params : Term → List String
   | .free v => v.ty.vars
   | .bound _ a | .const _ a => a.vars
+  | .defined _ _ t => t.ty.vars
   | .app f x => (f.params ++ x.params).eraseDups
   | .lam a b => (a.vars ++ b.params).eraseDups
 
@@ -85,6 +98,7 @@ def close (v : Var) (depth : Nat) : Term → Term
   | .free w => if v == w then .bound depth v.ty else .free w
   | .app f x => .app (close v depth f) (close v depth x)
   | .lam a b => .lam a (close v (depth+1) b)
+  | .defined i args t => .defined i args (close v depth t)
   | t => t
 
 def abstractVar (v : Var) (t : Term) := lam v.ty (close v 0 t)
@@ -94,6 +108,7 @@ def openAt (x : Term) (depth : Nat) : Term → Term
   | .bound i a => if i == depth then x else .bound i a
   | .app f y => .app (openAt x depth f) (openAt x depth y)
   | .lam a b => .lam a (openAt x (depth+1) b)
+  | .defined i args t => .defined i args (openAt x depth t)
   | t => t
 
 def eq (x y : Term) : Term :=
@@ -114,6 +129,7 @@ def Subst.ty (s : Subst) : Ty → Ty
   | .fn a b => .fn (s.ty a) (s.ty b)
   | .list a => .list (s.ty a)
   | .bool => .bool
+  | .nat => .nat
 
 /-- Look up a free variable *after* type instantiation. Images are simultaneous. -/
 def Subst.term (s : Subst) : Term → Term
@@ -122,8 +138,37 @@ def Subst.term (s : Subst) : Term → Term
     (s.terms.lookup w).getD (.free w)
   | .bound i a => .bound i (s.ty a)
   | .const n a => .const n (s.ty a)
+  | .defined i args t => .defined i (args.map s.ty) (s.term t)
   | .app f x => .app (s.term f) (s.term x)
   | .lam a b => .lam (s.ty a) (s.term b)
+
+/-- Match a declaration's type scheme, sharing assignments for repeated parameters. -/
+private def Ty.matchInstance : Ty → Ty → Subst → Check Subst
+  | .param n, a, σ => do
+    if let some b := σ.types.lookup n then
+      unless a == b do throw "inconsistent constant type arguments"
+      return σ
+    return {σ with types := (n,a) :: σ.types}
+  | .fn a b, .fn c d, σ => do b.matchInstance d (← a.matchInstance c σ)
+  | .list a, .list b, σ => a.matchInstance b σ
+  | .bool, .bool, σ => return σ
+  | .nat, .nat, σ => return σ
+  | _, _, _ => throw "expected instance of defined constant type"
+
+structure Definition where
+  name : String
+  id : Nat
+  body : Term
+  deriving Inhabited
+
+def Definition.lhs (d : Definition) : Term :=
+  .defined d.id (d.body.ty.vars.map Ty.param) d.body
+
+def Definition.instantiate (d : Definition) (a : Ty) : Check Term := do
+  let σ ← d.body.ty.matchInstance a {}
+  let inst := σ.term d.lhs
+  unless inst.ty == a do throw "incorrect defined constant instance"
+  return inst
 
 structure Seq where
   hyps : List Term

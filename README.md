@@ -1,6 +1,6 @@
 # hol2lean
 
-hol2lean reads a proof recorded by HOL4 in an OpenTheory article and produces theorems that Lean can check and use on ordinary lists. The pilot translates three list proofs. It requires the ten starting facts to have Lean proofs and preserves shared steps across the three results.
+hol2lean replays OpenTheory articles in Lean. It checks every inference, links each external sequent to an earlier export or a proved interpretation, and records the axiom dependencies of each declaration. The offline checks cover ten Boolean definitions, extensionality and three HOL4 list theorems. The larger suite checks 171 exports across 11 standard articles.
 
 ## Try it
 
@@ -10,7 +10,7 @@ With the offline Leap 4.36 launcher installed at `~/.local/bin/leap` and Python 
 python3 scripts/check.py
 ```
 
-This checks the [recorded article](experiments/list-export/hol4/listPilot.art), builds the reader and proofs, checks the independent signatures, audits dependencies, and runs the positive and negative tests. The command uses only `leap build` and `leap lean` for Lean work. The local launcher sets offline mode and disables stock artifacts on builds. The project needs only Init and Lean.
+This checks the [two standard articles](experiments/opentheory/) and the [recorded HOL4 article](experiments/list-export/hol4/listPilot.art), builds the reader and proofs, checks the independent signatures, audits dependencies, and runs the positive and negative tests. The command uses only `leap build` and `leap lean` for Lean work. The local launcher sets offline mode and disables stock artifacts on builds. The project needs only Init and Lean.
 
 For example, after building, import the three public declarations. Each takes the element type explicitly and requires a nonempty domain, as in HOL.
 
@@ -31,7 +31,20 @@ example {α : Type u} [Nonempty α] (xs ys zs : List α) :
 python3 scripts/check.py --full
 ```
 
-Use `--coverage` for the package test without rebuilding HOL4. Add `--scale` for a separate 10,001-step synthetic proof. Runs save the printable Lean derivation in `.replay/Generated.lean`, the graph in `.replay/inventory.json` and the audit, versions and measurements in `.replay/results.json`.
+Use `--coverage` to compare the two standard articles with the reference checker. Run `python3 scripts/check.py --library` to check the larger Boolean, function, natural number, list and addition examples. It fetches the pinned OpenTheory checkout if missing and reports the first blocker in five additional articles. Add `--scale` for a 10,001-step synthetic proof. Runs save the printable HOL4 derivation in `.replay/Generated.lean`, the graph in `.replay/inventory.json`, the summary and timings in `.replay/results.json`, and declaration profiles in `.replay/list-axioms.json`, `.replay/packages.json` and, for the extended run, `.replay/library.json`.
+
+## Import your own articles
+
+Give the [command-line importer](scripts/replay.py) explicit v6 articles in dependency order. Each file gets a new stack and dictionary. Definitions and checked exports carry over. The following commands illustrate the default policy and a stricter one.
+
+```sh
+python3 scripts/replay.py experiments/opentheory/bool-def.art experiments/opentheory/axiom-extensionality.art
+python3 scripts/replay.py --no-choice --out .replay/refl Tests/refl.art
+```
+
+The importer writes `Replay.lean` and `report.json` under `.replay/import` by default. It checks the generated declarations, audits every inference and export, and checks the standalone source again with Leap. The default allows `Classical.choice` only along paths marked by the HOL choice principle or `select`. The stricter flag rejects any such Lean dependency, including the conditional definition in `bool-def`.
+
+For embedding, [Library.compile](Hol2Lean/Package.lean) accepts a label and article text and returns an extended library and a package. Start with `Library.standard`, which provides proofs for the raw extensionality and selection sequents. The optional [data interpretations](Hol2Lean/Data.lean) add four proved assumptions over Lean inductive types. The HOL4 list fixture uses a separate import table and dependency schedule. The [format notes](experiments/opentheory/) explain generated names and report fields.
 
 [Results and trust boundaries](RESULTS.md) · [Reviewed inventory](experiments/list-export/check/inventory.json) · [Implementation plan](PLAN.md)
 

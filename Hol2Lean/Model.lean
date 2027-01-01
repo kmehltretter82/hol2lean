@@ -10,6 +10,7 @@ def Term.typed (ctx : List Ty) : Term → Bool
   | .lam a t => typed (a :: ctx) t
   | .app f x => typed ctx f && typed ctx x && (f.apply x).isOk
   | .const n a => (constant n a).isOk
+  | .defined _ _ t => t.typed ctx
 
 def Seq.typed (s : Seq) : Bool :=
   (s.goal :: s.hyps).all (fun t => t.typed [] && t.ty == .bool)
@@ -41,6 +42,7 @@ def Algebra.eval (A : Algebra) (w : A.World) (ρ : Nat → A.Value) : Term → A
   | .free v => A.free w v
   | .bound i _ => ρ i
   | .const n a => A.symbol w n a
+  | .defined _ _ t => A.eval w ρ t
   | .app f x => A.apply (A.eval w ρ f) (A.eval w ρ x)
   | .lam a t => A.lambda w a (fun x => A.eval w (pushVal x ρ) t)
 
@@ -56,6 +58,7 @@ private theorem Algebra.agree (A : Algebra) (w : A.World) :
       (∀ i, i < ctx.length → ρ i = σ i) → A.eval w ρ t = A.eval w σ t
   | .free _, _, _, _, _, _ => rfl
   | .const _ _, _, _, _, _, _ => rfl
+  | .defined _ _ t, ctx, ρ, σ, h, e => A.agree w t ctx ρ σ h e
   | .bound i _, _, _, _, h, e =>
     (List.getElem?_eq_some_iff.mp (eq_of_beq h)).elim fun hi _ => e i hi
   | .app f x, ctx, ρ, σ, h, e =>
@@ -78,6 +81,7 @@ private theorem Algebra.openEval (A : Algebra) (w : A.World) (x : Term) (hx : x.
       A.eval w ρ (Term.openAt x k b) = A.eval w σ b
   | .free _, _, _, _, _ => rfl
   | .const _ _, _, _, _, _ => rfl
+  | .defined _ _ t, k, ρ, σ, h => A.openEval w x hx t k ρ σ h
   | .bound i a, k, ρ, _, h =>
     if e : i == k then
       (congrArg (A.eval w ρ) (ite_eq_left e : (if i == k then x else .bound i a) = x)).trans
@@ -141,6 +145,7 @@ private theorem closeEval (M : Model) (w : M.World) (v : Var) (x : M.Value)
   | .bound i _, _, _, _, h, _, eqs =>
     (List.getElem?_eq_some_iff.mp (eq_of_beq h)).elim fun hi _ => eqs i hi
   | .const n a, _, _, _, _, _, _ => (M.updateSymbol w v x n a dx).symm
+  | .defined _ _ t, ctx, ρ, σ, h, atX, eqs => M.closeEval w v x dx t ctx ρ σ h atX eqs
   | .app f u, ctx, ρ, σ, h, atX, eqs =>
     let ok := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1
     let res := congr (congrArg M.apply (M.closeEval w v x dx f ctx ρ σ ok.1 atX eqs))
@@ -156,6 +161,7 @@ private theorem closeFresh (v : Var) :
   | .free _, _, h => ite_eq_right (fun e => h (List.mem_singleton.mpr (eq_of_beq e)))
   | .bound _ _, _, _ => rfl
   | .const _ _, _, _ => rfl
+  | .defined i args t, k, h => congrArg (Term.defined i args) (closeFresh v t k h)
   | .app f x, k, h =>
     let l := closeFresh v f k (fun e => h (List.mem_eraseDups.mpr (List.mem_append_left _ e)))
     let r := closeFresh v x k (fun e => h (List.mem_eraseDups.mpr (List.mem_append_right _ e)))
@@ -206,6 +212,7 @@ private theorem reindexEval (M : Model) (w : M.World) (σ : Subst) (h : σ.typed
       (imageTyped σ h {v with ty := σ.ty v.ty})).symm
   | .bound _ _, _ => rfl
   | .const n a, _ => M.symbolSubst w σ n a h
+  | .defined _ _ t, ρ => M.reindexEval w σ h t ρ
   | .app f x, ρ =>
     let res := congr (congrArg M.apply (M.reindexEval w σ h f ρ)) (M.reindexEval w σ h x ρ)
     res
@@ -224,6 +231,12 @@ def AllAt (M : Model) (w : M.World) (hs : List Term) :=
 
 def Valid (M : Model) (s : Seq) :=
   ∀ w, M.AllAt w s.hyps → M.TrueAt w s.goal
+
+/-- Definitions are transparent abbreviations. No model extension axiom is needed,
+    even at a polymorphic instance or under a binder. -/
+theorem definition (M : Model) (d : Definition) (σ : Subst) (w : M.World)
+    (ρ : Nat → M.Value) :
+    M.eval w ρ (σ.term d.lhs) = M.eval w ρ (σ.term d.body) := rfl
 
 end Model
 

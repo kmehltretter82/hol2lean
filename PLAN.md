@@ -4,8 +4,9 @@
 
 The [checked-in article](experiments/list-export/hol4/listPilot.art) now replays offline.
 [Results and trust boundaries](RESULTS.md) records the measurements and scope of the soundness theorem.
-The sections below retain the original goals and acceptance criteria. The next package work is
-support for Boolean definitions and symbol mapping.
+The sections below retain the original goals and acceptance criteria. The [standard library replay](experiments/opentheory/) now covers Boolean definitions, functions,
+natural number theorems, list append and addition. The next foundational task is
+conservative type definitions with `defineTypeOp`.
 
 ## What the pilot tells us
 

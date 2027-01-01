@@ -1,7 +1,11 @@
 import Hol2Lean.Kernel
-import Std.Data.HashMap.Basic
+import Std.Data.HashMap.Raw
 
 namespace Hol2Lean
+
+open scoped SourceNames
+
+local instance (priority := high) : BEq Int := ⟨fun a b => decide (a = b)⟩
 
 inductive Token where
   | num (k : Int)
@@ -16,7 +20,8 @@ structure Command where
 def commands := ["version", "typeOp", "opType", "varType", "const", "constTerm",
   "var", "varTerm", "absTerm", "appTerm", "nil", "cons", "def", "ref", "remove",
   "axiom", "assume", "refl", "betaConv", "sym", "trans", "appThm", "absThm",
-  "eqMp", "deductAntisym", "subst", "thm"]
+  "eqMp", "deductAntisym", "subst", "thm", "defineConst", "pop", "proveHyp",
+  "defineConstList", "hdTl"]
 
 -- Retain canonical escapes to distinguish a literal dot from a namespace separator.
 private def validName : List Char → Bool
@@ -25,11 +30,13 @@ private def validName : List Char → Bool
   | '\\' :: [] | '"' :: _ => false
   | _ :: cs => validName cs
 
-private def globalName : List Char → Bool
-  | [] => true
-  | '\\' :: _ :: cs => globalName cs
-  | '.' :: _ => false
-  | _ :: cs => globalName cs
+-- Dot and backslash are single ASCII bytes and cannot occur in a UTF-8 continuation.
+private def globalName (n : String) : Bool := scan false n.toUTF8.data.toList
+where
+  scan : Bool → List UInt8 → Bool
+    | escaped, [] => !escaped
+    | true, _ :: cs => scan false cs
+    | false, c :: cs => decide (c.toNat ≠ 46) && scan (decide (c.toNat = 92)) cs
 
 def decodeToken (raw : String) : Check Token := do
   if let some k := raw.toInt? then
@@ -76,7 +83,7 @@ def Obj.asSubst : Obj → Check Subst
   | .objs [.objs tys, .objs tms] => do
     let types ← tys.mapM fun pair => do
       let .objs [.name n, .ty a] := pair | throw "expected name/type pair"
-      unless globalName n.toList do throw "expected global type variable"
+      unless globalName n do throw "expected global type variable"
       return (n,a)
     let terms ← tms.mapM fun pair => do
       let .objs [.var v, .term t] := pair | throw "expected variable/term pair"
@@ -100,7 +107,10 @@ structure Export where
 
 structure Machine where
   stack : List Obj := []
-  dict : Std.HashMap Int Obj := {}
+  -- Start with a fixed power of two. The generic capacity rounding proof
+  -- in Lean 4.36 uses classical decidability.
+  dict : Std.HashMap.Raw Int Obj := ⟨⟨0, Array.replicate 16 .nil⟩⟩
+  definitions : List Definition := []
   depth : Nat := 0
   tokens : Nat := 0
   nodes : Array Node := #[]
@@ -167,10 +177,47 @@ private def operands (op : String) : VM Rule := do
     let a ← proof
     match op with
     | "trans" => return .trans a b
+    | "proveHyp" => return .proveHyp a b
     | "appThm" => return .appThm a b
     | "eqMp" => return .eqMp a b
     | "deductAntisym" => return .deductAntisym a b
     | _ => throw "expected inference command"
+
+private def record (c : Command) (r : Rule) : VM Unit := do
+  let p ← liftM (r.check c.line)
+  modify fun m => {m with nodes := m.nodes.push ⟨p,r,c.raw⟩}
+  push (.proof p)
+
+private def primitive (n : String) : Bool :=
+  ["Number.Natural.zero", "Number.Natural.suc", "Data.List.[]", "Data.List.::",
+   "=", "select", "HOL4.bool.T", "HOL4.bool.!", "HOL4.bool./\\\\", "HOL4.min.==>",
+   "HOL4.list.NIL", "HOL4.list.CONS", "HOL4.list.REVERSE", "HOL4.list.APPEND"].contains n
+
+private def fresh (n : String) (body : Term) : VM Definition := do
+  let ds := (← get).definitions
+  if primitive n || ds.any (·.name == n) then throw s!"constant already defined: {n}"
+  let d : Definition := ⟨n,ds.length,body⟩
+  modify fun m => {m with definitions := d :: ds}
+  return d
+
+private def defineMany (c : Command) : VM Unit := do
+  let a ← proof
+  let mut eqs := []
+  for h in a.seq.hyps do
+    let (.free v,rhs) ← liftM h.sides | throw "expected a variable on the left"
+    if (eqs.map Prod.fst).contains v then throw "repeated definition variable"
+    eqs := (v,rhs) :: eqs
+  unless a.seq.goal.freeVars.all (eqs.map Prod.fst).contains do
+    throw "additional free variable in definition theorem"
+  let mut ds : Defs := []
+  for pair in ← list do
+    let .objs [.name n,.var v] := pair | throw "expected name/variable pair"
+    let some rhs := eqs.lookup v | throw "definition variable missing from assumptions"
+    eqs := eqs.filter (·.1 != v)
+    ds := (v,← fresh n rhs) :: ds
+  unless eqs.isEmpty do throw "additional assumptions in definition theorem"
+  push (.objs (ds.reverse.map fun e => .const e.2.name))
+  record c (.defineConstList ds.reverse a)
 
 private def step (c : Command) : VM Unit := do
   match c.token with
@@ -180,6 +227,11 @@ private def step (c : Command) : VM Unit := do
     | "version" =>
       unless (← get).tokens == 1 && (← number) == 6 do throw "expected initial version 6"
     | "nil" => push (.objs [])
+    | "pop" => discard (pop "object")
+    | "hdTl" =>
+      let x :: xs ← list | throw "expected nonempty list"
+      push x
+      push (.objs xs)
     | "cons" =>
       let xs ← list
       push (.objs ((← pop "object") :: xs))
@@ -199,17 +251,33 @@ private def step (c : Command) : VM Unit := do
       push (.ty (← liftM (Ty.ofOp n args)))
     | "varType" =>
       let n ← name
-      unless globalName n.toList do throw "expected global type variable"
+      unless globalName n do throw "expected global type variable"
       push (.ty (.param n))
-    | "const" => push (.const (← name))
+    | "defineConstList" => defineMany c
+    | "defineConst" =>
+      let body ← term
+      let n ← name
+      let d ← fresh n body
+      push (.const n)
+      record c (.defineConst d)
+    | "const" =>
+      let n ← name
+      unless primitive n || (← get).definitions.any (·.name == n) do
+        throw s!"unknown constant {n}"
+      push (.const (match n with
+        | "Data.List.[]" => "HOL4.list.NIL"
+        | "Data.List.::" => "HOL4.list.CONS"
+        | _ => n))
     | "constTerm" =>
       let t ← typeObj
       let .const n ← pop "constant" | throw "expected constant"
-      push (.term (← liftM (Term.constant n t)))
+      if let some d := (← get).definitions.find? (·.name == n) then
+        push (.term (← liftM (d.instantiate t)))
+      else push (.term (← liftM (Term.constant n t)))
     | "var" =>
       let a ← typeObj
       let n ← name
-      unless globalName n.toList do throw "expected global term variable"
+      unless globalName n do throw "expected global term variable"
       push (.var ⟨n, a⟩)
     | "varTerm" => push (.term (.free (← var)))
     | "absTerm" =>
@@ -223,14 +291,10 @@ private def step (c : Command) : VM Unit := do
       let a ← proof
       unless a.seq.same s do throw "expected matching hypotheses and conclusion"
       modify fun m => {m with exports := m.exports.push ⟨c.line,a⟩}
-    | _ =>
-      let r ← operands cmd
-      let p ← liftM (r.check c.line)
-      modify fun m => {m with nodes := m.nodes.push ⟨p,r,cmd⟩}
-      push (.proof p)
+    | _ => record c (← operands cmd)
 
-private def runMachine (cs : Array Command) : Check Machine := do
-  let mut m : Machine := {}
+private def runMachine (cs : Array Command) (ds : List Definition) : Check Machine := do
+  let mut m : Machine := {definitions := ds}
   for c in cs do
     let (_,m') ← (step c m).mapError (s!"line {c.line} ({c.raw}): " ++ ·)
     m := {m' with tokens := m.tokens + 1}
@@ -251,7 +315,8 @@ private def finish : Check Machine → Check Machine
   | .error err => .error err
   | .ok m => if m.linked then .ok m else .error "unrecorded export dependency"
 
-def execute (cs : Array Command) : Check Machine := finish (runMachine cs)
+def execute (cs : Array Command) (ds : List Definition := []) : Check Machine :=
+  finish (runMachine cs ds)
 
 private theorem linked_of_success : ∀ (r : Check Machine) (m : Machine),
     finish r = .ok m → m.linked = true
@@ -264,14 +329,16 @@ private theorem linked_of_success : ∀ (r : Check Machine) (m : Machine),
 
 /-- For any decoded program, in any model of the extensional typed lambda
     calculus satisfying its external sequents, every exported sequent is valid. -/
-theorem execute_sound (cs : Array Command) (m : Machine) (run : execute cs = .ok m)
+theorem execute_sound (cs : Array Command) (m : Machine) {ds : List Definition}
+    (run : execute cs ds = .ok m)
     (M : Model) (imports : Inputs M m.assumptions) :
     ∀ e ∈ m.exports.toList, M.Valid e.proof.seq :=
   fun e he => e.proof.valid M fun s hs =>
-    let links := linked_of_success (runMachine cs) m run
+    let links := linked_of_success (runMachine cs ds) m run
     let used := List.all_eq_true.mp links e he
     imports s (List.contains_iff_mem.mp (List.all_eq_true.mp used s hs))
 
-def readArticle (input : String) : Check Machine := decode input >>= execute
+def readArticle (input : String) (ds : List Definition := []) : Check Machine :=
+  decode input >>= fun cs => execute cs ds
 
 end Hol2Lean

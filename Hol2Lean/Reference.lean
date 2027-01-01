@@ -25,6 +25,27 @@ private def allT (n : String) (a : Ty) (f : Term → Term) :=
 local infixl:80 " ⬝ₕ " => Term.app
 local infix:60 " ≐ " => Term.eq
 
+/-- The two primitive sequents in OpenTheory's Term.sml, before any
+    defined Boolean constants are available. -/
+private def rawTrue :=
+  let i := bind "p" bool id
+  i ≐ i
+
+private def rawAll (a : Ty) :=
+  bind "P" (fn a bool) fun p => p ≐ (bind "z" a fun _ => rawTrue)
+
+def eta : Seq := ⟨[], rawAll (fn A B) ⬝ₕ
+  (bind "f" (fn A B) fun f => (bind "x" A fun x => f ⬝ₕ x) ≐ f)⟩
+
+def selection : Seq :=
+  let both := bind "p" bool fun p => bind "q" bool fun q =>
+    (bind "f" binary fun f => f ⬝ₕ p ⬝ₕ q) ≐
+      (bind "g" binary fun g => g ⬝ₕ rawTrue ⬝ₕ rawTrue)
+  let implies := bind "p" bool fun p => bind "q" bool fun q => (both ⬝ₕ p ⬝ₕ q) ≐ p
+  let sel := const "select" (fn (fn A bool) A)
+  ⟨[],rawAll (fn A bool) ⬝ₕ (bind "R" (fn A bool) fun r =>
+    rawAll A ⬝ₕ (bind "x" A fun x => implies ⬝ₕ (r ⬝ₕ x) ⬝ₕ (r ⬝ₕ (sel ⬝ₕ r))))⟩
+
 private def logic : List Term := [
   top,
   allT "p" bool fun p => (allT "x" A fun _ => p) ≐ p,

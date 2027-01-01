@@ -1,0 +1,98 @@
+[
+  {
+    "name": "bool-def",
+    "scope": "standard",
+    "exports": 10,
+    "sha256": "c91af3859eeb7c9d4443c1a0c0995830ef608fd504880716efa25d5cd93ebcc3"
+  },
+  {
+    "name": "axiom-extensionality",
+    "scope": "standard",
+    "exports": 1,
+    "sha256": "bce31a4a394df31716e9e6060fe2399557c597e5d935f7ff5f31dd66534ecd95"
+  },
+  {
+    "name": "axiom-choice",
+    "scope": "library",
+    "exports": 1,
+    "sha256": "49bd8e7d581ed0b425e817d7610f64c18136a4a8f84d15f4d4edc67c62662297"
+  },
+  {
+    "name": "bool-int",
+    "scope": "library",
+    "exports": 82,
+    "sha256": "a31bbea0ecf5a4fda38d7cc4504d8944fa85b381582fe4b0adf1a5f3c14f00a6"
+  },
+  {
+    "name": "bool-ext",
+    "scope": "library",
+    "exports": 2,
+    "sha256": "62cb8c488437ba8195cc56362f9f8c6a562f6488fc5b595f9f66d9453e40a907"
+  },
+  {
+    "name": "bool-class",
+    "scope": "library",
+    "exports": 41,
+    "sha256": "c60f857503da4457fe5b3d5e2685e5009196afa090d1994430de16e23e496c84"
+  },
+  {
+    "name": "function-def",
+    "scope": "library",
+    "exports": 8,
+    "sha256": "e7e2d6ff17017a3c2f34a5f83d8524576dc571ad9e89e2a930fd5a334fe46ee8"
+  },
+  {
+    "name": "function-thm",
+    "scope": "library",
+    "exports": 18,
+    "sha256": "7f67b9a7cbc4e500779b5dadb9e5b8afd8164051158d3ae7321965c15baf3f91"
+  },
+  {
+    "name": "natural-thm",
+    "scope": "library",
+    "exports": 2,
+    "sha256": "e84f39445eab74bf3f0e8337137d2436c92218d4162fb6720ac68b008d4f01d4"
+  },
+  {
+    "name": "list-append-def",
+    "scope": "library",
+    "exports": 4,
+    "sha256": "92c32f2434f9413168c7697c76654cf5571558a88a65c881189351977b739248"
+  },
+  {
+    "name": "natural-add-def",
+    "scope": "library",
+    "exports": 2,
+    "sha256": "2ee10e584d8c7fb0fc5aac97a6fa6c972471e98e974c8cb65b199b7a352f2610"
+  },
+  {
+    "name": "axiom-infinity",
+    "scope": "survey",
+    "exports": 1,
+    "sha256": "da6f159822e1c41d7ce6941bba81b5333141f82b4109f8215d3372444560f453"
+  },
+  {
+    "name": "natural-def",
+    "scope": "survey",
+    "exports": 3,
+    "sha256": "1b701642a990d26bfa774df576b6092e52a1d11e005e681ef55b7121fd4b1c52"
+  },
+  {
+    "name": "list-def",
+    "scope": "survey",
+    "exports": 2,
+    "sha256": "d9760a2f5943354a98ea771a11f19e9f3c52d9e780d52b9b2135a4ff33975645"
+  },
+  {
+    "name": "list-append-thm",
+    "scope": "survey",
+    "exports": 18,
+    "sha256": "d274e55c55097e07512c323833499ff4765d207abd9b8af9c8d64f6fe7698457"
+  },
+  {
+    "name": "natural-add-thm",
+    "scope": "survey",
+    "exports": 35,
+    "sha256": "3ab4b65fe6a8e562b5f489ad5e5e757526c49b3f9bd47940dca086e00373995c"
+  }
+]

@@ -1,0 +1,172 @@
+article,exportLine,declaration,localSteps,sharedSteps,axiomFree,choice,axioms,sourceObligations
+bool-def,186,Hol2Lean.Replay.p0e186,1,0,True,False,,
+bool-def,335,Hol2Lean.Replay.p0e335,1,0,True,False,,
+bool-def,347,Hol2Lean.Replay.p0e347,1,0,True,False,,
+bool-def,383,Hol2Lean.Replay.p0e383,1,0,True,False,,
+bool-def,408,Hol2Lean.Replay.p0e408,1,0,True,False,,
+bool-def,420,Hol2Lean.Replay.p0e420,1,0,True,False,,
+bool-def,484,Hol2Lean.Replay.p0e484,1,0,True,False,,
+bool-def,551,Hol2Lean.Replay.p0e551,1,0,True,False,,
+bool-def,643,Hol2Lean.Replay.p0e643,1,0,True,False,,
+bool-def,789,Hol2Lean.Replay.p0e789,1,0,False,True,propext Classical.choice Quot.sound,
+axiom-extensionality,361,Hol2Lean.Replay.p1e361,13,0,False,False,propext Quot.sound,extensionality
+axiom-choice,666,Hol2Lean.Replay.p2e666,45,0,False,True,propext Classical.choice Quot.sound,choice
+bool-int,104,Hol2Lean.Replay.p3e104,4,0,False,False,propext Quot.sound,
+bool-int,1305,Hol2Lean.Replay.p3e1305,183,4,False,False,propext Quot.sound,
+bool-int,1823,Hol2Lean.Replay.p3e1823,209,152,False,False,propext Quot.sound,
+bool-int,1916,Hol2Lean.Replay.p3e1916,24,15,False,False,propext Quot.sound,
+bool-int,2200,Hol2Lean.Replay.p3e2200,186,158,False,False,propext Quot.sound,
+bool-int,2625,Hol2Lean.Replay.p3e2625,175,138,False,False,propext Quot.sound,
+bool-int,3273,Hol2Lean.Replay.p3e3273,269,185,False,False,propext Quot.sound,
+bool-int,3549,Hol2Lean.Replay.p3e3549,206,176,False,False,propext Quot.sound,
+bool-int,4210,Hol2Lean.Replay.p3e4210,273,202,False,False,propext Quot.sound,
+bool-int,4749,Hol2Lean.Replay.p3e4749,238,165,False,False,propext Quot.sound,
+bool-int,4939,Hol2Lean.Replay.p3e4939,181,159,False,False,propext Quot.sound,
+bool-int,5047,Hol2Lean.Replay.p3e5047,157,147,False,False,propext Quot.sound,
+bool-int,5256,Hol2Lean.Replay.p3e5256,185,160,False,False,propext Quot.sound,
+bool-int,5474,Hol2Lean.Replay.p3e5474,209,185,False,False,propext Quot.sound,
+bool-int,5536,Hol2Lean.Replay.p3e5536,110,105,False,False,propext Quot.sound,
+bool-int,5595,Hol2Lean.Replay.p3e5595,184,179,False,False,propext Quot.sound,
+bool-int,5802,Hol2Lean.Replay.p3e5802,214,190,False,False,propext Quot.sound,
+bool-int,5937,Hol2Lean.Replay.p3e5937,191,175,False,False,propext Quot.sound,
+bool-int,6122,Hol2Lean.Replay.p3e6122,188,162,False,False,propext Quot.sound,
+bool-int,6851,Hol2Lean.Replay.p3e6851,285,214,False,False,propext Quot.sound,
+bool-int,7101,Hol2Lean.Replay.p3e7101,215,179,False,False,propext Quot.sound,
+bool-int,7323,Hol2Lean.Replay.p3e7323,285,259,False,False,propext Quot.sound,
+bool-int,7521,Hol2Lean.Replay.p3e7521,215,192,False,False,propext Quot.sound,
+bool-int,7732,Hol2Lean.Replay.p3e7732,268,243,False,False,propext Quot.sound,
+bool-int,7907,Hol2Lean.Replay.p3e7907,37,22,False,False,propext Quot.sound,
+bool-int,8228,Hol2Lean.Replay.p3e8228,245,205,False,False,propext Quot.sound,
+bool-int,8478,Hol2Lean.Replay.p3e8478,245,214,False,False,propext Quot.sound,
+bool-int,8537,Hol2Lean.Replay.p3e8537,33,28,False,False,propext Quot.sound,
+bool-int,8690,Hol2Lean.Replay.p3e8690,30,19,False,False,propext Quot.sound,
+bool-int,8957,Hol2Lean.Replay.p3e8957,182,158,False,False,propext Quot.sound,
+bool-int,9053,Hol2Lean.Replay.p3e9053,129,119,False,False,propext Quot.sound,
+bool-int,9473,Hol2Lean.Replay.p3e9473,196,159,False,False,propext Quot.sound,
+bool-int,9965,Hol2Lean.Replay.p3e9965,295,234,False,False,propext Quot.sound,
+bool-int,10129,Hol2Lean.Replay.p3e10129,141,130,False,False,propext Quot.sound,
+bool-int,10457,Hol2Lean.Replay.p3e10457,171,129,False,False,propext Quot.sound,
+bool-int,11114,Hol2Lean.Replay.p3e11114,317,234,False,False,propext Quot.sound,
+bool-int,11220,Hol2Lean.Replay.p3e11220,303,293,False,False,propext Quot.sound,
+bool-int,11751,Hol2Lean.Replay.p3e11751,314,244,False,False,propext Quot.sound,
+bool-int,11893,Hol2Lean.Replay.p3e11893,329,310,False,False,propext Quot.sound,
+bool-int,12673,Hol2Lean.Replay.p3e12673,321,234,False,False,propext Quot.sound,
+bool-int,13459,Hol2Lean.Replay.p3e13459,326,235,False,False,propext Quot.sound,
+bool-int,14750,Hol2Lean.Replay.p3e14750,396,237,False,False,propext Quot.sound,
+bool-int,15498,Hol2Lean.Replay.p3e15498,343,245,False,False,propext Quot.sound,
+bool-int,15634,Hol2Lean.Replay.p3e15634,396,381,False,False,propext Quot.sound,
+bool-int,15770,Hol2Lean.Replay.p3e15770,326,311,False,False,propext Quot.sound,
+bool-int,16549,Hol2Lean.Replay.p3e16549,242,176,False,False,propext Quot.sound,
+bool-int,17591,Hol2Lean.Replay.p3e17591,359,236,False,False,propext Quot.sound,
+bool-int,18271,Hol2Lean.Replay.p3e18271,244,177,False,False,propext Quot.sound,
+bool-int,19336,Hol2Lean.Replay.p3e19336,366,237,False,False,propext Quot.sound,
+bool-int,19895,Hol2Lean.Replay.p3e19895,244,182,False,False,propext Quot.sound,
+bool-int,20031,Hol2Lean.Replay.p3e20031,366,351,False,False,propext Quot.sound,
+bool-int,20167,Hol2Lean.Replay.p3e20167,244,229,False,False,propext Quot.sound,
+bool-int,21029,Hol2Lean.Replay.p3e21029,411,299,False,False,propext Quot.sound,
+bool-int,21681,Hol2Lean.Replay.p3e21681,311,239,False,False,propext Quot.sound,
+bool-int,22653,Hol2Lean.Replay.p3e22653,366,244,False,False,propext Quot.sound,
+bool-int,23281,Hol2Lean.Replay.p3e23281,244,178,False,False,propext Quot.sound,
+bool-int,23417,Hol2Lean.Replay.p3e23417,366,351,False,False,propext Quot.sound,
+bool-int,23553,Hol2Lean.Replay.p3e23553,311,296,False,False,propext Quot.sound,
+bool-int,24415,Hol2Lean.Replay.p3e24415,413,303,False,False,propext Quot.sound,
+bool-int,26125,Hol2Lean.Replay.p3e26125,517,303,False,False,propext Quot.sound,
+bool-int,26393,Hol2Lean.Replay.p3e26393,151,124,False,False,propext Quot.sound,
+bool-int,26892,Hol2Lean.Replay.p3e26892,220,159,False,False,propext Quot.sound,
+bool-int,27373,Hol2Lean.Replay.p3e27373,215,162,False,False,propext Quot.sound,
+bool-int,28147,Hol2Lean.Replay.p3e28147,338,236,False,False,propext Quot.sound,
+bool-int,28934,Hol2Lean.Replay.p3e28934,333,234,False,False,propext Quot.sound,
+bool-int,29419,Hol2Lean.Replay.p3e29419,224,163,False,False,propext Quot.sound,
+bool-int,30222,Hol2Lean.Replay.p3e30222,348,240,False,False,propext Quot.sound,
+bool-int,30854,Hol2Lean.Replay.p3e30854,333,249,False,False,propext Quot.sound,
+bool-int,31278,Hol2Lean.Replay.p3e31278,299,244,False,False,propext Quot.sound,
+bool-int,31983,Hol2Lean.Replay.p3e31983,344,245,False,False,propext Quot.sound,
+bool-int,34824,Hol2Lean.Replay.p3e34824,1017,647,False,False,propext Quot.sound,
+bool-int,34930,Hol2Lean.Replay.p3e34930,256,246,False,False,propext Quot.sound,
+bool-int,35922,Hol2Lean.Replay.p3e35922,437,311,False,False,propext Quot.sound,
+bool-int,36218,Hol2Lean.Replay.p3e36218,180,145,False,False,propext Quot.sound,
+bool-int,36544,Hol2Lean.Replay.p3e36544,266,223,False,False,propext Quot.sound,
+bool-int,36680,Hol2Lean.Replay.p3e36680,256,241,False,False,propext Quot.sound,
+bool-int,36811,Hol2Lean.Replay.p3e36811,437,422,False,False,propext Quot.sound,
+bool-int,37368,Hol2Lean.Replay.p3e37368,178,133,False,False,propext Quot.sound,
+bool-int,37823,Hol2Lean.Replay.p3e37823,265,214,False,False,propext Quot.sound,
+bool-int,38256,Hol2Lean.Replay.p3e38256,182,135,False,False,propext Quot.sound,
+bool-int,38320,Hol2Lean.Replay.p3e38320,56,48,False,False,propext Quot.sound,
+bool-int,39734,Hol2Lean.Replay.p3e39734,364,206,False,False,propext Quot.sound,
+bool-ext,1579,Hol2Lean.Replay.p4e1579,189,0,False,False,propext Quot.sound,extensionality
+bool-ext,2094,Hol2Lean.Replay.p4e2094,257,179,False,False,propext Quot.sound,extensionality
+bool-class,4963,Hol2Lean.Replay.p5e4963,600,0,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,5375,Hol2Lean.Replay.p5e5375,339,307,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,6387,Hol2Lean.Replay.p5e6387,725,595,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,6536,Hol2Lean.Replay.p5e6536,334,316,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,6591,Hol2Lean.Replay.p5e6591,682,677,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,7237,Hol2Lean.Replay.p5e7237,432,353,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,7488,Hol2Lean.Replay.p5e7488,431,387,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,8014,Hol2Lean.Replay.p5e8014,842,784,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,8657,Hol2Lean.Replay.p5e8657,778,697,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,10868,Hol2Lean.Replay.p5e10868,1099,816,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,11299,Hol2Lean.Replay.p5e11299,742,684,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,11387,Hol2Lean.Replay.p5e11387,811,798,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,12077,Hol2Lean.Replay.p5e12077,923,826,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,12119,Hol2Lean.Replay.p5e12119,931,923,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,12128,Hol2Lean.Replay.p5e12128,802,802,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,12567,Hol2Lean.Replay.p5e12567,786,723,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,13287,Hol2Lean.Replay.p5e13287,823,717,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,13807,Hol2Lean.Replay.p5e13807,782,708,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,14285,Hol2Lean.Replay.p5e14285,785,714,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,14381,Hol2Lean.Replay.p5e14381,786,776,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,14719,Hol2Lean.Replay.p5e14719,481,445,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,15431,Hol2Lean.Replay.p5e15431,871,785,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,16396,Hol2Lean.Replay.p5e16396,1147,1019,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,16887,Hol2Lean.Replay.p5e16887,1054,982,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,16896,Hol2Lean.Replay.p5e16896,1042,1042,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,16944,Hol2Lean.Replay.p5e16944,1158,1148,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,17451,Hol2Lean.Replay.p5e17451,1146,1084,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,17890,Hol2Lean.Replay.p5e17890,1040,980,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,17899,Hol2Lean.Replay.p5e17899,1028,1028,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,17947,Hol2Lean.Replay.p5e17947,1157,1147,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,18230,Hol2Lean.Replay.p5e18230,362,332,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,19089,Hol2Lean.Replay.p5e19089,404,316,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,23771,Hol2Lean.Replay.p5e23771,1447,888,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,24513,Hol2Lean.Replay.p5e24513,880,794,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,25136,Hol2Lean.Replay.p5e25136,878,797,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,25715,Hol2Lean.Replay.p5e25715,874,798,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,26235,Hol2Lean.Replay.p5e26235,875,804,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,26591,Hol2Lean.Replay.p5e26591,459,409,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,26781,Hol2Lean.Replay.p5e26781,885,865,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,27035,Hol2Lean.Replay.p5e27035,1178,1127,False,True,propext Classical.choice Quot.sound,extensionality choice
+bool-class,27782,Hol2Lean.Replay.p5e27782,886,794,False,True,propext Classical.choice Quot.sound,extensionality choice
+function-def,146,Hol2Lean.Replay.p6e146,1,0,True,False,,
+function-def,205,Hol2Lean.Replay.p6e205,1,0,True,False,,
+function-def,275,Hol2Lean.Replay.p6e275,1,0,True,False,,
+function-def,359,Hol2Lean.Replay.p6e359,1,0,True,False,,
+function-def,444,Hol2Lean.Replay.p6e444,1,0,True,False,,
+function-def,525,Hol2Lean.Replay.p6e525,1,0,True,False,,
+function-def,953,Hol2Lean.Replay.p6e953,26,0,False,False,propext Quot.sound,
+function-def,1115,Hol2Lean.Replay.p6e1115,26,16,False,False,propext Quot.sound,
+function-thm,1202,Hol2Lean.Replay.p7e1202,154,0,False,False,propext Quot.sound,
+function-thm,1687,Hol2Lean.Replay.p7e1687,176,140,False,False,propext Quot.sound,
+function-thm,2647,Hol2Lean.Replay.p7e2647,231,146,False,False,propext Quot.sound,extensionality
+function-thm,2809,Hol2Lean.Replay.p7e2809,231,212,False,False,propext Quot.sound,extensionality
+function-thm,3278,Hol2Lean.Replay.p7e3278,223,176,False,False,propext Quot.sound,extensionality
+function-thm,3339,Hol2Lean.Replay.p7e3339,164,153,False,False,propext Quot.sound,
+function-thm,3540,Hol2Lean.Replay.p7e3540,167,143,False,False,propext Quot.sound,
+function-thm,3845,Hol2Lean.Replay.p7e3845,69,29,False,False,propext Quot.sound,
+function-thm,3936,Hol2Lean.Replay.p7e3936,178,162,False,False,propext Quot.sound,
+function-thm,4060,Hol2Lean.Replay.p7e4060,177,152,False,False,propext Quot.sound,
+function-thm,5076,Hol2Lean.Replay.p7e5076,238,147,False,False,propext Quot.sound,
+function-thm,5204,Hol2Lean.Replay.p7e5204,68,55,False,False,propext Quot.sound,
+function-thm,6730,Hol2Lean.Replay.p7e6730,380,196,False,True,propext Classical.choice Quot.sound,extensionality choice
+function-thm,8860,Hol2Lean.Replay.p7e8860,388,139,False,False,propext Quot.sound,
+function-thm,11946,Hol2Lean.Replay.p7e11946,654,272,False,True,propext Classical.choice Quot.sound,extensionality choice
+function-thm,15948,Hol2Lean.Replay.p7e15948,906,408,False,True,propext Classical.choice Quot.sound,extensionality choice
+function-thm,15954,Hol2Lean.Replay.p7e15954,249,249,False,True,propext Classical.choice Quot.sound,extensionality choice
+function-thm,15960,Hol2Lean.Replay.p7e15960,722,722,False,True,propext Classical.choice Quot.sound,extensionality choice
+natural-thm,4161,Hol2Lean.Replay.p8e4161,465,0,False,True,propext Classical.choice Quot.sound,extensionality choice Imports.natInduction
+natural-thm,21543,Hol2Lean.Replay.p8e21543,2131,208,False,True,propext Classical.choice Quot.sound,Imports.succNonzero Imports.succInjective Imports.natInduction extensionality choice
+list-append-def,3776,Hol2Lean.Replay.p9e3776,184,0,False,True,propext Classical.choice Quot.sound,extensionality choice Imports.listRecursion
+list-append-def,3870,Hol2Lean.Replay.p9e3870,350,145,False,True,propext Classical.choice Quot.sound,extensionality choice Imports.listRecursion
+list-append-def,3882,Hol2Lean.Replay.p9e3882,196,194,False,True,propext Classical.choice Quot.sound,extensionality choice Imports.listRecursion
+list-append-def,3894,Hol2Lean.Replay.p9e3894,350,348,False,True,propext Classical.choice Quot.sound,extensionality choice Imports.listRecursion
+natural-add-def,3521,Hol2Lean.Replay.p10e3521,355,0,False,True,propext Classical.choice Quot.sound,extensionality choice Imports.succNonzero Imports.succInjective Imports.natInduction
+natural-add-def,3533,Hol2Lean.Replay.p10e3533,355,353,False,True,propext Classical.choice Quot.sound,extensionality choice Imports.succNonzero Imports.succInjective Imports.natInduction

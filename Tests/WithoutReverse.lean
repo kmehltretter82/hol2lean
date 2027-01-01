@@ -1,4 +1,4 @@
-import Hol2Lean.Generate
+import Hol2Lean.Standard
 import experiments.«list-export».Signatures
 
 namespace Hol2Lean.Replay

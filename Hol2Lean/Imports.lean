@@ -13,8 +13,28 @@ theorem i1 : True := True.intro
 theorem i2 (α : Type u) [h : Nonempty α] : ∀ t : Prop, (∀ _ : α, t) = t :=
   fun _ => propext ⟨fun f => h.elim f, fun p _ => p⟩
 
-theorem i3 (α : Type u) [Nonempty α] (β : Type v) [Nonempty β] :
-    ∀ t : α → β, (fun x => t x) = t := fun _ => rfl
+private def truth : Prop := (fun p : Prop => p) = (fun p => p)
+
+theorem eta (α : Type u) [Nonempty α] (β : Type v) [Nonempty β] :
+    (fun f : α → β => (fun x => f x) = f) = fun _ => truth :=
+  funext fun _ => propext ⟨fun _ => rfl, fun _ => rfl⟩
+
+private def both (p q : Prop) : Prop :=
+  (fun f : Prop → Prop → Prop => f p q) = fun f => f truth truth
+
+private theorem implication (p q : Prop) (h : p → q) : both p q = p :=
+  propext ⟨fun e => Eq.mpr (congrFun e (fun x _ => x)) rfl,
+    fun hp => funext fun f =>
+      congr (congrArg f (propext ⟨fun _ => rfl, fun _ => hp⟩))
+        (propext ⟨fun _ => rfl, fun _ => h hp⟩)⟩
+
+theorem selection (α : Type u) [Nonempty α] :
+    (fun r : α → Prop =>
+      (fun x => both (r x) (r (Classical.epsilon r)) = r x) = fun _ => truth) =
+    fun _ => truth :=
+  funext fun r => propext ⟨fun _ => rfl, fun _ =>
+    funext fun x => propext ⟨fun _ => rfl, fun _ =>
+      implication _ _ fun hx => Classical.epsilon_spec (show ∃ y, r y from ⟨x,hx⟩)⟩⟩
 
 theorem i4 (α : Type u) [Nonempty α] :
     @All α = (fun p => p = fun _ => True) :=

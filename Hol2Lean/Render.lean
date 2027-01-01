@@ -10,11 +10,14 @@ structure Context where
   hyps : List Term
   binder : Option Var := none
   discharged : Option Term := none
+  stem : String := "n"
+  definitions : Bool := false
 
-def context (s : Seq) : Context := ⟨s.params,s.vars,s.hyps,none,none⟩
+def context (s : Seq) : Context := {types := s.params, vars := s.vars, hyps := s.hyps}
 
 private def ty (c : Context) : Ty → String
   | .bool => "Prop"
+  | .nat => "Nat"
   | .param n =>
     -- A type parameter can disappear in the result of an inference.
     if c.types.contains n then s!"a{c.types.idxOf n}" else "Prop"
@@ -23,6 +26,9 @@ private def ty (c : Context) : Ty → String
 
 private def constant (c : Context) : String → Ty → Check String
   | "=", .fn a _ => return s!"(@Eq {ty c a})"
+  | "select", .fn _ a => return s!"(@Classical.epsilon {ty c a} inferInstance)"
+  | "Number.Natural.zero", _ => return "Nat.zero"
+  | "Number.Natural.suc", _ => return "Nat.succ"
   | "HOL4.bool.!", .fn (.fn a _) _ => return s!"(@All {ty c a})"
   | "HOL4.bool.T", _ => return "True"
   | "HOL4.min.==>", _ => return "Imp"
@@ -40,47 +46,64 @@ private def term (c : Context) (depth : Nat) : Term → Check String
   | .free v => do
     if c.binder == some v then return "_x"
     if c.vars.contains v then return s!"_v{c.vars.idxOf v}"
-    return s!"(Classical.choice (inferInstance : Nonempty {ty c v.ty}))"
+    throw "unbound free variable in proof"
   | .const n a => constant c n a
+  | .defined i args _ =>
+    let actual := String.join (args.map fun a => s!" {ty c a} inferInstance")
+    return s!"(@d{i}{actual})"
   | .app f x => return s!"({← term c depth f} {← term c depth x})"
   | .lam a b => return s!"(fun _b{depth} : {ty c a} => {← term c (depth+1) b})"
 
 private def hypothesis (c : Context) (h : Term) : Check String := do
+  if c.definitions then return "rfl"
   if c.discharged == some h then return "_h"
   unless c.hyps.contains h do throw "missing hypothesis at call site"
   return s!"_h{c.hyps.idxOf h}"
 
 /-- All type parameters are independent, even when a later substitution
     instantiates one with Prop and another with a large function space. -/
+private def typeBinders (c : Context) : String :=
+  String.join ((List.range c.types.length).map fun i => s!" (a{i} : Type _) [Nonempty a{i}]")
+
+def definition (d : Definition) : Check String := do
+  let c : Context := {types := d.body.ty.vars, vars := [], hyps := []}
+  return s!"noncomputable def d{d.id}{typeBinders c} : {ty c d.body.ty} :=\n  {← term c 0 d.body}\n"
+
 def signature (s : Seq) : Check String := do
   let c := context s
-  let mut args := ""
-  for i in [:c.types.length] do
-    args := args ++ s!" (a{i} : Type _) [Nonempty a{i}]"
+  let mut args := typeBinders c
   for v in c.vars, i in [:c.vars.length] do
     args := args ++ s!" (_v{i} : {ty c v.ty})"
   for h in c.hyps, i in [:c.hyps.length] do
     args := args ++ s!" (_h{i} : {← term c 0 h})"
   return args ++ " : " ++ (← term c 0 s.goal)
 
-private def call (c : Context) (a : Fact) (σ : Subst := {}) : Check String := do
+def invoke (c : Context) (name : String) (s : Seq) (σ : Subst := {}) : Check String := do
   let mut args := ""
-  for t in a.seq.params do
+  for t in s.params do
     args := args ++ s!" {ty c (σ.ty (.param t))} inferInstance"
-  for v in a.seq.vars do
+  for v in s.vars do
     args := args ++ " " ++ (← term c 0 (σ.term (.free v)))
-  for h in a.seq.hyps do
+  for h in s.hyps do
     args := args ++ " " ++ (← hypothesis c (σ.term h))
-  return s!"(@n{a.line}{args})"
+  return s!"(@{name}{args})"
 
-private def reason (n : Node) : Check String := do
-  let c := context n.seq
+private def call (c : Context) (a : Fact) (σ : Subst := {}) : Check String :=
+  invoke c s!"{c.stem}{a.line}" a.seq σ
+
+def listImport (s : Seq) : Check String := do
+  let i ← Reference.resolve s
+  if i == 9 then return "Imports.i9 (appendNil a0) (appendAssoc a0)"
+  return s!"Imports.i{i}" ++ String.join ((List.range s.params.length).map (s!" a{·}"))
+
+private def reason (c : Context) (n : Node) (resolve : Seq → Check String) : Check String := do
   match n.rule with
-  | .external s =>
-    let i ← Reference.resolve s
-    let proof := if i == 9 then "Imports.i9 (appendNil a0) (appendAssoc a0)"
-      else s!"Imports.i{i}" ++ String.join ((List.range c.types.length).map (s!" a{·}"))
-    return s!"soundProp (.external ({proof}))"
+  | .external s => return s!"soundProp (.external ({← resolve s}))"
+  | .defineConst _ => return "rfl"
+  | .defineConstList ds a => call {c with definitions := true} a (definitionsSubst ds)
+  | .proveHyp a b =>
+    let q ← call {c with discharged := some a.seq.goal} b
+    return s!"let _h := {← call c a}\n  {q}"
   | .assume h => return s!"soundProp (.assume {← hypothesis c h})"
   | .refl t => return s!"soundEq (.refl {← term c 0 t})"
   | .betaConv (.app f x) => return s!"sound (.betaConv {← term c 0 f} {← term c 0 x})"
@@ -101,12 +124,21 @@ private def reason (n : Node) : Check String := do
     -- independently rendered instantiated conclusion and every hypothesis.
     return ← call c a σ
 
-def node (n : Node) : Check String := do
-  let proof ← reason n
-  return s!"-- {n.command} at {n.line}\ntheorem n{n.line}{← signature n.seq} :=\n  {proof}\n"
+def node (n : Node) (stem := "n") (resolve := listImport) : Check String := do
+  let c := {context n.seq with stem}
+  -- The middle term of transitivity, for example, can mention variables
+  -- absent from the conclusion. Eliminate their nonemptiness into Prop.
+  let hidden := match n.rule with
+    | .subst .. | .absThm .. | .defineConstList .. => []
+    | _ => (n.rule.parents.flatMap (·.seq.vars)).eraseDups.filter (!c.vars.contains ·)
+  let mut proof ← reason {c with vars := c.vars ++ hidden} n resolve
+  for v in hidden.reverse do
+    let i := c.vars.length + hidden.idxOf v
+    proof := s!"Nonempty.elim (inferInstance : Nonempty {ty c v.ty}) (fun _v{i} =>\n    {proof.replace "\n" "\n  "})"
+  return s!"-- {n.command} at {n.line}\ntheorem {stem}{n.line}{← signature n.seq} :=\n  {proof}\n"
 
-def output (name : String) (p : Fact) : Check String := do
-  let c := context p.seq
+def output (name : String) (p : Fact) (stem := "n") : Check String := do
+  let c := {context p.seq with stem}
   return s!"theorem {name}{← signature p.seq} :=\n  {← call c p}\n"
 
 end Hol2Lean.Render

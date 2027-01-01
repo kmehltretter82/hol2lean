@@ -1,4 +1,4 @@
-import Hol2Lean.Generate
+import Hol2Lean.Standard
 
 namespace Hol2Lean.Replay
 

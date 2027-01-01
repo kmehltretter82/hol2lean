@@ -1,10 +1,14 @@
-# HOL4 list replay
+# OpenTheory and HOL4 replay
 
 **1 January 2027 · Apple silicon · Leap 4.36-0.20 (`22b9cc423b`, Lean 4.36.0) · Poly/ML 5.9.2**
 
 [Run the checks](README.md#try-it) · [Proof graph and assumptions](experiments/list-export/check/inventory.json) · [Independent OpenTheory report](experiments/list-export/check/listPilot.txt)
 
 ## What passed
+
+The [standard library run](#standard-library-coverage) checked 171 exports from 11 articles. Lean reported no dependency on `Classical.choice` for 115 of them, including 15 with empty axiom lists. The counts below for the three HOL4 exports are separate.
+
+### HOL4 lists
 
 The checked-in [article](experiments/list-export/hol4/listPilot.art) is the output of the HOL4 proof logger at [`aee6a90d9856`](https://github.com/HOL-Theorem-Prover/HOL/tree/aee6a90d9856a842f4cbd2bfc44efb7067a141e4). It has 32,631 bytes with SHA-256 `1681f6e68aad9bca213829f57601aeb2f28015edda46d7bee92026f438338c75`. OpenTheory 1.4 (20230321) exports these three sequents. The reader processes 7,067 tokens with maximum stack depth 44 and ends with an empty stack and 1,085 dictionary entries.
 
@@ -24,7 +28,9 @@ The three exports and the [consumer](Tests/Consumer.lean) each depend transitive
 
 At commit `1ac6b3f`, instance synthesis for `Nonempty (α → β)` introduced `Classical.choice`. The [instance scoped to replay](Hol2Lean/Semantics.lean) now eliminates `Nonempty β` inside the proof of `Nonempty (α → β)`. Given `y : β`, the constant function `fun _ => y` suffices. The public signatures and proof graph are unchanged.
 
-The separate machine theorem `Hol2Lean.execute_sound` still depends on `Classical.choice`. One dependency path runs through the string equality instance used by [type substitution](Hol2Lean/Logic.lean) in Lean 4.36. The [renderer](Hol2Lean/Render.lean) also has a choice fallback for free variables that disappear during inference. The list proofs never use that fallback. The axiom audit alone does not establish derivability in intuitionistic Zermelo–Fraenkel set theory (IZF).
+The machine theorem `Hol2Lean.execute_sound` and `Rule.check` now pass the same two-axiom policy. The checker uses decidable equality on source names and dictionary keys, scans namespace separators as ASCII bytes, and starts the dictionary with a fixed power-of-two bucket count. These choices avoid classical proof dependencies in general-purpose library instances. The [renderer](Hol2Lean/Render.lean) handles disappearing free variables by eliminating `Nonempty` into the proposition being proved. The axiom audit alone does not establish derivability in intuitionistic Zermelo–Fraenkel set theory (IZF).
+
+[Import 3](Hol2Lean/Standard.lean) now uses the 13-step OpenTheory extensionality replay. At lines 123 and 234 that article imports the universal quantifier and truth equations checked in `bool-def`. Its third assumption, at line 350, is the raw extensionality principle with the Boolean definitions expanded. [Imports.eta](Hol2Lean/Imports.lean) proves this exact principle in Lean. The links appear in the proof closures of all three list results. The 651-step count covers the HOL4 article itself.
 
 ### Why the reverse proof is independent
 
@@ -34,6 +40,7 @@ The first article export is reversal. [Replay](Hol2Lean/Replay.lean) identifies 
 
 - The reader rejects qualified term variables such as `N.x` and accepts a literal escaped dot in `N\.x`. Both `axiom` and `thm` reject repeated hypotheses, including ones that differ only by renaming bound variables. Inference rules can still merge shared hypotheses.
 - [Reader tests](Tests/Reader.lean) exercise malformed literals and commands, dictionary misses, wrong operands, a corrupted inference, a renamed target used as an assumption, abstraction over a variable free in a hypothesis, and a dropped hypothesis. They check the diagnostic. The positive controls cover capture during type and term substitution, a handwritten reflexivity proof and an exported hypothesis that becomes an explicit Lean argument.
+- [Package checks](Tests/Coverage.lean) reject open definitions, hidden type parameters, mismatched type instances, redefinitions and unresolved imports. The driver also pairs the right identity sequent with the associativity declaration and requires a kernel type mismatch.
 - [Withholding import 9](Tests/WithoutReverse.lean) builds both append proofs, checks their signatures and verifies the absence of the reverse assumption, proof root and export.
 - [The driver](scripts/check.py) builds three temporary public modules. Each omits one declaration. The unchanged rewrites in the [consumer](Tests/Consumer.lean) must fail with an unknown identifier naming that declaration.
 - The full run replaces line 85 with `thm` and requires the reference checker to report stack underflow. It regenerates [the shortcut article](Tests/shortcut.art) from the three exports and requires the reference checker to find three assumptions identical to exports. OpenTheory emits this file with an implicit version. The Lean test adds an explicit v6 header and renames the list binders.
@@ -46,23 +53,50 @@ The [rule checker](Hol2Lean/Kernel.lean) constructs a `Fact.valid` proof at each
 
 There are three separate boundaries to keep in mind.
 
-1. **Bytes to commands.** The lexer accepts explicit v6 articles in a subset of the [OpenTheory format](https://www.gilith.com/opentheory/article.html). It supports the fixture commands plus `remove`. The decoder, source line numbering and agreement with the external format have tests and an independent checker comparison. There is no proof of conformance from arbitrary serialized bytes.
-2. **Commands to sequents.** The theorem concerns the exports and obligations returned by the machine. It proves logical validity under the model laws. It does not prove that the stack machine accepts exactly the same files or records exactly the same provenance as the external checker. New constant and type definitions are outside this fragment.
-3. **Sequents to Lean.** The [renderer](Hol2Lean/Render.lean) interprets HOL booleans as `Prop`, equality as Lean equality, quantification as universal quantification, and list operations on ordinary `List α`. Type parameters have separate universes and `[Nonempty α]` instances. Each inference becomes a named proof using [the shallow rule soundness theorem](Hol2Lean/Semantics.lean) or direct specialization of an earlier polymorphic proof. Leap checks each term against the type generated from its sequent. The [public names](Hol2Lean.lean) inherit the types of their proof roots. The generic model theorem and the generated Lean proofs are checked separately. There is no formal proof that the renderer implements a particular instance of the abstract model. [The source transcription](Hol2Lean/Reference.lean), [independent signatures](Tests/Signatures.lean) and dependency checks test that correspondence for this pilot.
+1. **Bytes to commands.** The [checked decoder](Hol2Lean/Decoder.lean) retains proofs of the UTF-8 round trip, explicit v6 header, exact line numbering after removing comments and blank lines, canonical token spellings, and successful execution. `CheckedArticle.sound` transfers machine validity to such a record. The lexical checks specify a supported subset. Agreement with the entire external OpenTheory implementation remains unproved. The byte-level wrapper has additional Lean library dependencies including `Classical.choice`, separate from the decoded machine and replayed proofs.
+2. **Commands to sequents.** A defined constant carries its instantiated body. The model evaluates that body, so its equation follows by reflexivity. Freshness, closedness, consistency of repeated type parameters and absence of hidden type parameters are checked. `defineConstList` substitutes closed bodies and discharges only the corresponding equations. [Library.link](Hol2Lean/Package.lean) transports proofs across hypothesis permutations and replaces intermediate imports with their transitive source obligations. Conservative type definitions remain unsupported.
+3. **Sequents to Lean.** [Bridge.correct](Hol2Lean/Bridge.lean) proves evaluation commutes with erasing an intrinsically typed term, given a realization of the primitive operations at a model world. It covers binders, free variables, application and transparent definitions. The sequent lemma handles all hypotheses. For closed exports, the [certificate generator](Hol2Lean/Certify.lean) quotes the source tree separately and reads the actual kernel declaration type. The kernel checks that one typed term erases to that tree and denotes that type. Certificates use arbitrary small Lean types for the type parameters. The public proofs retain independent universes. This result is conditional on the realization laws and does not construct an entire model. The metaprogram that selects and quotes a source tree remains a boundary.
 
-## Coverage and next step
+## Standard library coverage
 
-The pinned [OpenTheory checkout](https://github.com/gilith/opentheory/tree/4e7d25943446ff209fb627167b93567bd8c38118/data/theories) contains the HOL Light package `axiom-extensionality` 1.9 and its sole dependency `bool-def` 1.11. The [coverage test](Tests/Coverage.lean) checks both raw articles separately to expose the first blocker in each. Source counts are `thm` commands. Reference counts come from the reference tool's exported article.
+[Per-export axiom and reuse table](experiments/opentheory/exports.csv) · [Input files and report fields](experiments/opentheory/)
 
-| Article | Source | Reference | Lean exports | First blocker |
-| --- | ---: | ---: | ---: | --- |
-| [bool-def](https://github.com/gilith/opentheory/tree/4e7d25943446ff209fb627167b93567bd8c38118/data/theories/bool-def) | 10 | 10 | 0 | Unsupported `defineConst` at line 118. The file also uses `pop`. |
-| [axiom-extensionality](https://github.com/gilith/opentheory/tree/4e7d25943446ff209fb627167b93567bd8c38118/data/theories/axiom-extensionality) | 1 | 1 | 0 | Missing interpretation for `Data.Bool.!` at line 81. |
+The [manifest](experiments/opentheory/articles.json) pins article hashes from [OpenTheory 1.4](https://github.com/gilith/opentheory/tree/4e7d25943446ff209fb627167b93567bd8c38118/data/theories). The standard and extended runs check all 13,606 local inference declarations and all 171 exports. They also check correspondence certificates for the closed exports. Each export count below matches the raw `thm` count and reference output. Reuse counts local proof nodes already reached by earlier exports in the same article, counted once per later export. The final two columns count exports.
 
-Both articles stop before proof generation. Neither reaches an inference failure or a resource limit. Later assumptions remain untested. The next step is to implement conservative constant definitions, `pop` and the standard Boolean namespace, then retry these same packages. A small Candle lemma would be a useful later export experiment. No Candle or CakeML theorem has been imported.
+| Article | Exports | Steps | Reuse | Uses Lean choice | No axioms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| bool-def | 10 | 10 | 0 | 1 | 9 |
+| axiom-extensionality | 1 | 13 | 0 | 0 | 0 |
+| axiom-choice | 1 | 45 | 0 | 1 | 0 |
+| bool-int | 82 | 4,719 | 16,713 | 0 | 0 |
+| bool-ext | 2 | 267 | 179 | 0 | 0 |
+| bool-class | 41 | 3,498 | 30,187 | 41 | 0 |
+| function-def | 8 | 42 | 16 | 0 | 6 |
+| function-thm | 18 | 1,874 | 3,501 | 5 | 0 |
+| natural-thm | 2 | 2,388 | 208 | 2 | 0 |
+| list-append-def | 4 | 393 | 687 | 4 | 0 |
+| natural-add-def | 2 | 357 | 353 | 2 | 0 |
 
+The [audit](Hol2Lean/Audit.lean) distinguishes source obligations, use of the `select` symbol, and the dependencies Lean actually reports for the statement and proof. Of the 56 exports depending on Lean choice, 55 use the HOL choice principle through their recorded derivations. The remaining export is the conditional equation at `bool-def` line 789. It defines a function with `select`, interpreted by `Classical.epsilon`. Its definition proof uses reflexivity and needs no source axiom. These counts describe the checked derivations. Another proof of the same statement may use different axioms.
 
-## Measurements
+The [data imports](Hol2Lean/Data.lean) prove induction, successor injectivity, and successor nonzeroness for Lean `Nat`, and list recursion for Lean `List`. This lets the importer check selected downstream articles without reconstructing the two HOL type definitions. The [list](Tests/Lists.lean) and [addition](Tests/Addition.lean) consumers derive agreement with Lean append and addition from the replayed recursion equations. Both consumers inherit the choice dependency of the standard articles. The separate HOL4 list proof uses neither consumer.
+
+The [survey](Tests/Survey.lean) tests five more articles. `axiom-infinity` uses the external type `ind`. Both `natural-def` and `list-def` need `defineTypeOp`. The first unresolved symbols in `list-append-thm` and `natural-add-thm` are `Set.set` and `Number.Natural.<=`, respectively. No exports from those five are counted. The next foundational task is to interpret `ind` and support conservative type definitions. No Candle or CakeML theorem has been imported.
+
+### Library measurements
+
+The following elapsed times and peak resident sizes are per Leap child in one `python3 scripts/check.py --library` run. Each stage built the listed proof modules with earlier modules cached. Runtime includes loading and re-reading prerequisites. The initial offline build also checked HOL4, independent signatures, correspondence and negative controls.
+
+| Stage | Seconds | Peak MiB |
+| --- | ---: | ---: |
+| Offline fixtures and tests | 17.03 | 425.8 |
+| Boolean logic, including choice | 37.08 | 844.7 |
+| Functions | 34.19 | 702.5 |
+| Natural numbers | 24.01 | 627.6 |
+| List definitions | 6.62 | 496.5 |
+| Addition | 6.97 | 472.3 |
+
+## Historical HOL4 measurements
 
 The full command with `--scale` ran in a fresh copy without project artifacts. OpenTheory and HOL4 were built from source. An unrelated compiler job was running on the same machine. The package check built the reader dependencies before the list build. These are elapsed times and maximum resident sizes reported by `wait4` per child command. They are machine-specific and do not measure simultaneous total system memory.
 
