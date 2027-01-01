@@ -19,6 +19,22 @@ theorem resolveEq (e : Names A) (i : Name) : resolve e i = nsLookup e i := by
   induction i generalizing e <;> cases e <;> simp [resolve,nsLookup,searchEq]
   case long.bind m i ih _ ms => cases Lib.lookup ms m <;> first | rfl | exact ih _
 
+/-- The contents of a module. -/
+def enter : Names A → List MLString → Option (Names A)
+  | e, [] => some e
+  | .bind _ ms, m::path => (search m ms).bind fun e => enter e path
+
+theorem enterEq (e : Names A) (path) : enter e path = nsLookupMod e path := by
+  induction path generalizing e <;> cases e <;> simp [enter,nsLookupMod,searchEq]
+  case cons.bind m path ih _ ms => cases Lib.lookup ms m <;> first | rfl | exact ih _
+
+def openModule (path : List MLString) (e : Names A) : Option (Names A) :=
+  if path = [] then none else enter e path
+
+theorem openModuleEq (path) (e : Names A) : openModule path e = nsOpen path e := by
+  simp only [openModule,nsOpen,Lib.cond,enterEq]
+  congr
+
 def writeRef (k : Nat) (v : V) (s : Memory V) :=
   match CakeML.lookup k s with
   | some (.ref _) => some (s.set k (.ref v))

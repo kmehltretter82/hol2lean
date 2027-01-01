@@ -1,5 +1,5 @@
 import Hol2Lean.CakeML.Calls
-import Hol2Lean.CakeML.PatternSound
+import Hol2Lean.CakeML.ShapeSound
 import Hol2Lean.CakeML.ValueSubstitution
 
 namespace Hol2Lean.CakeML.Ref
@@ -34,7 +34,7 @@ def quiet : Expr → Prop
   | .letE _ e body => quiet e ∧ quiet body
   | .letrec _ body => quiet body
   -- A quiet body never raises, so its handler does not run.
-  | .handle e _ | .typed e _ | .located e _ => quiet e
+  | .handle e _ | .typed e _ | .located e _ | .openE _ e | .assert e _ => quiet e
   | .mat .. => False
   | _ => True
 

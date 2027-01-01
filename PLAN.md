@@ -209,13 +209,16 @@ Lean certified CakeML's pattern typing rules, its matcher, `pat_type_sound` and
 both conjuncts of `exp_type_sound`. The fragment now has the complete pattern
 language, guards, `Mat`, `Handle` and annotations.
 
-Next, extend the fragment toward the full expression language, in this order:
+**[Opened modules and shape assertions](experiments/statements/#opened-modules-and-shape-assertions) passed.**
+All 16 expression forms are now present. Lean certified HOL4's original
+`exp_11`, `exp_distinct`, `exp_induction`, `is_value_def`, `type_e_rules`,
+`type_e_ind`, `type_e_cases` and `shape_type_sound`, alongside both conjuncts
+of `exp_type_sound` over the complete expression syntax.
 
-1. `Open` and `Assert`, the two missing expression forms.
-2. The remaining operators.
+Next, extend the fragment toward the full expression language:
 
-Estimate the cost of whole-program soundness once both conjuncts cover enough
-of the language.
+1. The remaining operators (`Op` currently covers only function application and the three reference operations).
+2. Estimate the cost of whole-program soundness once both conjuncts cover enough of the language.
 
 ### How to evaluate each milestone
 

@@ -335,7 +335,7 @@ These are new Lean proofs of selected HOL4 statements. Full expression evaluatio
 
 ## Reference expressions
 
-[The evaluator](../../Hol2Lean/CakeML/Evaluation.lean) runs a fragment of CakeML. Its expressions are literals, variables, functions, `let` bindings, recursive function groups, constructors, tuples, conditionals, matches, `Raise`, handlers, annotations and applications of `Opref`, `Opderef`, `Opassign` and `Opapp`. The evaluation state retains the reference store, foreign state, clock and both stamp counters. Dynamic evaluation and pointer equality oracles are outside this model.
+[The evaluator](../../Hol2Lean/CakeML/Evaluation.lean) runs all 16 expression forms of CakeML: literals, variables, functions, `let` bindings, recursive function groups, constructors, tuples, conditionals, matches, `Raise`, handlers, annotations, `Open`, `Assert` and applications of `Opref`, `Opderef`, `Opassign` and `Opapp`. The evaluation state retains the reference store, foreign state, clock and both stamp counters. Dynamic evaluation and pointer equality oracles are outside this model.
 
 [The HOL4 script](referenceFragmentScript.sml) derives two statements about the reference operations from the pinned source proofs. The original CakeML sources are unchanged. Lean proves both statements again, using the [concrete expression and operator typing rules](../../Hol2Lean/CakeML/Expressions.lean). The [certificates](../../Hol2Lean/CakeML/ReferenceSound.lean) check the HOL4 conclusions under this restricted interpretation.
 
@@ -381,12 +381,24 @@ Environment entries may be polymorphic. As in CakeML's type system, only syntact
 | `pat_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1317-L1343). A well-typed pattern either does not match or binds values of the expected types. It never reports a type error. |
 | `exp_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1764-L1809) with both conjuncts, for expression lists and for the rows of a match. |
 
-The patterns and source types are complete datatypes. The expression type is still the fragment, so `exp_type_sound` quantifies over fewer programs than in HOL4.
+The patterns and source types are complete datatypes. With `Open` and `Assert` added [below](#opened-modules-and-shape-assertions), the expression type is also complete, while the operator type remains restricted to the four supported operations.
 
 - **Matching.** Or-patterns may bind their names in different orders. The [matcher](../../Hol2Lean/CakeML/Matching.lean) then reorders the bindings of the right side. All patterns are checked before the first row is tried, and the remaining ones again after a guard that returned false, since the guard may have changed the store.
 - **Words.** HOL4 words are functions into `bool`, which a Lean program cannot compare. The theorems cover word and floating-point literals in patterns, but running such a comparison does not terminate. All other patterns run.
 - **Handlers.** A handler tries its rows only on an exception and raises it again if none applies. Timeouts pass through.
 - **Annotations.** A type annotation in a pattern or expression must be closed, so it is unaffected by type substitution.
+
+### Opened modules and shape assertions
+
+[The fifth script](openFragmentScript.sml) adds only the two evaluation clauses for `Open` and `Assert`. The remaining 36 facts come straight from CakeML's theories: `nsOpen_def`, the complete datatypes `word_size`, `prim_type`, `shape_assert` and `exp` (including `exp_11`, `exp_distinct` and `exp_induction`), [`type_shape`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/typeSystemScript.sml#L708-L723), `is_value_def`, the complete mutual expression typing relation `type_e_rules`, `type_e_ind` and `type_e_cases`, [`check_shape`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/semanticPrimitivesScript.sml#L1019-L1035), [`open_dec_env`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/semanticPrimitivesScript.sml#L1782) and [`shape_type_sound`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1721-L1736).
+
+| Certificate | Scope and conclusion |
+| --- | --- |
+| `shape_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1721-L1736) for both single shapes and shape lists. Any well-typed value passes `check_shape` for every shape implied by its type. |
+| `exp_induction`, `type_e_rules`, `type_e_ind`, `type_e_cases` | CakeML's original expression datatype and typing theorems replace the per-form specification clauses in the [mapping audit](../../Hol2Lean/CakeML/References.lean). |
+
+- **Opening modules.** Opening prepends the selected module's value, constructor and type-abbreviation namespaces to the environment and hides shadowed local variables with `tveMask` while preserving all type binders. Empty paths fail. [Opening.lean](../../Hol2Lean/CakeML/Opening.lean) proves lookup and module agreement for the masked context.
+- **Shape assertions.** `Assert` evaluates its operand and checks `check_shape` against the returned value, aborting with a type error on mismatch. [ShapeSound.lean](../../Hol2Lean/CakeML/ShapeSound.lean) proves canonical forms for lists and primitive types under `ctMap_ok`, `ctMap_has_bools` and `ctMap_has_lists`, and shows constructor shape checks match `pmatch` with wildcard arguments.
 
 ### Running the fragment
 
@@ -403,7 +415,7 @@ let val r = ref 1 in
 end
 ```
 
-The [runtime operations](../../Hol2Lean/CakeML/Runtime.lean) use decidable equality on names and inspect the old cell before writing. Lean proves they agree with the general lookup and assignment functions. The [mapping audit](../../Hol2Lean/CakeML/References.lean) checks 144 statements in 26 articles, including negative cases for malformed operands.
+The [runtime operations](../../Hol2Lean/CakeML/Runtime.lean) use decidable equality on names and inspect the old cell before writing. Lean proves they agree with the general lookup and assignment functions. The [mapping audit](../../Hol2Lean/CakeML/References.lean) checks 182 statements in 33 articles, including negative cases for malformed operands.
 
 ## Regenerating the articles
 
@@ -427,7 +439,9 @@ experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY sto
   callSyntax callRuntime callEvaluation callSoundness \
   dataSyntax dataTyping dataRuntime dataEvaluation \
   matchLibrary matchPatterns matchSyntax matchPatternTyping \
-  matchTyping matchRuntime matchEvaluation matchSoundness
+  matchTyping matchRuntime matchEvaluation matchSoundness \
+  openLibrary openNamespace openSyntax openTyping \
+  openRuntime openEvaluation openSoundness
 ```
 
 The complete theory has its own script. It copies a slice built by `prepare.py`, restores the upstream proof script, runs Holmake and writes to a new directory. [The manifest](kernel.json) pins both revisions and the script's hash.

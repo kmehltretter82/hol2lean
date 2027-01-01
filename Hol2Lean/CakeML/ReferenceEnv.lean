@@ -76,6 +76,23 @@ theorem Matches.opt (h : Matches c m env g d) {v} (x) (hv : Has 0 c m v t) :
   | none => h
   | some _ => ⟨h.1,bindSub h.2.1 hv,bindSub h.2.2 hv⟩
 
+theorem Base.opened {path o} (h : Base g d) (e : openTypes path g = some o) :
+    Base (extendTypes o g) (mask (hides o.v) d) :=
+  ⟨okExtend h.globalOK (okOpen h.globalOK e),maskOK h.localOK,maskTvs.trans h.zero⟩
+
+/-- Opening succeeds at run time whenever it succeeds for the types, and the
+    extended environments agree again. -/
+theorem Matches.opened {path o} (h : Matches c m env g d) (e : openTypes path g = some o) :
+    ∃ inner, openEnv path env = some inner ∧
+      Matches c m (extendEnv inner env) (extendTypes o g) (mask (hides o.v) d) := by
+  obtain ⟨ev,ec,_⟩ := openParts e
+  obtain ⟨cs,hc,cc⟩ := nsAll2.opened (q := typeCtor c ()) h.1 ec
+  obtain ⟨vs,hv,vv⟩ := nsAll2.opened (q := fun v (p : Nat × Ty) => Has p.1 c m v p.2) h.2 ((contextOpen path).trans ev)
+  refine ⟨⟨vs,cs⟩,?_,cc.append h.1,?_⟩
+  · simp only [openEnv,openModuleEq,hc,Option.map_some]
+    erw [hv]; rfl
+  · exact (vv.append h.2).congr (maskLookup o.v g.v) (maskMod o.v g.v)
+
 theorem Matches.lookup (h : Matches c m env g d) {i}
     (entry : nsLookup (addContext d g.v) i = some (0,t)) :
     ∃ v, nsLookup env.v i = some v ∧ Has 0 c m v t :=

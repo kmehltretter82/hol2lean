@@ -1,4 +1,4 @@
-import Hol2Lean.CakeML.Patterns
+import Hol2Lean.CakeML.Shapes
 
 /- CakeML references, higher-order functions, constructors, conditionals,
    exceptions and pattern matching. Variables use the general instantiation rule, including
@@ -37,6 +37,8 @@ inductive Expr where
   | handle (e : Expr) (rows : List (Pat × Option Expr × Expr))
   | typed (e : Expr) (t : AstTy)
   | located (e : Expr) (l : Locs)
+  | openE (path : List MLString) (e : Expr)
+  | assert (e : Expr) (s : Shape)
   deriving Inhabited
 
 abbrev Rows := List (Pat × Option Expr × Expr)
@@ -73,7 +75,8 @@ noncomputable def lookupVar (x : Name) (d : Context) (g : TypeEnv) :=
   Lib.optionCase (lookupE x d) (nsLookup g.v x) some
 
 mutual
-  inductive Typed (g : TypeEnv) : Context → Expr → Ty → Prop where
+  -- Opening a module extends the type environment, so it is not fixed here.
+  inductive Typed : TypeEnv → Context → Expr → Ty → Prop where
     | lit : Typed g d (.lit l) (literalType l)
     | raise : checkFree (numTvs d) [] t → Typed g d e Texn → Typed g d (.raise e) t
     | con : (∀ a ∈ args, checkFree (numTvs d) [] a) → List.length names = List.length args →
@@ -96,17 +99,20 @@ mutual
     | typed : astFree [] a → astNames g.t a → Typed g d e (astType g.t a) →
         Typed g d (.typed e a) (astType g.t a)
     | located : Typed g d e t → Typed g d (.located e l) t
-  inductive TypedRows (g : TypeEnv) : Context → Rows → Ty → Ty → Prop where
+    | openE : openTypes path g = some o → Typed (extendTypes o g) (mask (hides o.v) d) e t →
+        Typed g d (.openE path e) t
+    | assert : Typed g d e t → typeShape (numTvs d) g s t → Typed g d (.assert e s) t
+  inductive TypedRows : TypeEnv → Context → Rows → Ty → Ty → Prop where
     | nil : TypedRows g d [] a t
     | cons : (patNames p).Nodup → TypedPat (numTvs d) g p a bs →
         (∀ x, q = some x → Typed g (bindVars 0 bs d) x Tbool) → Typed g (bindVars 0 bs d) e t →
         TypedRows g d rows a t → TypedRows g d ((p,q,e) :: rows) a t
-  inductive TypedFuns (g : TypeEnv) : Context → Funs Expr → Bindings → Prop where
+  inductive TypedFuns : TypeEnv → Context → Funs Expr → Bindings → Prop where
     | nil : TypedFuns g d [] []
     | cons : checkFree (numTvs d) [] (Tfn a b) →
         Typed g (.name x 0 a d) e b → TypedFuns g d fs bs → Lib.lookup bs f = none →
         TypedFuns g d ((f,x,e) :: fs) ((f,Tfn a b) :: bs)
-  inductive TypedList (g : TypeEnv) : Context → List Expr → List Ty → Prop where
+  inductive TypedList : TypeEnv → Context → List Expr → List Ty → Prop where
     | nil : TypedList g d [] []
     | cons : Typed g d e t → TypedList g d es ts → TypedList g d (e :: es) (t :: ts)
 end
@@ -148,7 +154,7 @@ theorem typedFunsIff {g d} {fs : Funs expressions.Expr} {bs} :
 def isValue : Expr → Prop
   | .lit _ | .var _ | .fn .. => True
   | .con _ es => ∀ e ∈ es, isValue e
-  | .typed e _ | .located e _ => isValue e
+  | .typed e _ | .located e _ | .openE _ e => isValue e
   | _ => False
 
 end Hol2Lean.CakeML.Ref

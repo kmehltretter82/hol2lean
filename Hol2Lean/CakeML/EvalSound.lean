@@ -55,7 +55,7 @@ theorem safeLog {op a b} (ok : good c) (left : Safe.{u} k 0 c g d a Tbool)
   rw [evalLog,quiet]
   refine (left s m env le hs he).andThen (unfoldClock s a env).2 And.left And.right ?_
   intro f refs ticks (v : Val) typed ext less hv
-  obtain ⟨x,eq⟩ : ∃ x, asBool (E := Expr) v = some x := boolCanonical ok hv
+  obtain ⟨x,eq⟩ : ∃ x, asBool (E := Expr) v = some x := boolCanonical ok.1 ok.2.1 hv
   generalize asBool v = test at eq ⊢
   subst eq
   cases op <;> cases x <;>
@@ -68,7 +68,7 @@ theorem safeIf {a b e t} (ok : good c) (test : Safe.{u} k 0 c g d a Tbool)
   rw [evalIf,quiet]
   refine (test s m env le hs he).andThen (unfoldClock s a env).2 And.left And.right ?_
   intro f refs ticks (v : Val) typed ext less hv
-  obtain ⟨x,eq⟩ : ∃ x, asBool (E := Expr) v = some x := boolCanonical ok hv
+  obtain ⟨x,eq⟩ : ∃ x, asBool (E := Expr) v = some x := boolCanonical ok.1 ok.2.1 hv
   generalize asBool v = test at eq ⊢
   subst eq
   cases x
@@ -110,6 +110,23 @@ theorem safeLocated {e l t} (body : Safe.{u} k n c g d e t) : Safe.{u} k n c g d
   intro α s m env le hs he
   rw [evalLocated,quiet]
   exact body s m env le hs he
+
+theorem safeOpen {path o e t} (entry : openTypes path g = some o)
+    (body : Safe.{u} k n c (extendTypes o g) (mask (hides o.v) d) e t) : Safe.{u} k n c g d (.openE path e) t := by
+  intro α s m env le hs he
+  obtain ⟨inner,found,he⟩ := he.opened entry
+  rw [evalOpen,quiet,found]
+  exact body s m _ le hs he
+
+theorem safeAssert {e shape t} (ok : good c) (typed : typeShape 0 g shape t) (body : Safe.{u} k 0 c g d e t) :
+    Safe.{u} k 0 c g d (.assert e shape) t := by
+  intro α s m env le hs he
+  rw [evalAssert,quiet]
+  refine (body s m env le hs he).andThen (unfoldClock s e env).2 id (r := True) (fun _ => trivial) ?_
+  intro f refs ticks (v : Val) store ext _ hv
+  have holds : checkShape env.c shape v := shapeSound ok.1 ok.2.1 ok.2.2.2 he.1 shape t v typed hv
+  rw [ite_eq_left holds]
+  exact .pure store hv
 
 /-- Each pattern is typed below n type binders. Guards and bodies are
     monomorphic and safe with the pattern's variables in scope. -/
@@ -156,7 +173,7 @@ theorem rowsSound {α : Type u} {rows a t} (ok : good c) (rs : RowsSafe.{u} k n 
       refine (test guard rfl s m _ le hs (he.binds hb)).andThen (unfoldClock s guard _).2
         False.elim (r := False) id ?_
       intro f refs ticks (w : Val) typed ext less hw
-      obtain ⟨y,eq⟩ : ∃ y, asBool (E := Expr) w = some y := boolCanonical ok hw
+      obtain ⟨y,eq⟩ : ∃ y, asBool (E := Expr) w = some y := boolCanonical ok.1 ok.2.1 hw
       have low := Nat.le_trans less le
       dsimp only
       generalize asBool w = result at eq ⊢
@@ -202,7 +219,7 @@ theorem binderCount (h : Base g d) (n) : numTvs (bindTvar n d) = n := by
   split <;> simp_all [numTvs,h.zero]
 
 mutual
-theorem safeValue {e t} (ok : ctOK c) (h : Base g d)
+theorem safeValue {g d e t} (ok : ctOK c) (h : Base g d)
     (typed : Typed g (bindTvar n d) e t) (value : isValue e) :
     Safe.{u} k n c g d e t :=
   match typed with
@@ -227,10 +244,12 @@ theorem safeValue {e t} (ok : ctOK c) (h : Base g d)
   | .tuple es => safeCon (safeValues ok h es (by simpa only [isValue] using value)) (buildsTuple _)
   | .typed _ _ e => safeTyped (safeValue ok h e (by simpa only [isValue] using value))
   | .located e => safeLocated (safeValue ok h e (by simpa only [isValue] using value))
-  | .raise .. | .log .. | .ifE .. | .app .. | .letE .. | .letrec .. | .mat .. | .handle .. => by
+  | .openE entry e =>
+    safeOpen entry (safeValue ok (h.opened entry) (maskBind n ▸ e) (by simpa only [isValue] using value))
+  | .raise .. | .log .. | .ifE .. | .app .. | .letE .. | .letrec .. | .mat .. | .handle .. | .assert .. => by
     simp only [isValue] at value
 
-theorem safeValues {es ts} (ok : ctOK c) (h : Base g d)
+theorem safeValues {g d es ts} (ok : ctOK c) (h : Base g d)
     (typed : TypedList g (bindTvar n d) es ts) (values : ∀ e ∈ es, isValue e) :
     listRel (Safe.{u} k n c g d) es ts :=
   match typed with
@@ -239,7 +258,7 @@ theorem safeValues {es ts} (ok : ctOK c) (h : Base g d)
 end
 
 mutual
-  theorem Typed.safe {e t d} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
+  theorem Typed.safe {g d e t} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
       (h : Base g d) (typed : Typed g d e t) : Safe.{u} k 0 c g d e t :=
     match typed with
     | .lit => safeValue (n := 0) ok.1 h .lit (by simp only [isValue])
@@ -259,8 +278,10 @@ mutual
     | .handle e _ rows => safeHandle ok (e.safe ok ih h) (rows.safe ok ih h)
     | .typed _ _ e => safeTyped (e.safe ok ih h)
     | .located e => safeLocated (e.safe ok ih h)
+    | .openE entry e => safeOpen entry (e.safe ok ih (h.opened entry))
+    | .assert e shape => safeAssert ok (h.zero ▸ shape) (e.safe ok ih h)
 
-  theorem TypedRows.safe {rows a t d} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
+  theorem TypedRows.safe {g d rows a t} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
       (h : Base g d) (typed : TypedRows g d rows a t) : RowsSafe.{u} k 0 c g d rows a t :=
     match typed with
     | .nil => nofun
@@ -269,7 +290,7 @@ mutual
       List.forall_mem_cons.mpr ⟨⟨bs,nd,h.zero ▸ p,fun x hx => (guard x hx).safe ok ih inner,
         e.safe ok ih inner⟩,rows.safe ok ih h⟩
 
-  theorem TypedList.safe {es ts d} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
+  theorem TypedList.safe {g d es ts} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
       (h : Base g d) (typed : TypedList g d es ts) : listRel (Safe.{u} k 0 c g d) es ts :=
     match typed with
     | .nil => True.intro

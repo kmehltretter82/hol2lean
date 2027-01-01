@@ -152,6 +152,11 @@ def bindExn : Val := .con (some (.exnStamp 0)) []
 
 def extend (b : Binds Val) (env : Env) : Env := {env with v := nsAppend (fromList b) env.v}
 
+def extendEnv (inner env : Env) : Env := ⟨nsAppend inner.v env.v,nsAppend inner.c env.c⟩
+
+def openEnv (path : List MLString) (env : Env) : Option Env :=
+  (openModule path env.v).bind fun v => (openModule path env.c).map fun c => ⟨v,c⟩
+
 mutual
 /-- Structural recursion evaluates arguments, lets, rows and sequences.
     Only entry to a function body needs recursion on the clock. -/
@@ -198,6 +203,12 @@ def layer (recur : Recur α) : Recur α
     if canMatch env.c t.refs (rows.map Prod.fst) v then layerRows recur rows v v t env
     else (t,.err (.abort .typeError))
   | .typed e _ | .located e _ => layer recur e
+  | .openE path e => fun s env =>
+    match openEnv path env with
+    | none => (s,.err (.abort .typeError))
+    | some inner => layer recur e s (extendEnv inner env)
+  | .assert e shape => fun s env => andThen (layer recur e s env) fun t v =>
+    if checkShape env.c shape v then (t,.val v) else (t,.err (.abort .typeError))
 
 /-- Try the rows in order. The last argument before the state is the
     exception to raise when no row applies. -/

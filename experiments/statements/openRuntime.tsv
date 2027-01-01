@@ -1,0 +1,75 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.BIT1	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.BIT2	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.ZERO	0:HOL4.num.num
+HOL4.ast.AnyA	0:HOL4.ast.shape_assert
+HOL4.ast.BoolT	0:HOL4.ast.prim_type
+HOL4.ast.Char	0:HOL4.string.char 0:HOL4.ast.lit 2:->
+HOL4.ast.CharT	0:HOL4.ast.prim_type
+HOL4.ast.ConsA	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.Float64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.Float64T	0:HOL4.ast.prim_type
+HOL4.ast.IntLit	0:HOL4.integer.int 0:HOL4.ast.lit 2:->
+HOL4.ast.IntT	0:HOL4.ast.prim_type
+HOL4.ast.ListA	0:HOL4.ast.shape_assert 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.Pany	0:HOL4.ast.pat
+HOL4.ast.Pcon	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 1:HOL4.option.option 0:HOL4.ast.pat 1:HOL4.list.list 0:HOL4.ast.pat 2:-> 2:->
+HOL4.ast.PrimA	0:HOL4.ast.prim_type 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.StrLit	0:HOL4.mlstring.mlstring 0:HOL4.ast.lit 2:->
+HOL4.ast.StrT	0:HOL4.ast.prim_type
+HOL4.ast.TupleA	0:HOL4.ast.shape_assert 1:HOL4.list.list 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.W64	0:HOL4.ast.word_size
+HOL4.ast.W8	0:HOL4.ast.word_size
+HOL4.ast.Word64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.Word8	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.WordT	0:HOL4.ast.word_size 0:HOL4.ast.prim_type 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.ARB	'a
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.combin.K	'a 'b 'a 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.mlstring.implode	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.mlstring.mlstring 2:->
+HOL4.namespace.nsAppend	'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:->
+HOL4.namespace.nsLookup	'm 'n 'v 3:HOL4.namespace.namespace 'm 'n 2:HOL4.namespace.id 'v 1:HOL4.option.option 2:-> 2:->
+HOL4.namespace.nsOpen	'm 1:HOL4.list.list 'm 'n 'v 3:HOL4.namespace.namespace 'm 'n 'v 3:HOL4.namespace.namespace 1:HOL4.option.option 2:-> 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.rich_list.REPLICATE	0:HOL4.num.num 'a 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.semanticPrimitives.Boolv	0:bool 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.Closure	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 0:HOL4.semanticPrimitives.v 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Conv	0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.Env	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.Litv	0:HOL4.ast.lit 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.Loc	0:bool 0:HOL4.num.num 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.Match_type_error	'a 1:HOL4.semanticPrimitives.match_result
+HOL4.semanticPrimitives.Recclosure	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.semanticPrimitives.v 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.TypeStamp	0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Vectorv	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.check_shape	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.ast.shape_assert 0:HOL4.semanticPrimitives.v 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.check_shapes	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.ast.shape_assert 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.check_type	0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.con_arity	'a 'b 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 'a 'b 2:HOL4.namespace.id 0:HOL4.num.num 2:-> 2:->
+HOL4.semanticPrimitives.extend_dec_env	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.list_type_num	0:HOL4.num.num
+HOL4.semanticPrimitives.open_dec_env	0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.pmatch	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.ast.pat 0:HOL4.semanticPrimitives.v 0:HOL4.mlstring.mlstring 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 1:HOL4.semanticPrimitives.match_result 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 'v 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.c	'v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.c_fupd	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:-> 'v 1:HOL4.semanticPrimitives.sem_env 'v 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.v	'v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.v_fupd	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'w 3:HOL4.namespace.namespace 2:-> 'v 1:HOL4.semanticPrimitives.sem_env 'w 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.v_CASE	0:HOL4.semanticPrimitives.v 0:HOL4.ast.lit 'a 2:-> 0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 'a 2:-> 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 'a 2:-> 2:-> 2:-> 0:bool 0:HOL4.num.num 'a 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 'a 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 'a 2:-> 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.v_to_list	0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 1:HOL4.option.option 2:->
+HOL4.string.CHR	0:HOL4.num.num 0:HOL4.string.char 2:->
+Unwanted.id	0:HOL4.num.num 0:HOL4.num.num 2:->

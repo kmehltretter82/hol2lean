@@ -4,7 +4,7 @@
 Theory statements
 Ancestors
   typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
-  referenceFragment callFragment dataFragment matchFragment
+  referenceFragment callFragment dataFragment matchFragment openFragment
 Libs
   preamble
 
@@ -223,3 +223,18 @@ val _ = selected "semanticPrimitives" "matchRuntime"
 val _ = matches "matchEvaluation" ["match_evaluate_mat","match_evaluate_handle","match_evaluate_annotation",
   "match_rows_nil","match_rows_cons"]
 val _ = selected "typeSound" "matchSoundness" ["pat_type_sound","exp_type_sound"]
+
+(* All expression forms are present from here on, so the original theorems
+   about the expression type and its typing relation are exported whole. *)
+val _ = library "openLibrary" [("list",["NULL_DEF"]), ("option",["IS_SOME_DEF"]), ("rich_list",["REPLICATE"]),
+  ("pair",["setFST_def"]), ("bnfPrelims",["IN_optSET"])]
+val _ = export "openNamespace" [("nsOpen_def",DB.fetch "namespace" "nsOpen_def")]
+val _ = selected "ast" "openSyntax" (["word_size_distinct","word_size_induction"] @
+  List.concat (map (fn t => map (fn f => t ^ "_" ^ f) basicFacts) ["prim_type","shape_assert","exp"]))
+val _ = selected "typeSystem" "openTyping" ["recordtype_type_env_seldef_c_fupd_def",
+  "recordtype_type_env_seldef_t_fupd_def","extend_dec_tenv_def","open_tenv_def","tveMask_def","t_of_def",
+  "type_shape_def","is_value_def","type_e_rules","type_e_ind","type_e_cases"]
+val _ = selected "semanticPrimitives" "openRuntime" ["recordtype_sem_env_seldef_c_fupd_def","extend_dec_env_def","open_dec_env_def","v_to_list_def",
+  "check_type_def","con_arity_def","check_shape_def"]
+val _ = selected "openFragment" "openEvaluation" ["open_evaluate_open","open_evaluate_assert"]
+val _ = selected "typeSound" "openSoundness" ["shape_type_sound"]

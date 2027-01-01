@@ -82,7 +82,7 @@ theorem subSpecialize (xs : List MLString) (ts : List Ty) {fields : List Ty}
   exact List.map_congr_left (fun t ht => subField xs ts t (free t ht))
 
 mutual
-theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 0 [] t :=
+theorem Typed.closed {g d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 0 [] t :=
   match typed with
   | .lit => freeLit _
   | .raise free _ => h.zero ▸ free
@@ -94,6 +94,8 @@ theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 
   | .handle e _ _ => e.closed h
   | .typed free names _ => astClosed h.globalOK.2.2 _ free names
   | .located e => e.closed h
+  | .openE entry e => e.closed (h.opened entry)
+  | .assert e _ => e.closed h
   | .var (x := x) len free entry =>
     subFree (h.zero ▸ free) _ (len ▸ (h.lookup x).2 _ _ ((h.lookup x).1.symm.trans entry))
   | .app _ _ free => h.zero ▸ free
@@ -103,13 +105,13 @@ theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 
     have fa : checkFree 0 [] _ := h.zero ▸ free
     simp [Tfn,checkFree,fa,body.closed (h.bind _ fa)]
 
-theorem TypedRows.closed {d rows a t} (typed : TypedRows g d rows a t) (h : Base g d)
+theorem TypedRows.closed {g d rows a t} (typed : TypedRows g d rows a t) (h : Base g d)
     (ne : rows ≠ []) : checkFree 0 [] t :=
   match typed with
   | .nil => (ne rfl).elim
   | .cons _ p _ e _ => e.closed (h.binds (h.zero ▸ (p.free h.globalOK.2.2).2))
 
-theorem TypedList.closed {d es ts} (typed : TypedList g d es ts) (h : Base g d) :
+theorem TypedList.closed {g d es ts} (typed : TypedList g d es ts) (h : Base g d) :
     ∀ t ∈ ts, checkFree 0 [] t :=
   match typed with
   | .nil => by simp
@@ -223,8 +225,72 @@ mutual
       simpa [subBindings] using TypedPats.cons (p.substitute ok free) (ps.substitute ok free)
 end
 
+variable {o : TypeEnv} in
+theorem lookupMask (x : Name) : lookupVar x (mask (hides o.v) d) (extendTypes o g) = match x with
+    | .short _ => (nsLookup o.v x).or (lookupVar x d g)
+    | .long .. => nsLookup (extendTypes o g).v x := by
+  cases x with
+  | long => rfl
+  | short x =>
+    simp only [lookupVar,lookupE,localMask,extendTypes,nsLookupAppend,Lib.cond,hides]
+    obtain ⟨p,e⟩ : ∃ p, nsLookup o.v (.short x) = p := ⟨_,rfl⟩
+    cases p <;> simp [e,Lib.optionCase]
+
+/-- Types found in an opened module are closed, so substitution only affects
+    the local names that stay visible. -/
+theorem Subst.opened {path o} (w : Subst args g d d') (e : openTypes path g = some o) :
+    Subst args (extendTypes o g) (mask (hides o.v) d) (mask (hides o.v) d') := by
+  have inner := okOpen w.env e
+  have ok := okExtend w.env inner
+  refine ⟨ok,maskTvs.trans w.len,maskTvs.symm ▸ w.free,fun x ys u => ?_⟩
+  rw [lookupMask,lookupMask]
+  cases x with
+  | long => exact fun entry => ⟨u,entry,subCompose ys u (ok.1 _ _ entry)⟩
+  | short x =>
+    dsimp only
+    cases found : nsLookup o.v (.short x) with
+    | none => simpa only [Option.none_or] using w.lookup (.short x) ys u
+    | some p =>
+      simp only [Option.some_or,Option.some.injEq]
+      rintro rfl
+      exact ⟨u,rfl,subCompose ys u (inner.1 _ _ found)⟩
+
+theorem primFree (p : Prim) : checkFree 0 [] (primType p) := by
+  cases p <;> try (rename_i n; cases n)
+  all_goals simp [primType,checkFree,Tbool,Tint,Tchar,Tstring,Tword8,Tword64,Tdouble]
+
 mutual
-  theorem Typed.substitute {d d' e t} (h : Typed g d e t) (w : Subst args g d d') :
+  theorem shapeSub (ok : okEnv g) (free : ∀ a ∈ args, checkFree n [] a) :
+      ∀ s t, typeShape args.length g s t → typeShape n g s (sub args t)
+    | .any, _, _ => by rw [typeShape]; trivial
+    | .prim p, _, h => by
+      rw [typeShape] at h ⊢
+      subst h
+      exact subClosed _ (primFree p)
+    | .con _, _, h => by
+      rw [typeShape] at h ⊢
+      obtain ⟨k,bs,p⟩ := h
+      exact ⟨k,_,p.substitute ok free⟩
+    | .tuple ss, _, h => by
+      rw [typeShape] at h ⊢
+      obtain ⟨ts,rfl,h⟩ := h
+      exact ⟨_,subApp _ _,shapesSub ok free ss ts h⟩
+    | .list s, _, h => by
+      rw [typeShape] at h ⊢
+      obtain ⟨t,rfl,h⟩ := h
+      exact ⟨_,subApp _ _,shapeSub ok free s t h⟩
+  theorem shapesSub (ok : okEnv g) (free : ∀ a ∈ args, checkFree n [] a) :
+      ∀ ss ts, typeShapes args.length g ss ts → typeShapes n g ss (ts.map (sub args))
+    | [], [], _ => by rw [List.map_nil,typeShapes]; trivial
+    | s::ss, t::ts, h => by
+      rw [typeShapes] at h
+      rw [List.map_cons,typeShapes]
+      exact ⟨shapeSub ok free s t h.1,shapesSub ok free ss ts h.2⟩
+    | [], _::_, h | _::_, [], h => by simp [typeShapes] at h
+end
+
+mutual
+  theorem Typed.substitute {g d d' e t} (h : Typed g d e t) (w : Subst args g d d') :
       Typed g d' e (sub args t) :=
     match h with
     | .lit => (subClosed _ (freeLit _)).symm ▸ Typed.lit
@@ -244,19 +310,21 @@ mutual
       rw [closed]
       exact .typed f names (closed ▸ e.substitute w)
     | .located e => .located (e.substitute w)
+    | .openE entry e => .openE entry (e.substitute (w.opened entry))
+    | .assert e s => .assert (e.substitute w) (shapeSub w.env w.free _ _ (w.len ▸ s))
     | .var len free entry => w.var len free entry
     | .app es op free => .app (es.substitute w) (subOp op) (w.check free)
     | .fn free body => by simpa only [subFn] using Typed.fn (w.check free) (body.substitute (w.name _ _))
     | .letE bound body => .letE (bound.substitute w) (body.substitute (w.opt _ _))
     | .letrec fs body => .letrec (fs.substitute (w.vars _)) (body.substitute (w.vars _))
 
-  theorem TypedList.substitute {d d' es ts} (h : TypedList g d es ts) (w : Subst args g d d') :
+  theorem TypedList.substitute {g d d' es ts} (h : TypedList g d es ts) (w : Subst args g d d') :
       TypedList g d' es (ts.map (sub args)) :=
     match h with
     | .nil => .nil
     | .cons e es => .cons (e.substitute w) (es.substitute w)
 
-  theorem TypedRows.substitute {d d' rows a t} (h : TypedRows g d rows a t) (w : Subst args g d d') :
+  theorem TypedRows.substitute {g d d' rows a t} (h : TypedRows g d rows a t) (w : Subst args g d d') :
       TypedRows g d' rows (sub args a) (sub args t) :=
     match h with
     | .nil => .nil
@@ -264,7 +332,7 @@ mutual
       .cons nd ((w.len ▸ p).substitute w.env w.free) (fun x hx => subBool ▸ (guard x hx).substitute (w.vars _))
         (e.substitute (w.vars _)) (rows.substitute w)
 
-  theorem TypedFuns.substitute {d d' fs bs} (h : TypedFuns g d fs bs) (w : Subst args g d d') :
+  theorem TypedFuns.substitute {g d d' fs bs} (h : TypedFuns g d fs bs) (w : Subst args g d d') :
       TypedFuns g d' fs (subBindings args bs) :=
     match h with
     | .nil => .nil

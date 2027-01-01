@@ -1,0 +1,16 @@
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.list.LIST_REL	'a 'b 0:bool 2:-> 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 0:bool 2:-> 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.namespace.nsAll2	'a 'b 2:HOL4.namespace.id 'c 'd 0:bool 2:-> 2:-> 2:-> 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'd 3:HOL4.namespace.namespace 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.check_shape	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.ast.shape_assert 0:HOL4.semanticPrimitives.v 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.check_shapes	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.ast.shape_assert 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:bool 2:-> 2:-> 2:->
+HOL4.typeSoundInvariants.ctMap_has_bools	0:HOL4.semanticPrimitives.stamp 'a 1:HOL4.list.list 'b 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:bool 2:->
+HOL4.typeSoundInvariants.ctMap_has_lists	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:bool 2:->
+HOL4.typeSoundInvariants.ctMap_ok	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:bool 2:->
+HOL4.typeSoundInvariants.type_ctor	'a 'b 'c 1:HOL4.list.list 'd 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 'e 0:HOL4.num.num 'a 2:HOL4.pair.prod 'b 'c 1:HOL4.list.list 'd 2:HOL4.pair.prod 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.typeSoundInvariants.type_s	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:bool 2:-> 2:-> 2:->
+HOL4.typeSoundInvariants.type_v	0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.recordtype\.type_env\.seldef\.c	0:HOL4.typeSystem.type_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:->
+HOL4.typeSystem.type_shape	0:HOL4.num.num 0:HOL4.typeSystem.type_env 0:HOL4.ast.shape_assert 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.type_shapes	0:HOL4.num.num 0:HOL4.typeSystem.type_env 0:HOL4.ast.shape_assert 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:bool 2:-> 2:-> 2:-> 2:->

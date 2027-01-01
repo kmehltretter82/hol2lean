@@ -116,4 +116,43 @@ def canMatch (e : Names (Nat × Stamp)) (s : Memory (Value E)) (ps : List Pat) (
 instance (e : Names (Nat × Stamp)) (s : Memory (Value E)) (ps v) : Decidable (canMatch e s ps v) :=
   List.decidableBAll _ ps
 
+def checkPrim : Prim → Value E → Prop
+  | .bool, v => (asBool v).isSome
+  | .int, .lit (.int _) | .char, .lit (.char _) | .str, .lit (.str _) => True
+  | .word .w8, .lit (.word8 _) | .word .w64, .lit (.word64 _) | .float64, .lit (.float64 _) => True
+  | _, _ => False
+
+instance (p) (v : Value E) : Decidable (checkPrim p v) := by
+  unfold checkPrim
+  split <;> infer_instance
+
+/-- The elements of a value built from CakeML's list constructors. -/
+def toList : Value E → Option (List (Value E))
+  | .con (some tag) [] => if tag = .typeStamp (Candle.lit "[]") 1 0 then some [] else none
+  | .con (some tag) [v,w] =>
+    if tag = .typeStamp (Candle.lit "::") 1 1 then (toList w).map (v :: ·) else none
+  | _ => none
+
+def arity (e : Names (Nat × Stamp)) (k : Name) : Nat := ((resolve e k).map Prod.fst).getD 0
+
+mutual
+  def shapeHolds (e : Names (Nat × Stamp)) : Shape → Value E → Bool
+    | .any, _ => true
+    | .prim p, v => decide (checkPrim p v)
+    | .con k, v => (pmatch e [] (.con (some k) (List.replicate (arity e k) .any)) v []).sane
+    | .tuple ss, v => match v with | .con none vs => shapesHold e ss vs | _ => false
+    | .list s, v => match toList v with | none => false | some vs => vs.all (shapeHolds e s)
+  def shapesHold (e : Names (Nat × Stamp)) : List Shape → List (Value E) → Bool
+    | [], [] => true
+    | s::ss, v::vs => shapeHolds e s v && shapesHold e ss vs
+    | _, _ => false
+end
+
+/-- A failed assertion is a type error. -/
+def checkShape (e : Names (Nat × Stamp)) (s : Shape) (v : Value E) : Prop := shapeHolds e s v = true
+def checkShapes (e : Names (Nat × Stamp)) (ss : List Shape) (vs : List (Value E)) : Prop := shapesHold e ss vs = true
+
+instance (e : Names (Nat × Stamp)) (s) (v : Value E) : Decidable (checkShape e s v) :=
+  inferInstanceAs (Decidable (_ = true))
+
 end Hol2Lean.CakeML.Ref

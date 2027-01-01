@@ -1,0 +1,41 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.AnyA	0:HOL4.ast.shape_assert
+HOL4.ast.App	0:HOL4.ast.op 0:HOL4.ast.exp 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Assert	0:HOL4.ast.exp 0:HOL4.ast.shape_assert 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.BoolT	0:HOL4.ast.prim_type
+HOL4.ast.CharT	0:HOL4.ast.prim_type
+HOL4.ast.Con	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 1:HOL4.option.option 0:HOL4.ast.exp 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.ConsA	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.Float64T	0:HOL4.ast.prim_type
+HOL4.ast.Fun	0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Handle	0:HOL4.ast.exp 0:HOL4.ast.pat 0:HOL4.ast.exp 1:HOL4.option.option 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Ident	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 0:HOL4.ast.exp 2:->
+HOL4.ast.If	0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:-> 2:->
+HOL4.ast.IntT	0:HOL4.ast.prim_type
+HOL4.ast.Lannot	0:HOL4.ast.exp 0:HOL4.ast.locs 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Let	0:HOL4.mlstring.mlstring 1:HOL4.option.option 0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:-> 2:->
+HOL4.ast.Letrec	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.ListA	0:HOL4.ast.shape_assert 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.Lit	0:HOL4.ast.lit 0:HOL4.ast.exp 2:->
+HOL4.ast.Log	0:HOL4.ast.lop 0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:-> 2:->
+HOL4.ast.Mat	0:HOL4.ast.exp 0:HOL4.ast.pat 0:HOL4.ast.exp 1:HOL4.option.option 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Open	0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.PrimA	0:HOL4.ast.prim_type 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.Raise	0:HOL4.ast.exp 0:HOL4.ast.exp 2:->
+HOL4.ast.StrT	0:HOL4.ast.prim_type
+HOL4.ast.Tannot	0:HOL4.ast.exp 0:HOL4.ast.ast_t 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.TupleA	0:HOL4.ast.shape_assert 1:HOL4.list.list 0:HOL4.ast.shape_assert 2:->
+HOL4.ast.W64	0:HOL4.ast.word_size
+HOL4.ast.W8	0:HOL4.ast.word_size
+HOL4.ast.WordT	0:HOL4.ast.word_size 0:HOL4.ast.prim_type 2:->
+HOL4.bnfPrelims.optSET	'a 1:HOL4.option.option 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.pair.setFST	'a 'b 2:HOL4.pair.prod 'a 0:bool 2:-> 2:->
+HOL4.pair.setSND	'b 'a 2:HOL4.pair.prod 'a 0:bool 2:-> 2:->

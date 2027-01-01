@@ -1,0 +1,18 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bnfPrelims.optSET	'a 1:HOL4.option.option 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.NULL	'a 1:HOL4.list.list 0:bool 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.num.SUC	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.option.IS_SOME	'a 1:HOL4.option.option 0:bool 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.setFST	'a 'b 2:HOL4.pair.prod 'a 0:bool 2:-> 2:->
+HOL4.rich_list.REPLICATE	0:HOL4.num.num 'a 'a 1:HOL4.list.list 2:-> 2:->

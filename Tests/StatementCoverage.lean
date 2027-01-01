@@ -68,16 +68,23 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
     unless provided == [("Hol2Lean.CakeML.Expressions","Hol2Lean.CakeML.Ref.expressions")] do
       throw <| IO.userError s!"unexpected provider instances {provided}"
     for (n,kind,laws) in [
-        ("HOL4.typeSystem.type_e","specification",["ref_type_app","call_type_letrec","data_type_raise","data_type_con","data_type_tuple","data_type_log","data_type_if",
-          "match_type_mat","match_type_handle","match_type_annotation"]),
+        ("HOL4.ast.Open","datatype",["exp_11","exp_distinct","exp_induction"]),
+        ("HOL4.ast.Assert","datatype",["exp_11","exp_distinct","exp_induction"]),
+        ("HOL4.typeSystem.type_e","specification",["type_e_rules","type_e_ind","type_e_cases"]),
         ("HOL4.typeSystem.type_p","specification",["type_p_rules","type_p_ind","type_p_cases"]),
         ("HOL4.typeSysProps.type_pes","equation",["type_pes_def"]),
-        ("HOL4.typeSystem.type_es","specification",["ref_type_es"]),
+        ("HOL4.typeSystem.type_es","specification",["type_e_rules","type_e_ind","type_e_cases"]),
         ("HOL4.typeSystem.type_op","specification",["ref_type_op","call_type_op"]),
-        ("HOL4.typeSystem.is_value","specification",["call_is_value","data_is_value","match_is_value"]),
+        ("HOL4.typeSystem.is_value","specification",["is_value_def"]),
+        ("HOL4.typeSystem.open_tenv","equation",["open_tenv_def"]),
+        ("HOL4.typeSystem.extend_dec_tenv","equation",["extend_dec_tenv_def"]),
+        ("HOL4.typeSystem.tveMask","equation",["tveMask_def"]),
+        ("HOL4.typeSystem.type_shape","equation",["type_shape_def"]),
+        ("HOL4.namespace.nsOpen","equation",["nsOpen_def"]),
         ("HOL4.evaluate.evaluate","specification",["ref_evaluate_app","call_evaluate","call_letrec",
           "data_evaluate_raise","data_evaluate_con","data_evaluate_log","data_evaluate_if",
-          "match_evaluate_mat","match_evaluate_handle","match_evaluate_annotation"]),
+          "match_evaluate_mat","match_evaluate_handle","match_evaluate_annotation",
+          "open_evaluate_open","open_evaluate_assert"]),
         ("HOL4.evaluate.evaluate_match","specification",["match_rows_nil","match_rows_cons"]),
         ("HOL4.evaluate.dec_clock","equation",["dec_clock_def"]),
         ("HOL4.semanticPrimitives.do_opapp","equation",["do_opapp_def"]),
@@ -88,7 +95,13 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
         ("HOL4.semanticPrimitives.do_log","equation",["do_log_def"]),
         ("HOL4.semanticPrimitives.do_if","equation",["do_if_def"]),
         ("HOL4.semanticPrimitives.can_pmatch_all","equation",["can_pmatch_all_def"]),
-        ("HOL4.semanticPrimitives.reorder_bindings","equation",["reorder_bindings_def"])] do
+        ("HOL4.semanticPrimitives.reorder_bindings","equation",["reorder_bindings_def"]),
+        ("HOL4.semanticPrimitives.open_dec_env","equation",["open_dec_env_def"]),
+        ("HOL4.semanticPrimitives.extend_dec_env","equation",["extend_dec_env_def"]),
+        ("HOL4.semanticPrimitives.check_shape","equation",["check_shape_def"]),
+        ("HOL4.semanticPrimitives.check_type","equation",["check_type_def"]),
+        ("HOL4.semanticPrimitives.v_to_list","equation",["v_to_list_def"]),
+        ("HOL4.semanticPrimitives.con_arity","equation",["con_arity_def"])] do
       let some m := mappings.lookup n | throw <| IO.userError s!"missing reference mapping for {n}"
       let used ← IO.ofExcept (m.getObjValAs? (List String) "laws")
       unless (m.getObjValAs? String "kind").toOption == some kind && laws.all used.contains do

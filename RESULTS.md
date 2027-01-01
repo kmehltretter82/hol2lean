@@ -108,21 +108,21 @@ The [CakeML store pilot](experiments/statements/#cakeml-store-extension) added a
 
 ### CakeML typing and stores
 
-The [reference fragment](experiments/statements/#reference-expressions) now has 144 facts. Function calls, recursion and polymorphism added 16 of them, constructors, conditionals and `raise` another 23, and patterns, handlers and annotations the last 44. The 179-module Leap build passed with warnings treated as errors. The other 13 model reports, the earlier articles of this model and the Candle operation counts matched the saved baseline. The independent standard Lean comparison above predates the CakeML work.
+The [reference fragment](experiments/statements/#reference-expressions) now has 182 facts. Function calls, recursion and polymorphism added 16 of them, constructors, conditionals and `raise` another 23, patterns, handlers and annotations 44, and `open`, shape assertions and the full expression typing theorems the last 38. The 184-module Leap build passed with warnings treated as errors. The other 13 model reports, the earlier articles of this model and the Candle operation counts matched the saved baseline. The independent standard Lean comparison above predates the CakeML work.
 
 | Coverage in Leap | Models | Mappings | Proved | Excluded | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Reference expressions | 1 | 235 | 144 | 0 | 0 |
-| CakeML including the pilot | 7 | 601 | 326 | 0 | 0 |
-| Whole statement suite | 14 | 1,560 | 1,330 | 30 | 0 |
+| Reference expressions | 1 | 276 | 182 | 0 | 0 |
+| CakeML including the pilot | 7 | 642 | 364 | 0 | 0 |
+| Whole statement suite | 14 | 1,601 | 1,368 | 30 | 0 |
 
-Counts cover the selected articles. The 48 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean), [store tests](Tests/CakeML.lean) and [evaluator tests](Tests/CakeMLReferences.lean) are separate from these counts.
+Counts cover the selected articles. The 55 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean), [store tests](Tests/CakeML.lean) and [evaluator tests](Tests/CakeMLReferences.lean) are separate from these counts.
 
 Assignment and allocation quantify over both static typing judgments. The earlier canonical-values table supplies function typing and leaves expression typing as a parameter. The reference table now supplies both judgments and [proves both binder weakening laws](Hol2Lean/CakeML/Expansion.lean). Its audit compares shared symbols with the two earlier tables at one fixed instance each. A changed expression or function typing judgment is rejected.
 
-The [reference evaluator](Hol2Lean/CakeML/Evaluation.lean) returned 7 after a write and read, and 1 in the program that distinguishes argument order. Lean also checked both exact results and applied the exported expression soundness contract to them. The [tests](Tests/CakeMLReferences.lean) also run captured variables, mutual recursion at two clock budgets, a diverging loop that times out, short-circuit connectives, exceptions raised after an allocation, or-patterns, guards with side effects and handlers.
+The [reference evaluator](Hol2Lean/CakeML/Evaluation.lean) returned 7 after a write and read, and 1 in the program that distinguishes argument order. Lean also checked both exact results and applied the exported expression soundness contract to them. The [tests](Tests/CakeMLReferences.lean) also run captured variables, mutual recursion at two clock budgets, a diverging loop that times out, short-circuit connectives, exceptions raised after an allocation, or-patterns, guards with side effects, handlers, module opening with local variable shadowing and shape assertions on primitives, constructors, tuples and lists.
 
-Lean proves both conjuncts of HOL4's original `exp_type_sound` for the fragment above, for expression lists and for the rows of a match. Variables, binder counts and the clock are left general. The expression and operator types are restricted to the fragment. `open`, shape assertions, the other operators, declarations and whole-program soundness remain open.
+Lean proves both conjuncts of HOL4's original `exp_type_sound` for every CakeML expression form, along with `shape_type_sound` and HOL4's original `exp` and `type_e` induction and case theorems. Variables, binder counts and the clock are left general. The operator type is still restricted to `Opapp`, `Opref`, `Opderef` and `Opassign`. The remaining operators, declarations and whole-program soundness remain open.
 
 ## Candle kernel
 

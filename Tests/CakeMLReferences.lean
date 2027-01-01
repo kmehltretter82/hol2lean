@@ -642,4 +642,243 @@ run_cmd do
     let proof := (← getConstInfo consumer).value! (allowOpaque := true)
     unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
 
+
+-- Opened modules and shape assertions.
+private def consName := lit "::"
+private def modM := lit "M"
+private def modN := lit "N"
+private def subV : Names Val := .bind [(y,.lit (.int 3))] []
+private def subT : ValEnv := .bind [(y,(0,Tint))] []
+private def modV : Names Val := .bind [(x,.lit (.int 7))] [(modN,subV)]
+private def modT : ValEnv := .bind [(x,(0,Tint))] [(modN,subT)]
+private def listC : Names (Nat × Stamp) :=
+  nsBind consName (2,.typeStamp consName 1 1) dataValues.c
+private def listCT : CtorEnv :=
+  nsBind consName ([lit "'a"],[.var (lit "'a"),Tlist (.var (lit "'a"))],Tlist_num) dataTypes.c
+private def modC : Names (Nat × Stamp) := .bind listC.1 [(modN,nsEmpty)]
+private def modCT : CtorEnv := .bind listCT.1 [(modN,nsEmpty)]
+private def modAbbrev : AbbrevEnv := .bind [] [(modN,nsEmpty)]
+private def openValues : Env := ⟨.bind [] [(modM,modV)],.bind listC.1 [(modM,modC)]⟩
+private def openTypesEnv : TypeEnv := ⟨.bind [] [(modM,modT)],.bind listCT.1 [(modM,modCT)],.bind [] [(modM,modAbbrev)]⟩
+
+private def consExpr (a b : Expr) := build consName [a,b]
+private def lookOpen (e : Expr) : Seen × Nat :=
+  match evaluate (ticks 9) openValues [e] with
+  | (s,.val [.lit (.int i)]) => (.int i,s.refs.length)
+  | (s,.val [v]) => (((asBool v).map Seen.bool).getD .other,s.refs.length)
+  | (s,.err (.raise (.con (some (.exnStamp 0)) []))) => (.raised,s.refs.length)
+  | (s,.err (.abort .typeError)) => (.wrong,s.refs.length)
+  | (s,_) => (.other,s.refs.length)
+
+-- Opening a module shadows local variables of the same name and exposes submodules.
+#guard lookOpen (.letE (some x) refOne (.openE [modM] (useName x))) == (.int 7,1)
+#guard lookOpen (.openE [modM,modN] (useName y)) == (.int 3,0)
+#guard lookOpen (.letE (some r) refOne (.openE [modM] readRef)) == (.int 1,1)
+#guard lookOpen (.openE [] one) == (.wrong,0)
+#guard lookOpen (.openE [modN] one) == (.wrong,0)
+
+-- Shape assertions succeed for matching values and reject mismatches with a type error.
+#guard lookOpen (.assert one (.prim .int)) == (.int 1,0)
+#guard lookOpen (.assert truth (.prim .bool)) == (.bool true,0)
+#guard lookOpen (.assert one (.prim .bool)) == (.wrong,0)
+#guard lookOpen (.assert one .any) == (.int 1,0)
+#guard lookOpen (.assert empty (.con (.short nilName))) == (.other,0)
+#guard lookOpen (.assert truth (.con (.short nilName))) == (.wrong,0)
+#guard lookOpen (.assert (pair one truth) (.tuple [.prim .int,.prim .bool])) == (.other,0)
+#guard lookOpen (.assert (pair one one) (.tuple [.prim .int,.prim .bool])) == (.wrong,0)
+#guard lookOpen (.assert empty (.list (.prim .int))) == (.other,0)
+#guard lookOpen (.assert (consExpr one empty) (.list (.prim .int))) == (.other,0)
+#guard lookOpen (.assert (consExpr truth empty) (.list (.prim .int))) == (.wrong,0)
+#guard lookOpen (.assert refOne (.prim .bool)) == (.wrong,1)
+#guard lookOpen (.assert fail (.prim .int)) == (.raised,0)
+
+example : isValue (.openE [modM] ident) ∧ ¬isValue (.assert one .any) := by
+  simp [ident,one,isValue]
+
+private theorem liftAll {p : A → Prop} {xs : List (MLString × A)} {m : MLString} {inner : Names A}
+    (h1 : nsAll (fun _ => p) (.bind xs [] : Names A)) (h2 : nsAll (fun _ => p) inner) :
+    nsAll (fun _ => p) (.bind xs [(m,inner)]) := by
+  intro i v h
+  cases i with
+  | short k => exact h1 (.short k) v h
+  | long n j =>
+    simp only [nsLookup,Lib.lookup,Lib.optionCase] at h
+    by_cases eq : m = n
+    · subst n; simp only [ite_true] at h; exact h2 j v h
+    · simp [eq] at h
+
+private theorem liftSub {r : A → B → Prop} {xs : List (MLString × A)} {ys : List (MLString × B)}
+    {m : MLString} {a : Names A} {b : Names B}
+    (top : nsSub (fun _ => r) (.bind xs [] : Names A) (.bind ys [] : Names B))
+    (sub : nsSub (fun _ => r) a b) :
+    nsSub (fun _ => r) (.bind xs [(m,a)]) (.bind ys [(m,b)]) := by
+  constructor
+  · intro i v h
+    cases i with
+    | short k => exact top.1 (.short k) v h
+    | long n j =>
+      simp only [nsLookup,Lib.lookup,Lib.optionCase] at h ⊢
+      by_cases eq : m = n
+      · subst n; simp only [ite_true] at h ⊢; exact sub.1 j v h
+      · simp [eq] at h
+  · intro path e
+    cases path with
+    | nil => simp [nsLookupMod] at e
+    | cons n p =>
+      simp only [nsLookupMod,Lib.lookup,Lib.optionCase] at e ⊢
+      by_cases eq : m = n
+      · subst n; simp only [ite_true] at e ⊢; exact sub.2 p e
+      · simp [eq]
+
+private theorem liftAll2 {r : A → B → Prop} {xs : List (MLString × A)} {ys : List (MLString × B)}
+    {m : MLString} {a : Names A} {b : Names B}
+    (top : nsAll2 (fun _ => r) (.bind xs [] : Names A) (.bind ys [] : Names B))
+    (sub : nsAll2 (fun _ => r) a b) :
+    nsAll2 (fun _ => r) (.bind xs [(m,a)]) (.bind ys [(m,b)]) :=
+  ⟨liftSub top.1 sub.1,liftSub top.2 sub.2⟩
+
+private theorem listCTValid : okCtors listCT := by
+  intro i p h
+  simp only [listCT,dataTypes,types,lookupBind,absent] at h
+  split at h
+  · cases h; simp [Tlist,checkFree]
+  · split at h
+    · cases h; simp
+    · split at h
+      · cases h; simp
+      · split at h <;> cases h
+        simp
+
+private theorem openValid : okEnv openTypesEnv := by
+  have subOK : nsAll (fun _ (p : Nat × Ty) => checkFree p.1 [] p.2) subT := by
+    intro i p h
+    cases i with
+    | short k =>
+      simp only [subT,nsLookup,Lib.lookup] at h
+      split at h <;> cases h
+      simp [Tint,checkFree]
+    | long => simp [subT,nsLookup,Lib.lookup,Lib.optionCase] at h
+  have topModOK : nsAll (fun _ (p : Nat × Ty) => checkFree p.1 [] p.2) (.bind [(x,(0,Tint))] [] : ValEnv) := by
+    intro i p h
+    cases i with
+    | short k =>
+      simp only [nsLookup,Lib.lookup] at h
+      split at h <;> cases h
+      simp [Tint,checkFree]
+    | long => simp [nsLookup,Lib.lookup,Lib.optionCase] at h
+  have emptyOK {A : Type} (P : A → Prop) : nsAll (fun _ => P) (nsEmpty : Names A) := fun i _ h => by
+    rw [absent] at h; cases h
+  have listCBase : okCtors (.bind listCT.1 []) := listCTValid
+  have modCTOK : okCtors modCT := liftAll listCBase (emptyOK _)
+  refine ⟨liftAll (emptyOK _) (liftAll topModOK subOK),liftAll listCBase modCTOK,
+    liftAll (emptyOK _) (liftAll (emptyOK _) (emptyOK _))⟩
+
+private theorem listCMatched : nsAll2 (typeCtor initialCtors) listC listCT := by
+  have c : typeCtor initialCtors (.short consName : Name) (2,Stamp.typeStamp consName 1 1)
+      ([lit "'a"],[.var (lit "'a"),Tlist (.var (lit "'a"))],Tlist_num) :=
+    ⟨initialGood.2.2.2.2.1,rfl⟩
+  exact ⟨bindSub dataMatched.1.1 c,bindSub dataMatched.1.2 c⟩
+
+private theorem openMatched : typeEnv Has initialCtors fempty openValues openTypesEnv := by
+  have subMatch : nsAll2 (fun _ v (p : Nat × Ty) => Has p.1 initialCtors fempty v p.2) subV subT := by
+    have h3 : Has 0 initialCtors fempty (.lit (.int 3)) Tint := roll .int
+    exact ⟨bindSub matched.2.1 h3,bindSub matched.2.2 h3⟩
+  have topModMatch : nsAll2 (fun _ v (p : Nat × Ty) => Has p.1 initialCtors fempty v p.2)
+      (.bind [(x,.lit (.int 7))] [] : Names Val) (.bind [(x,(0,Tint))] [] : ValEnv) := by
+    have h7 : Has 0 initialCtors fempty (.lit (.int 7)) Tint := roll .int
+    exact ⟨bindSub matched.2.1 h7,bindSub matched.2.2 h7⟩
+  have modMatch : nsAll2 (fun _ v (p : Nat × Ty) => Has p.1 initialCtors fempty v p.2) modV modT :=
+    liftAll2 topModMatch subMatch
+  have listCBase : nsAll2 (fun _ => typeCtor initialCtors ())
+      (.bind listC.1 [] : Names (Nat × Stamp)) (.bind listCT.1 [] : CtorEnv) := listCMatched
+  have modCMatch : nsAll2 (fun _ => typeCtor initialCtors ()) modC modCT :=
+    liftAll2 listCBase (emptyMatch _)
+  exact ⟨liftAll2 listCBase modCMatch,liftAll2 (emptyMatch _) modMatch⟩
+
+-- Opening M hides a local variable x : int ref behind M.x : int.
+private def shadowedOpen : Expr := .letE (some x) refOne (.openE [modM] (useName x))
+
+private theorem typedShadowedOpen : Typed openTypesEnv .empty shadowedOpen Tint := by
+  have allocTy : Typed openTypesEnv .empty refOne (Tref Tint) :=
+    .app (.cons (t := Tint) .lit .nil) ⟨_,rfl,rfl⟩ (by simp [Tref,Tint,checkFree])
+  have opened : openTypes [modM] openTypesEnv = some ⟨modT,modCT,modAbbrev⟩ := by
+    simp [openTypes,openTypesEnv,nsOpen,Lib.cond,nsLookupMod,Lib.lookup,Lib.optionCase]
+  refine .letE allocTy (.openE opened ?_)
+  have hidesX : hides modT x := by simp [hides,modT,nsLookup,Lib.lookup]
+  have masked : mask (hides modT) (optBind (some x) 0 (Tref Tint) .empty) = .empty := by
+    simp [optBind,mask,hidesX,Lib.cond]
+  rw [masked]
+  exact localUse (by simp [extendTypes,openTypesEnv,lookupVar,lookupE,localLookup,Lib.optionCase,
+    nsAppend,modT,nsLookup,Lib.lookup])
+
+private theorem shadowedOpenRun : evaluate machine openValues [shadowedOpen] =
+    (polyResult.1,.val [.lit (.int 7)]) := by
+  simp [shadowedOpen,refOne,one,useName,openValues,modV,machine,polyResult,
+    evaluate,sequence,andThen,evalLet,evalApp,evalOpen,evalVar,evalLit,dispatch,applyOp,doApp,alloc,
+    openEnv,openModule,enter,extendEnv,nsOptBind,nsAppend,nsBind,Lib.optionCase,resolve,search]
+
+private theorem openPreserved :
+    ∃ m, StoreOK initialCtors polyResult.1.refs m ∧ Has 0 initialCtors m (.lit (.int 7)) Tint := by
+  obtain ⟨m,hs,_,_,_,hv⟩ :=
+    (exp_type_sound Unit initialCtors).1 machine openValues [shadowedOpen] (.val [.lit (.int 7)])
+      polyResult.1 openTypesEnv .empty [Tint] 0 fempty
+      ⟨shadowedOpenRun,openValid,trivial,initialGood,rfl,openMatched,initialStore,fun no => (no rfl).elim,
+        .cons typedShadowedOpen .nil⟩
+  exact ⟨m,hs,(show listRel (Has 0 initialCtors m) [.lit (.int 7)] [Tint] from hv).1⟩
+
+-- A list assertion preserves store typing and is certified by shape_type_sound.
+private def listAssert : Expr := .assert (.letE none refOne (consExpr one empty)) (.list (.prim .int))
+private def singleList : Val := .con (some (.typeStamp consName 1 1)) [.lit (.int 1),nilValue]
+
+private theorem typedListAssert : Typed openTypesEnv .empty listAssert (Tlist Tint) := by
+  have allocTy : Typed openTypesEnv .empty refOne (Tref Tint) :=
+    .app (.cons (t := Tint) .lit .nil) ⟨_,rfl,rfl⟩ (by simp [Tref,Tint,checkFree])
+  have nilTy : Typed openTypesEnv .empty empty (Tlist Tint) :=
+    .con (names := [lit "'a"]) (args := [Tint]) (fields := []) (by simp [Tint,checkFree]) rfl .nil
+      (by simp [openTypesEnv,listCT,dataTypes,types,nsEmpty,nsLookup,nsBind,Lib.lookup,names.1.symm,
+        show consName ≠ nilName by decide])
+  have consTy : Typed openTypesEnv .empty (consExpr one empty) (Tlist Tint) := by
+    refine .con (names := [lit "'a"]) (args := [Tint]) (fields := [.var (lit "'a"),Tlist (.var (lit "'a"))])
+      (by simp [Tint,checkFree]) rfl ?_ (by simp [openTypesEnv,listCT,dataTypes,types,nsEmpty,nsLookup,nsBind,Lib.lookup])
+    rw [listFields]
+    exact .cons .lit (.cons nilTy .nil)
+  exact .assert (.letE allocTy consTy) ⟨Tint,rfl,by simp [typeShape,primType]⟩
+
+private theorem listAssertRun : evaluate machine openValues [listAssert] =
+    (polyResult.1,.val [singleList]) := by
+  simp [listAssert,consExpr,empty,build,refOne,one,openValues,listC,dataValues,values,machine,polyResult,
+    singleList,nilValue,consName,evaluate,sequence,andThen,evalAssert,evalLet,evalCon,evalApp,evalLit,
+    dispatch,applyOp,doApp,alloc,conCheck,buildConv,checkShape,shapeHolds,toList,checkPrim,nsOptBind,
+    nsBind,nsEmpty,resolve,search,names.1.symm,show lit "::" ≠ nilName by decide]
+
+private theorem assertPreserved :
+    ∃ m, StoreOK initialCtors polyResult.1.refs m ∧ Has 0 initialCtors m singleList (Tlist Tint) := by
+  obtain ⟨m,hs,_,_,_,hv⟩ :=
+    (exp_type_sound Unit initialCtors).1 machine openValues [listAssert] (.val [singleList])
+      polyResult.1 openTypesEnv .empty [Tlist Tint] 0 fempty
+      ⟨listAssertRun,openValid,trivial,initialGood,rfl,openMatched,initialStore,fun no => (no rfl).elim,
+        .cons typedListAssert .nil⟩
+  exact ⟨m,hs,(show listRel (Has 0 initialCtors m) [singleList] [Tlist Tint] from hv).1⟩
+
+private theorem shapeChecked : checkShape openValues.c (.list (.prim .int)) singleList := by
+  have hNil : Has 0 initialCtors fempty nilValue (Tlist Tint) :=
+    roll (.con (names := [lit "'a"]) (fields := []) ⟨by simp [Tint,checkFree],rfl,trivial,initialGood.2.2.2.1⟩)
+  have hCons : Has 0 initialCtors fempty singleList (Tlist Tint) :=
+    roll (.con (names := [lit "'a"]) (fields := [.var (lit "'a"),Tlist (.var (lit "'a"))])
+      ⟨by simp [Tint,checkFree],rfl,by rw [listFields]; exact ⟨roll .int,hNil,trivial⟩,initialGood.2.2.2.2.1⟩)
+  exact shape_type_sound.1 0 openTypesEnv (.list (.prim .int)) (Tlist Tint)
+    ⟨Tint,rfl,by simp [typeShape,primType]⟩ openValues.c initialCtors fempty [] singleList
+    ⟨initialGood.1,initialGood.2.1,initialGood.2.2.2,openMatched.1,initialStore,hCons⟩
+
+open Lean in
+run_cmd do
+  for n in [``openPreserved,``assertPreserved,``shapeChecked,``shape_type_sound.holds,
+      ``type_e_ind.holds,``type_e_cases.holds,``exp_induction.holds,
+      ``open_evaluate_open.holds,``open_evaluate_assert.holds] do
+    discard <| Statements.checkedAxioms n
+  for (consumer,law) in [(``openPreserved,``exp_type_sound), (``assertPreserved,``exp_type_sound),
+      (``shapeChecked,``shape_type_sound), (``shape_type_sound,``shapeSound)] do
+    let proof := (← getConstInfo consumer).value! (allowOpaque := true)
+    unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
+
 end Hol2Lean.CakeML.Ref.Tests

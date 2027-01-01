@@ -34,8 +34,32 @@ theorem Extends.vars (w : Extends d d') : ∀ bs, Extends (bindVars 0 bs d) (bin
 theorem Extends.lookup (w : Extends d d') (x : Name) : lookupVar x d' g = lookupVar x d g := by
   cases x <;> simp only [lookupVar,lookupE,w.same]
 
+theorem localMask {hidden : MLString → Prop} (x : MLString) :
+    ∀ inc, localLookup x inc (mask hidden d) = Lib.cond (hidden x) none (localLookup x inc d) := by
+  induction d with
+  | empty => simp [mask,localLookup,Lib.cond]
+  | tvar n d ih => exact fun inc => ih (inc + n)
+  | name y k t d ih =>
+    intro inc
+    unfold mask Lib.cond
+    split <;> rename_i h
+    · rw [ih,localLookup]
+      unfold Lib.cond
+      split <;> rename_i hx
+      · rfl
+      · rw [ite_eq_right (fun e : y = x => hx (e ▸ h))]
+    · rw [localLookup,localLookup,ih]
+      unfold Lib.cond
+      by_cases e : y = x
+      · subst y; simp [h]
+      · simp [e]
+
+theorem Extends.mask {hidden : MLString → Prop} (w : Extends d d') :
+    Extends (CakeML.mask hidden d) (CakeML.mask hidden d') :=
+  ⟨by simpa using w.more,fun x => by rw [localMask,localMask,w.same]⟩
+
 mutual
-  theorem Typed.weaken {d d' e t} (h : Typed g d e t) (w : Extends d d') : Typed g d' e t :=
+  theorem Typed.weaken {g d d' e t} (h : Typed g d e t) (w : Extends d d') : Typed g d' e t :=
     match h with
     | .lit => .lit
     | .raise free e => .raise (freeMono w.more _ free) (e.weaken w)
@@ -47,6 +71,8 @@ mutual
     | .handle e ne rows => .handle (e.weaken w) ne (rows.weaken w)
     | .typed free names e => .typed free names (e.weaken w)
     | .located e => .located (e.weaken w)
+    | .openE entry e => .openE entry (e.weaken w.mask)
+    | .assert e s => .assert (e.weaken w) (shapeMono w.more _ _ s)
     | .var len free entry =>
       .var len (fun a ha => freeMono w.more a (free a ha)) ((w.lookup _).trans entry)
     | .fn free body => .fn (freeMono w.more _ free) (body.weaken (w.name _ _ _))
@@ -54,21 +80,21 @@ mutual
     | .letrec fs body => .letrec (fs.weaken (w.vars _)) (body.weaken (w.vars _))
     | .letE bound body => .letE (bound.weaken w) (body.weaken (w.opt _ _ _))
 
-  theorem TypedRows.weaken {d d' rows a t} (h : TypedRows g d rows a t) (w : Extends d d') :
+  theorem TypedRows.weaken {g d d' rows a t} (h : TypedRows g d rows a t) (w : Extends d d') :
       TypedRows g d' rows a t :=
     match h with
     | .nil => .nil
     | .cons nd p guard e rows =>
       .cons nd (p.mono w.more) (fun x hx => (guard x hx).weaken (w.vars _)) (e.weaken (w.vars _)) (rows.weaken w)
 
-  theorem TypedFuns.weaken {d d' fs bs} (h : TypedFuns g d fs bs) (w : Extends d d') :
+  theorem TypedFuns.weaken {g d d' fs bs} (h : TypedFuns g d fs bs) (w : Extends d d') :
       TypedFuns g d' fs bs :=
     match h with
     | .nil => .nil
     | .cons free body rest fresh =>
       .cons (freeMono w.more _ free) (body.weaken (w.name _ _ _)) (rest.weaken w) fresh
 
-  theorem TypedList.weaken {d d' es ts} (h : TypedList g d es ts) (w : Extends d d') : TypedList g d' es ts :=
+  theorem TypedList.weaken {g d d' es ts} (h : TypedList g d es ts) (w : Extends d d') : TypedList g d' es ts :=
     match h with
     | .nil => .nil
     | .cons e es => .cons (e.weaken w) (es.weaken w)

@@ -121,6 +121,14 @@ theorem layerAgree : ∀ e, Agree k (layer f e) (layer g e)
     · exact rowsAgree rows _ _ t env (Nat.le_trans lt le)
     · exact ⟨rfl,Nat.le_refl _⟩
   | .typed e _ | .located e _ => by rw [layer,layer]; exact layerAgree e
+  | .openE path e => fun s env le => by
+    rw [layer,layer]
+    dsimp only
+    split <;> first | exact layerAgree e s _ le | exact ⟨rfl,Nat.le_refl _⟩
+  | .assert e shape => fun s env le => by
+    rw [layer,layer]
+    refine thenAgree (layerAgree e s env le) fun t v lt => ?_
+    split <;> exact ⟨rfl,Nat.le_refl _⟩
 
 theorem argsAgree : ∀ es : List Expr, ∀ e ∈ es, Agree k (layer f e) (layer g e)
   | [] => nofun
@@ -235,6 +243,20 @@ theorem evalTyped (e t) (s : State α) (env : Env) : evalOne (.typed e t) s env 
 
 theorem evalLocated (e l) (s : State α) (env : Env) : evalOne (.located e l) s env = evalOne e s env := by
   rw [(unfoldClock s _ _).1,layer,← evalFixed]
+
+theorem evalOpen (path e) (s : State α) (env : Env) : evalOne (.openE path e) s env =
+    match openEnv path env with
+    | none => (s,.err (.abort .typeError))
+    | some inner => evalOne e s (extendEnv inner env) := by
+  rw [(unfoldClock s _ _).1,layer]
+  simp only [← evalFixed]
+  rfl
+
+theorem evalAssert (e shape) (s : State α) (env : Env) : evalOne (.assert e shape) s env =
+    andThen (evalOne e s env) fun t v =>
+      if checkShape env.c shape v then (t,.val v) else (t,.err (.abort .typeError)) := by
+  rw [(unfoldClock s _ _).1,layer]
+  simp only [← evalFixed]
 
 theorem rowsNil (v x) (s : State α) (env : Env) : evalRows [] v x s env = (s,.err (.raise x)) := by
   rw [evalRows,layerRows]
