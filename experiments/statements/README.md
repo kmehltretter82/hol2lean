@@ -152,7 +152,7 @@ open Hol2Lean.Candle.Monadic
 
 The generator defines `TYPE`, `TERM`, `CONTEXT`, `THM`, `STATE`, `lift_tm`, `sequent_ok_syn` and `term_type`. The table reuses the generated syntax and kernel, distinguishing the syntax operation `INST` on types and terms from the kernel operation `INST` on theorems. The additional library article supplies the equations for association-list lookup, list comparison, free variables and fresh names. We reuse the generated `frees` and `variant` for the latter two after checking the corresponding equations from `holSyntaxExtra`. This makes `frees_thm` and `variant_eq` reflexive in this model.
 
-[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) proves **16 of the 65 facts** and certifies the translation of **48 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The proofs cover the eight defining equations, induction for `term_type`, the three results `vfree_in_eq`, `variant_eq` and `frees_thm`, and the four results below. The model's total of 21 proofs includes four additional library equations and the separately exported `REFL_thm`.
+[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) proves **23 of the 65 facts** and certifies the translation of **41 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The proofs cover the eight defining equations, induction for `term_type`, the three results `vfree_in_eq`, `variant_eq` and `frees_thm`, the four typing results below and seven facts used for transitivity. The model's total of 29 proofs includes four additional library equations and the separately exported `REFL_thm` and `TRANS_thm`.
 
 [Typing.lean](../../Hol2Lean/Candle/Monadic/Proof/Typing.lean) first proves that all five kinds of updates preserve the original bindings for function types, Booleans and equality. Induction on the generated typing rules then relates the three ways to inspect a term's type.
 
@@ -184,14 +184,31 @@ open Hol2Lean.Candle.Monadic.Proof
 #print axioms Facts.REFL_thm.holds
 ```
 
+## Certifying TRANS_thm
+
+[The second export](holKernelTrans.art) takes two derivable theorems and a valid state. For any run of `TRANS`, the state is unchanged and every successful result is derivable. The [tests](../../Tests/CandleMonadic.lean) compare the sequent to [an independent transcription](../../Hol2Lean/Candle/Source.lean).
+
+| Certified prefix facts | Role |
+| --- | --- |
+| `THM`, `TERM` | Extract valid terms from a derivation and inspect the component terms. |
+| `aconv_thm` | [Alpha.lean](../../Hol2Lean/Candle/Monadic/Proof/Alpha.lean) proves that the kernel's test on valid terms agrees with the logic's alpha-equivalence relation. |
+| `type_cmp_thm`, `term_cmp_thm` | [Compare.lean](../../Hol2Lean/Candle/Monadic/Proof/Compare.lean) relates the executable comparisons to the generated strict orders. |
+| `orda_eq_ORDA`, `term_union_eq_TERM_UNION` | [Hypotheses.lean](../../Hol2Lean/Candle/Monadic/Proof/Hypotheses.lean) shows that the kernel and the logic merge hypothesis lists identically, even when comparing terms under binders. |
+
+[Equations.lean](../../Hol2Lean/Candle/Monadic/Proof/Equations.lean) derives symmetry and transitivity from the generated rules. Given `x = m` and `n = z`, it first derives `(m = z) = (x = z)` from the left premise. Applying `EQ_MP` to the right premise then merges the hypotheses in the required order, provided `m` and `n` are alpha-equivalent.
+
+[Trans.lean](../../Hol2Lean/Candle/Monadic/Proof/Trans.lean) checks the kernel's pattern matches and failure branches. The implementation retains the first equality's head. Its type is forced by the equality declaration and the typing of its first operand. This lets the Lean proof bypass the auxiliary call to `mk_eq_thm` in the HOL4 proof. That fact remains open.
+
+The positive test derives `f = g` from the two assumptions `f = (λx. x)` and `(λy. y) = g`, checking that both appear in the expected order. A negative test chains `x = x` and `y = y` for different free variables and checks the exact exception and unchanged state.
+
 ## Regenerating the articles
 
 `export.sh HOL_DIRECTORY CAKEML_DIRECTORY OUTPUT_DIRECTORY ARTICLE...` runs the export on built theories and copies the listed articles here.
 
-For the monadic kernel and its proof slice, use the ordinary HOL4 build with the [Candle experiment's source revisions](../candle/#reproduce-the-export). Use the slice from [prepare.py](../candle/prepare.py), which ends `holKernelProof` before `REFL_thm` and places the original theorem and proof in `candleRefl`. Build the ancestors listed in [statementsScript.sml](statementsScript.sml). The export reported zero unexpected oracle tags for all five articles.
+For the monadic kernel and its proof slice, use the ordinary HOL4 build with the [Candle experiment's source revisions](../candle/#reproduce-the-export). Use the slice from [prepare.py](../candle/prepare.py), which ends `holKernelProof` before `REFL_thm` and places the original theorem and proof in `candleRefl`. The same script places `TRANS_thm` and its five local lemmas in `candleTrans`. Build the ancestors listed in [statementsScript.sml](statementsScript.sml). The export reported zero unexpected oracle tags for all six articles.
 
 ```sh
-experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY holKernel holKernelLibrary holKernelProof holKernelProofLibrary holKernelRefl
+experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY holKernel holKernelLibrary holKernelProof holKernelProofLibrary holKernelRefl holKernelTrans
 ```
 
 To regenerate just the termination article, use the [termination exporter](terminationScript.sml) with the OpenTheory kernel of the patched HOL4. The local export used the Candle experiment's HOL4 base `b92a6db59ff2b41870fb3481adec0323bdb8803f` with the [save](https://github.com/kmehltretter82/HOL/commit/31eb53dad24f52ed317fecd68956330bd81e6153) and [nested recursion](https://github.com/kmehltretter82/HOL/commit/2603eb59b743312dbdecb91711bbcd0aef0473b1) changes backported. The local backport predates the last check for leftover support constants. Enable `HOLFlags.set_bflag (TotalDefn.save_termination, true)` in the slice's preamble before building `holSyntax`. The exporter requires 126 ordinary facts and nine termination theorems and rejects oracle tags.

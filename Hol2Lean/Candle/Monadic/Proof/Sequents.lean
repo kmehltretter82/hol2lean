@@ -25,7 +25,7 @@ private theorem alphaTypes (s t : H_term) :
       (fun he => hs (s,t) (he.symm ▸ List.mem_cons_self))
       (fun h => alphaTypes s t h.2.2 (fun p hp => hs p (List.mem_cons_of_mem _ hp)))
 
-private theorem alpha {s t} (h : h_ACONV s t) : typeof (readTerm s) = typeof (readTerm t) :=
+theorem alphaType {s t} (h : h_ACONV s t) : typeof (readTerm s) = typeof (readTerm t) :=
   let step := h (fun e p => SameTypes e → h_typeof p.1 = h_typeof p.2)
     ⟨fun _ _ _ _ _ k => alphaTypes _ _ k,
      fun _ _ _ _ => rfl,
@@ -138,7 +138,7 @@ theorem sequentTyped {j t} (h : h_proves j t) : SequentTyped j t :=
        ⟨k.1.1, makeEq k.1.1.2.2 k.1.2.1 k.2.2.1,
         union _ _ (remove d l k.1.2.2) (remove c r k.2.2.2)⟩,
      fun l r _ _ q thy k =>
-       let eq := (alpha k.2.2).trans (Typed.type k.2.1.2.1)
+       let eq := (alphaType k.2.2).trans (Typed.type k.2.1.2.1)
        ⟨k.1.1, Eq.mp (congrArg (Typed (readSig thy.1) (readTerm q)) eq) (parts k.1.2.1).2,
          union l r k.1.2.2 k.2.1.2.2⟩,
      fun _ l i thy k =>

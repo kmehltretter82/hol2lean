@@ -97,3 +97,19 @@ header = header.replace("  holSyntaxExtra\n", "  holSyntaxExtra holKernelProof\n
 )
 with (directory / "Holmakefile").open("a") as out:
     out.write("\nall: candleRefl.art\n")
+
+# The prefix exports its public facts. Rerun the local lemmas TRANS needs.
+def theorem(name):
+    match, = re.finditer(r"^Theorem " + re.escape(name) + r":.*?^QED$", source, re.M | re.S)
+    return match.group() + "\n\n"
+
+
+local = ["CONTEXT_std_sig", "TERM_Eq_x", "TERM_Comb", "Equal_type", "Equal_type_IMP"]
+script = header.replace("Theory candleRefl", "Theory candleTrans")
+script += "".join(theorem(name + "[local]") for name in local)
+script += theorem("TRANS_thm")
+script += """val () =
+  if preamble.check_tag (Thm.tag TRANS_thm) andalso null (Thm.hyp TRANS_thm)
+  then () else raise Fail "unexpected oracle or hypothesis in TRANS_thm"
+"""
+(directory / "candleTransScript.sml").write_text(script)

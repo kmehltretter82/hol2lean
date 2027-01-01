@@ -44,9 +44,9 @@ For [Candle's monadic kernel](experiments/statements/#generating-candles-monadic
 ~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
 ```
 
-The [first part of `holKernelProof`](experiments/statements/#starting-holkernelproof) adds eight generated definitions, including the state invariant. Lean proves 16 of the 65 stored facts, including the typing and equality-construction results used by `REFL`. Another 48 have checked translations and await proofs. One internal encoding is excluded.
+The [first part of `holKernelProof`](experiments/statements/#starting-holkernelproof) adds eight generated definitions, including the state invariant. Lean proves 23 of the 65 stored facts. Another 41 have checked translations and await proofs. One internal encoding is excluded.
 
-Lean also proves the separately exported [`REFL_thm`](experiments/statements/#certifying-refl_thm) against the generated kernel. A valid state supplies a well-formed theory through [all five context updates](Hol2Lean/Candle/Monadic/Proof/Context.lean). The proof shows that `REFL` preserves the state and that every successful result is derivable in that theory.
+Lean also proves [`REFL_thm`](experiments/statements/#certifying-refl_thm) and [`TRANS_thm`](experiments/statements/#certifying-trans_thm) against the generated kernel. Both operations preserve the state and every successful result is derivable. The proofs cover [all five context updates](Hol2Lean/Candle/Monadic/Proof/Context.lean). For transitivity, Lean checks that the kernel recognizes alpha-equivalent middle terms and merges the hypotheses in the order required by the logic.
 
 The [shared mapping check](Hol2Lean/Alignment.lean) connects each imported operation to its checked Lean definition. The second command writes [the coverage report](experiments/statements/#checking-library-mappings-and-coverage) to `.replay/statements.json`, with the supporting laws for each mapping, proof dependencies, open statements and excluded encodings.
 

@@ -97,7 +97,7 @@ theorem arrowOK {c a b} (std : Synth.h_is_std_sig (sigOf c)) (ha : h_TYPE c a)
 
 /-- Recover both the typing derivation and the validity of the assigned
     type. In the application case the source supplies a typing witness. -/
-private theorem typing {c} (std : Synth.h_is_std_sig (sigOf c)) :
+theorem typing {c} (std : Synth.h_is_std_sig (sigOf c)) :
     ∀ t, h_TERM c t → h_has_type t (h_typeof t) ∧ h_TYPE c (h_typeof t)
   | .Var n a, h => ⟨Synth.Syntax.has_type_rules.1 n a, h⟩
   | .Const n a, h => ⟨Synth.Syntax.has_type_rules.2.1 n a,
@@ -130,8 +130,8 @@ theorem typeOfHasType (c : Ctx) (t : H_term) (s : H_hol_refs) (a : H_type) (s' :
   let e := Exc.success.inj (congrArg Prod.fst (((inspect ht).2.2 s).symm.trans h.2.2))
   ⟨e ▸ ht, e⟩
 
-private noncomputable def eqTy (a : H_type) := h_mk_fun_ty a (h_mk_fun_ty a h_bool_ty)
-private noncomputable def equals (a : H_type) := H_term.Const (lit "=") (eqTy a)
+noncomputable def eqTy (a : H_type) := h_mk_fun_ty a (h_mk_fun_ty a h_bool_ty)
+noncomputable def equals (a : H_type) := H_term.Const (lit "=") (eqTy a)
 
 /-- Instantiate the declared scheme A → A → bool at the common type. -/
 private theorem eqInstance (a : H_type) :
@@ -144,7 +144,7 @@ private theorem eqOK {c a} (std : Synth.h_is_std_sig (sigOf c)) (ha : h_TYPE c a
   (Synth.Syntax.term_ok_def.2.1 (sigOf c) (lit "=") (eqTy a)).mpr
     ⟨_, std.2.2, arrowOK std ha (arrowOK std ha hb), _, eqInstance a⟩
 
-private theorem eqTerm {c x y} (std : Synth.h_is_std_sig (sigOf c))
+theorem eqTerm {c x y} (std : Synth.h_is_std_sig (sigOf c))
     (hx : h_TERM c x) (hy : h_TERM c y) (e : h_typeof x = h_typeof y) :
     h_TERM c (Synth.h_equation x y) :=
   let tx := typing std x hx

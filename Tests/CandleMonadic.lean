@@ -91,13 +91,19 @@ run_cmd do
   let proved := Proof.proofList p |>.map Prod.fst
   for n in ["term_type", "type_of_thm", "type_of_has_type", "safe_mk_eq_thm"] do
     unless proved.contains n do throwError "expected a checked typing proof for {n}"
+  for n in ["TERM", "THM", "type_cmp_thm", "term_cmp_thm", "orda_eq_ORDA",
+            "term_union_eq_TERM_UNION", "aconv_thm"] do
+    unless proved.contains n do throwError "expected a checked proof of {n}"
   let target ← ofExcept (Proof.reflExport.read T)
   unless target == [("REFL_thm", Source.expected)] do
     throwError "expected the original Candle REFL_thm sequent"
-  checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts target
+  let trans ← ofExcept (Proof.transExport.read T)
+  unless trans == [("TRANS_thm", Source.expectedTrans)] do
+    throwError "expected the original Candle TRANS_thm sequent"
+  checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts (target ++ trans)
   for n in [``Proof.reflResult, ``Proof.reflDerivable, ``Proof.contextTheoryOk,
-            ``Proof.Facts.REFL_thm,
-            ``Proof.Facts.REFL_thm.holds] do
+            ``Proof.Facts.REFL_thm, ``Proof.Facts.REFL_thm.holds, ``Proof.transDerivable,
+            ``Proof.Facts.TRANS_thm, ``Proof.Facts.TRANS_thm.holds] do
     discard <| Statements.checkedAxioms n
   checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts (all.filter fun (n,_) => proved.contains n)
   for (n,_) in all do
@@ -164,6 +170,70 @@ example (o : Nat → Prop) :
   let hs : h_STATE c s := ⟨rfl, Lib.Rtc.head ⟨_,rfl,step⟩ .refl, rfl, rfl, rfl⟩
   let ht := liftTerm step p hp
   (Proof.Facts.REFL_thm c p s _ _ ⟨ht,hs,(reflResult ht hs).1⟩).2 _ rfl
+
+/- Both premises have a hypothesis. The middle terms are alpha-equivalent
+   but syntactically different, so a structural equality check would fail. -/
+namespace Trans
+open Synth (h_equation h_TERM_UNION)
+private def y := H_term.Var (lit "y") a
+private def leftId := H_term.Abs x x
+private def rightId := H_term.Abs y y
+private noncomputable def f := H_term.Var (lit "f") (h_mk_fun_ty a a)
+private noncomputable def g := H_term.Var (lit "g") (h_mk_fun_ty a a)
+private noncomputable def p := h_equation f leftId
+private noncomputable def q := h_equation rightId g
+
+private theorem assumeEq {u v} (hu : h_TERM h_init_ctxt u) (hv : h_TERM h_init_ctxt v)
+    (e : Synth.h_typeof u = Synth.h_typeof v) :
+    h_THM h_init_ctxt (.Sequent [h_equation u v] (h_equation u v)) :=
+  let ok := eqTerm initStd hu hv e
+  Synth.Syntax.proves_ASSUME _ (theoryOf h_init_ctxt) ⟨initial,(typing initStd _ ok).1,ok⟩
+
+private theorem middle : h_aconv leftId rightId := by
+  let ty : h_TYPE h_init_ctxt a := varOk _ _
+  have hx : h_TERM h_init_ctxt leftId := ⟨_,_,rfl,ty,ty⟩
+  have hy : h_TERM h_init_ctxt rightId := ⟨_,_,rfl,ty,ty⟩
+  rw [aconvEq hx hy]
+  exact Synth.Syntax.RACONV_rules.2.2.2 [] x y x y
+    ⟨rfl,Synth.Syntax.RACONV_rules.1 _ _ _ _ _ (.inl rfl)⟩
+
+private theorem ordered : h_term_union [p] [q] = [p,q] := by
+  have lt : Synth.h_ORDA [] p q = .lt := by
+    change Synth.h_ORDA [] (.Comb (.Comb (equals (h_mk_fun_ty a a)) f) leftId)
+      (.Comb (.Comb (equals (h_mk_fun_ty a a)) rightId) g) = .lt
+    simp [Synth.h_ORDA, equals, termSelf, f, rightId, Lib.letIn, cond]
+  rw [unionEq, h_TERM_UNION]
+  simp [lt, Lib.letIn, cond, h_TERM_UNION]
+
+example (o : Nat → Prop) : h_THM h_init_ctxt (.Sequent [p,q] (h_equation f g)) := by
+  let ty : h_TYPE h_init_ctxt a := varOk _ _
+  let arr := arrowOK initStd ty ty
+  have first : h_THM h_init_ctxt (.Sequent [p] p) :=
+    assumeEq (u := f) (v := leftId) arr ⟨_,_,rfl,ty,ty⟩ rfl
+  have second : h_THM h_init_ctxt (.Sequent [q] q) :=
+    assumeEq (u := rightId) (v := g) ⟨_,_,rfl,ty,ty⟩ arr rfl
+  have run : h_TRANS (.Sequent [p] (h_equation f leftId))
+      (.Sequent [q] (h_equation rightId g)) (state o) =
+      (.success (.Sequent [p,q] (h_equation f g)),state o) := by
+    rw [transOnEquations [p] [q] f leftId rightId g, cond, ite_eq_left middle, ordered]
+    rfl
+  exact (Proof.Facts.TRANS_thm h_init_ctxt _ _ (state o) _ _
+    ⟨first,second,valid o,run⟩).2 _ rfl
+
+example (s) : h_TRANS (.Sequent [] (h_equation x x)) (.Sequent [] (h_equation y y)) s =
+    (.failure (.Failure (lit "TRANS")),s) := by
+  have ne : x ≠ y := by
+    intro h
+    exact (show lit "x" ≠ lit "y" from by decide) (H_term.Var.inj h).1
+  have mismatch : ¬ h_aconv x y := by
+    rw [h_aconv, Monadic.Facts.raconv_def]
+    simp only [cond, ne, false_and, ↓reduceIte]
+    change ¬ h_alphavars [] x y
+    rwa [h_alphavars, termEq]
+  rw [transOnEquations, cond, ite_eq_right mismatch]
+  rfl
+
+end Trans
 
 end Initial
 end Hol2Lean.Candle.Monadic.Tests

@@ -55,6 +55,27 @@ def expected : Seq :=
   let post := app (app both (after.eq s)) (app all (lam thm validResult))
   ⟨[], app (app imp pre) post⟩
 
+/-- The two theorem inputs of holKernelProof.TRANS_thm are checked in
+    the same context. Its postcondition is shared with REFL_thm. -/
+def expectedTrans : Seq :=
+  let defs := free ⟨"defs", ctxt⟩
+  let left := free ⟨"th1", thm⟩
+  let right := free ⟨"th2", thm⟩
+  let s := free ⟨"s", state⟩
+  let after := free ⟨"s'", state⟩
+  let r := free ⟨"res", result⟩
+  let both := const "HOL4.bool./\\\\" (fn bool (fn bool bool))
+  let imp := const "HOL4.min.==>" (fn bool (fn bool bool))
+  let all := const "HOL4.bool.!" (fn (fn thm bool) bool)
+  let trans := mono "HOL4.holKernel.TRANS" (fn thm (fn thm (fn state output)))
+  let ok := app (mono "HOL4.holKernelProof.THM" (relation thm)) defs
+  let stateOk := mono "HOL4.holKernelProof.STATE" (relation state)
+  let run := (app (app (app trans left) right) s).eq (app (app pair r) after)
+  let pre := app (app both (app ok left)) (app (app both (app ok right))
+    (app (app both (app (app stateOk defs) s)) run))
+  let post := app (app both (after.eq s)) (app all (lam thm validResult))
+  ⟨[], app (app imp pre) post⟩
+
 private def names (s : String) : Term → Bool
   | .declared n .. => n == s
   | .app f x => names s f || names s x

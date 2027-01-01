@@ -22,6 +22,11 @@ def reflExport : Statements.Export where
   names := include_str "../../../../experiments/statements/holKernelRefl.names"
   schemes := include_str "../../../../experiments/statements/holKernelRefl.tsv"
 
+def transExport : Statements.Export where
+  article := include_str "../../../../experiments/statements/holKernelTrans.art"
+  names := include_str "../../../../experiments/statements/holKernelTrans.names"
+  schemes := include_str "../../../../experiments/statements/holKernelTrans.tsv"
+
 def listCompare (cmp : α → β → Ordering) : List α → List β → Ordering
   | [], [] => .eq
   | [], _ :: _ => .lt
@@ -38,7 +43,7 @@ def plan : Check Definitions.Plan := do
     else if n.startsWith "HOL4.holSyntax." then (n,"Synth." ++ v)
     else if n.startsWith "HOL4.holKernel." then (n,"Monadic." ++ v)
     else (n,v)
-  let base := Statements.symbols [source, dependencies, reflExport] s.operators (s.constants.map qualify ++ additional)
+  let base := Statements.symbols [source, dependencies, reflExport, transExport] s.operators (s.constants.map qualify ++ additional)
   Definitions.generate {
     theory := "HOL4.holKernelProof"
     base

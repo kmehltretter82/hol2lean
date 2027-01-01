@@ -35,15 +35,21 @@ the first two milestones now apply to every statement translation.
    `theory_ok` for the initial context and every valid extension, covering
    all five update rules. This discharges the premise of `reflDerivable`.
    Lean now certifies the [original `REFL_thm`](experiments/statements/holKernelRefl.names)
-   against the generated kernel. The 48 open statements in the prefix
-   remain separate from this proof.
-4. **Next — theorem inputs.** Target `TRANS_thm`, the next upstream rule.
-   Prove the supporting `THM`, `TERM`, `mk_eq_thm`, `aconv_thm` and
-   `term_union_eq_TERM_UNION` facts in the existing prefix. Check that the
-   result handles two input theorems with hypotheses. Keep the replay slice
-   fixed when exporting the next statement. For the later monadic type
-   definition operations, revisit `sort_type_vars_in_term` and both sort laws.
-5. **Measure replay costs before optimizing.** Benchmark simplification, pruning
+   against the generated kernel.
+4. **Implemented — [theorem inputs](Hol2Lean/Candle/Monadic/Proof/Trans.lean).**
+   Certify `TRANS_thm` and seven supporting facts. The proof derives
+   transitivity from `REFL`, `MK_COMB` and `EQ_MP`. It reuses the first
+   equality's head, as the generated kernel does. The upstream proof also
+   invokes `mk_eq_thm`, which remains among the 41 open prefix statements.
+   The [tests](Tests/CandleMonadic.lean) check the order of two distinct
+   hypotheses and distinguish renamed binders from different free variables.
+5. **Next — reuse the derived rules.** Check `SYM_thm` using the symmetry
+   proof from [Equations.lean](Hol2Lean/Candle/Monadic/Proof/Equations.lean).
+   For `PROVE_HYP_thm`, prove `term_remove_eq_TERM_REMOVE` and check how
+   an assumption is discharged. Keep the replay slice fixed. For the later
+   monadic type definition operations, revisit `sort_type_vars_in_term`
+   and both sort laws.
+6. **Measure replay costs before optimizing.** Benchmark simplification, pruning
    and file splitting on articles with proof bodies. Preserve the final sequents
    and audit dependencies after each transformation.
 
