@@ -98,11 +98,26 @@ The following elapsed times and peak resident sizes are per Leap child in one `p
 
 ## Statement translation
 
-The [independent check](README.md#check-with-standard-lean) built all 257 jobs with standard Lean 4.36.0 in a fresh directory. The build and report took 595 seconds with `--threads 1`. A separate offline Leap build of the same targets started with only Git-tracked files and reused 128 modules from the user cache. Both builds checked the [session consumer](Tests/CandleSession.lean) and the [HOL semantics tests](Tests/CandleSemantics.lean).
+Before the CakeML store pilot, the [independent check](README.md#check-with-standard-lean) built all 257 jobs with standard Lean 4.36.0 in a fresh directory. The build and report took 595 seconds with `--threads 1`. A separate offline Leap build of the same targets started with only Git-tracked files and reused 128 modules from the user cache. Both builds checked the [session consumer](Tests/CandleSession.lean) and the [HOL semantics tests](Tests/CandleSemantics.lean).
 
 The [coverage reports](Tests/StatementCoverage.lean) matched byte for byte. Across seven models they record 959 symbol mappings, 1,004 proofs, 30 exclusions and no open statements. Counts are per model, so a fact proved for both the handwritten and generated syntax counts twice. Every proof record lists `propext`, `Quot.sound` and `Classical.choice`. The kernel contracts cover all 13 inferences and all six theory updates.
 
 Both builds use the same [HOL4 exports and interpretations](experiments/statements/). This checks that the two toolchains accept the same proofs and report the same dependencies. The HOL4 exporter and the choice of interpretations remain part of the trust boundary.
+
+The [CakeML store pilot](experiments/statements/#cakeml-store-extension) added an eighth model in Leap. All seven earlier reports stayed unchanged. Leap certified eight more facts, including `store_type_extension_weakS` with zero changes to the 14 mappings frozen after reflexivity and transitivity. The earlier standard Lean run did not cover this model.
+
+### CakeML typing and stores
+
+The [store and canonical-value proofs](experiments/statements/#cakeml-store-preservation) add 174 facts beyond the eight from the pilot. The 150-module Leap build passed with warnings treated as errors. All eight earlier model reports and the Candle operation counts matched the saved baseline. The independent standard Lean comparison above predates the CakeML work.
+
+| Coverage in Leap | Models | Mappings | Proved | Excluded | Open |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CakeML including the pilot | 6 | 366 | 182 | 0 | 0 |
+| Whole statement suite | 13 | 1,325 | 1,186 | 30 | 0 |
+
+Counts cover the selected articles. The 22 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean) and [consumer tests](Tests/CakeML.lean) are separate from these counts.
+
+Assignment and allocation quantify over both static typing judgments. The canonical-values proof defines function typing from the two source rules and leaves expression typing as a parameter. General value weakening requires two explicit binder weakening laws. These results leave the full program type soundness theorem open.
 
 ## Candle kernel
 

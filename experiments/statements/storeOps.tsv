@@ -1,0 +1,36 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.thunk_mode_CASE	0:HOL4.ast.thunk_mode 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.list.APPEND	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EL	0:HOL4.num.num 'a 1:HOL4.list.list 'a 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.LUPDATE	'a 0:HOL4.num.num 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.prim_rec.<	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.ExnStamp	0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:->
+HOL4.semanticPrimitives.Refv	'a 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.Thunk	0:HOL4.ast.thunk_mode 'a 'a 1:HOL4.semanticPrimitives.store_v 2:-> 2:->
+HOL4.semanticPrimitives.TypeStamp	0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Varray	'a 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.W8array	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.empty_store	'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list
+HOL4.semanticPrimitives.same_type	0:HOL4.semanticPrimitives.stamp 0:HOL4.semanticPrimitives.stamp 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.stamp_CASE	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.num.num 'a 2:-> 2:-> 2:-> 0:HOL4.num.num 'a 2:-> 'a 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.store_alloc	'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:-> 2:->
+HOL4.semanticPrimitives.store_assign	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.store_lookup	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.store_v_CASE	'a 1:HOL4.semanticPrimitives.store_v 'a 'b 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'b 2:-> 'a 1:HOL4.list.list 'b 2:-> 0:HOL4.ast.thunk_mode 'a 'b 2:-> 2:-> 'b 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.store_v_same_type	'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 0:bool 2:-> 2:->

@@ -2,6 +2,8 @@ import Tests.Statements
 import Tests.CandleDefinitions
 import Tests.CandleMonadic
 import Hol2Lean.Candle.Semantics.Statement
+import Tests.CakeMLStore
+import Tests.CakeML
 
 /- Run directly with Leap to assemble the cached audits. Check the partition
    of facts independently against the name files on disk. -/
@@ -15,7 +17,13 @@ def models : List (String × Name) := [
   ("holKernelLibrary", ``Candle.Monadic.Library.coverage),
   ("holKernel", ``Candle.Monadic.Table.coverage),
   ("holKernelProof", ``Candle.Monadic.Proof.Table.coverage),
-  ("holSemantics", ``Candle.Semantics.Table.coverage)]
+  ("holSemantics", ``Candle.Semantics.Table.coverage),
+  ("cakeMLStore", ``CakeML.Store.Table.coverage),
+  ("cakeMLOperations", ``CakeML.Operations.Table.coverage),
+  ("cakeMLEnvironment", ``CakeML.Environment.Table.coverage),
+  ("cakeMLTyping", ``CakeML.Source.Table.coverage),
+  ("cakeMLWeakening", ``CakeML.Weakening.Table.coverage),
+  ("cakeMLCanonical", ``CakeML.Forms.Table.coverage)]
 
 private def fields (j : Json) (key : String) : IO (List (String × Json)) := do
   let obj ← IO.ofExcept (j.getObjVal? key >>= Json.getObj?)
@@ -39,6 +47,14 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
     pending := pending + outstanding.length
     proved := laws ++ proved
   let mappings ← fields model "mappings"
+  let parameters := mappings.filterMap fun (n,m) =>
+    if (m.getObjValAs? String "kind").toOption == some "parameter" then some n else none
+  let expected := match key with
+    | "cakeMLTyping" => ["HOL4.typeSystem.type_e", "HOL4.typeSystem.type_funs"]
+    | "cakeMLCanonical" => ["HOL4.typeSystem.type_e"]
+    | _ => []
+  unless parameters.mergeSort == expected.mergeSort do
+    throw <| IO.userError s!"unexpected parameter list for {key}: {parameters}"
   let generated ← IO.ofExcept (model.getObjVal? "generated" >>= (·.getObjValAs? (List String) "constants"))
   unless generated.Nodup && generated.all (fun n => (mappings.lookup n).isSome) do
     throw <| IO.userError s!"invalid generated inventory for {key}"

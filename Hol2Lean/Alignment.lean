@@ -23,17 +23,19 @@ inductive Rule where
   | specification (symbol : String) (laws : List String)
   | equation (symbol law : String)
   | primitive (symbol reason : String)
+  | parameter (symbol reason : String)
   | arbitrary (symbol reason : String)
 
 def Rule.symbols : Rule → List String
   | .datatype ns _ => ns
-  | .specification n _ | .equation n _ | .primitive n _ | .arbitrary n _ => [n]
+  | .specification n _ | .equation n _ | .primitive n _ | .parameter n _ | .arbitrary n _ => [n]
 
 def Rule.kind : Rule → String
   | .datatype .. => "datatype"
   | .specification .. => "specification"
   | .equation .. => "equation"
   | .primitive .. => "primitive"
+  | .parameter .. => "parameter"
   | .arbitrary .. => "arbitrary"
 
 def Rule.laws : Rule → List String
@@ -42,7 +44,7 @@ def Rule.laws : Rule → List String
   | _ => []
 
 def Rule.reason : Rule → String
-  | .primitive _ s | .arbitrary _ s => s
+  | .primitive _ s | .parameter _ s | .arbitrary _ s => s
   | _ => ""
 
 /-- Ordinary defining equations are discovered from their left sides.
@@ -51,7 +53,7 @@ def validate (r : Rule) (facts : List Evidence) : Check Unit := do
   let ns := r.symbols
   if ns.isEmpty || !ns.Nodup then throw "invalid group of mapped symbols"
   match r with
-  | .primitive n why | .arbitrary n why =>
+  | .primitive n why | .parameter n why | .arbitrary n why =>
     if why.trimAscii.isEmpty then throw s!"missing justification for {n}"
     return
   | _ => pure ()
@@ -84,15 +86,17 @@ def inspect (T : Table) (a : Article) : CommandElabM (List Evidence × Json) := 
     let src := d ++ `source
     let .defnInfo orig ← getConstInfo src | throwError "missing source for {d}"
     unless s.hyps.isEmpty && orig.value == toExpr s.goal do throwError "source mismatch for {d}"
-    let args := #[mkConst (T.space ++ `ops), mkConst (T.space ++ `table), mkConst src]
+    let args := #[T.ref `ops, T.ref `table, mkConst src]
     let .thmInfo m ← getConstInfo (d ++ `means) | throwError "missing certificate for {d}"
-    unless m.type.getAppFn == mkConst ``Meaning.Means && m.type.getAppArgs.take 3 == args do
+    let claim := if T.model.isSome && m.type.isForall then m.type.bindingBody! else m.type
+    unless m.type == T.forallModel claim && claim.getAppFn == mkConst ``Meaning.Means &&
+        claim.getAppArgs.take 3 == args do
       throwError "wrong translation certificate for {d}"
     let h := d ++ `holds
     let ok := (← getEnv).contains h
     if ok then
       let .thmInfo proof ← getConstInfo h | throwError "expected a theorem for {h}"
-      unless proof.type == mkAppN (mkConst ``Meaning.Holds) args do throwError "wrong proof for {h}"
+      unless proof.type == T.forallModel (mkAppN (mkConst ``Meaning.Holds) args) do throwError "wrong proof for {h}"
       proved := proved.push (n, toJson (← checkedAxioms h))
     else
       discard <| checkedAxioms m.name
@@ -113,7 +117,8 @@ private def value (T : Table) (k : Nat) : CommandElabM Expr := do
 def checkSlots (T : Table) : CommandElabM Unit := do
   for t in T.constants, k in [:T.constants.length] do
     let c ← getConstInfo (T.space ++ .mkSimple s!"c{k}")
-    let args := c.value!.getAppArgs
+    let body := if T.model.isSome && c.value!.isLambda then c.value!.bindingBody! else c.value!
+    let args := body.getAppArgs
     unless args.size == 4 && args[1]? == some (toExpr (nameOf t)) && args[2]? == some (toExpr t.ty) do
       throwError "mismatched table slot {k} for {nameOf t} in {T.space}"
 
@@ -123,9 +128,20 @@ private def targetName : Expr → String
 
 /-- Use the kernel to compare polymorphic values, including all of their
     type and Nonempty parameters at the universe used by Meaning. -/
-def agree (T : Table) (k : Nat) (U : Table) (j : Nat) : CommandElabM Unit := do
+def agree (T : Table) (k : Nat) (U : Table) (j : Nat) (project : Option Name := none) :
+    CommandElabM Unit := do
   let a ← value T k
   let b ← value U j
+  -- Compare the whole family. A stronger model can forget extra fields
+  -- via a single projection shared by every imported symbol.
+  let b ← match U.model, T.model, project with
+    | none, _, _ => pure (T.lambda b)
+    | some u, some t, _ => do
+      if t == u then pure b
+      else
+        let some p := project | throwError "expected a projection from {t} to {u}"
+        pure (T.lambda (mkApp b (mkApp (mkConst p) (mkBVar 0))))
+    | some _, none, _ => throwError "a closed table cannot import a family of meanings"
   let type ← liftTermElabM <| Meta.mkEq a b
   let proof ← liftTermElabM <| Meta.mkEqRefl a
   let space ← getCurrNamespace
@@ -148,13 +164,16 @@ structure Generated where
     command also works after a cached build. Imports reference their own
     audits and must agree by definitional equality with every provider. -/
 def audit (T : Table) (articles : List Article) (rules : List Rule)
-    (providers : List Table := []) (generated : Generated := {}) : CommandElabM Unit := do
+    (providers : List Table := []) (generated : Generated := {}) (project : Option Name := none) :
+    CommandElabM Unit := do
   let results ← articles.mapM (inspect T)
   let facts := results.flatMap Prod.fst
   unless (facts.map (·.fact)).Nodup do throwError "ambiguous fact names in {T.space}"
   unless (rules.flatMap Rule.symbols).Nodup do throwError "duplicate mapping in {T.space}"
   let names := T.constants.map nameOf
   for r in rules do
+    if let .parameter n _ := r then
+      if T.model.isNone then throwError "parameter {n} in a closed table"
     for n in r.symbols do
       unless names.contains n do throwError "unknown mapped constant {n}"
     ofExcept (validate r facts)
@@ -169,7 +188,7 @@ def audit (T : Table) (articles : List Article) (rules : List Rule)
     for U in providers do
       if let some j := U.constants.findIdx? (fun u => nameOf u == n) then
         unless t.ty == U.constants[j]!.ty do throwError "changed type scheme of {n}"
-        try agree T k U j
+        try agree T k U j project
         catch e => throwError "library mismatch for {n}: {e.toMessageData}"
         imports := imports.push U.space.toString
     let (kind, laws, reason) ←
@@ -183,7 +202,9 @@ def audit (T : Table) (articles : List Article) (rules : List Rule)
       ("target", toJson target),
       ("kind", toJson kind), ("declaration", toJson decl.toString),
       ("laws", toJson laws), ("providers", toJson imports), ("reason", toJson reason)])
-  let report := Json.mkObj [
+  let parameter := T.model.elim [] fun n => [("modelParameter", toJson n.toString)]
+  let projection := project.elim [] fun n => [("modelProjection", toJson n.toString)]
+  let report := Json.mkObj <| parameter ++ projection ++ [
     ("table", toJson T.space.toString), ("generated", toJson generated),
     ("articles", toJson (results.map Prod.snd)), ("mappings", Json.mkObj mappings.toList)]
   liftCoreM <| addDecl (.defnDecl {

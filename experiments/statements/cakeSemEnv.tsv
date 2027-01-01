@@ -1,0 +1,9 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 'v 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.c	'v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.v	'v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 2:->
+HOL4.semanticPrimitives.sem_env_CASE	'v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 'a 2:-> 2:-> 'a 2:-> 2:->

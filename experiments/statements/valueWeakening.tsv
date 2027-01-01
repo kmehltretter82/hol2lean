@@ -1,0 +1,9 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.typeSoundInvariants.type_v	0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.weakening.weakCT	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->
+HOL4.weakening.weakS	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->

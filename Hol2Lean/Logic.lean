@@ -18,6 +18,7 @@ inductive Ty where
   | list (elem : Ty)
   | named (name : String)
   | binary (op : String) (left right : Ty)
+  | ternary (op : String) (first second third : Ty)
   deriving DecidableEq, Inhabited
 
 /-- Additional source symbols are opt-in. The article cannot declare its own
@@ -37,6 +38,7 @@ def Ty.vars : Ty → List String
   | .param n => [n]
   | .bool | .nat | .named _ => []
   | .fn a b | .binary _ a b => (a.vars ++ b.vars).eraseDups
+  | .ternary _ a b c => ((a.vars ++ b.vars).eraseDups ++ c.vars).eraseDups
   | .list a => a.vars
 
 def Vocabulary.typeOfOp (v : Vocabulary) (name : String) (args : List Ty) : Check Ty :=
@@ -46,6 +48,7 @@ def Vocabulary.typeOfOp (v : Vocabulary) (name : String) (args : List Ty) : Chec
   -- A unary operator repeats its argument, which keeps the encoding injective.
   | some 1, [a] => return .binary name a a
   | some 2, [a,b] => return .binary name a b
+  | some 3, [a,b,c] => return .ternary name a b c
   | _, _ => throw s!"incorrect type operator arity: {name}/{args.length}"
 
 structure Var where
@@ -148,6 +151,7 @@ def Subst.ty (s : Subst) : Ty → Ty
   | .list a => .list (s.ty a)
   | .named n => .named n
   | .binary n a b => .binary n (s.ty a) (s.ty b)
+  | .ternary n a b c => .ternary n (s.ty a) (s.ty b) (s.ty c)
   | .bool => .bool
   | .nat => .nat
 
@@ -179,6 +183,9 @@ private def Ty.matchInstance : Ty → Ty → Subst → Check Subst
     unless m == n do throw "different type constructors"
     b.matchInstance d (← a.matchInstance c σ)
   | .bool, .bool, σ => return σ
+  | .ternary m a b c, .ternary n d e f, σ => do
+    unless m == n do throw "different type constructors"
+    c.matchInstance f (← b.matchInstance e (← a.matchInstance d σ))
   | .nat, .nat, σ => return σ
   | _, _, _ => throw "expected instance of defined constant type"
 

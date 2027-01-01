@@ -11,6 +11,8 @@ shift 3
 theory=statements
 if [ "$#" -eq 1 ] && [ "$1" = holSyntaxTermination ]; then
   theory=termination
+else
+  cp "$here/functionTypingScript.sml" "$slice/statements/"
 fi
 cat "$here/${theory}Script.sml" "$here/../candle/signature.sml" > "$slice/statements/${theory}Script.sml"
 cd "$slice/statements"

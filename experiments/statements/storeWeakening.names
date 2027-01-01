@@ -1,0 +1,8 @@
+weakCT_def
+weakCT_refl
+weakCT_trans
+weakCT2
+weakS_refl
+weakS_bind
+type_sv_weakening
+type_s_weakening

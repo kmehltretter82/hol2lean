@@ -1,0 +1,9 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.Evaluated	0:HOL4.ast.thunk_mode
+HOL4.ast.NotEvaluated	0:HOL4.ast.thunk_mode
+HOL4.ast.thunk_mode_CASE	0:HOL4.ast.thunk_mode 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->

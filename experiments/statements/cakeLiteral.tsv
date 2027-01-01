@@ -1,0 +1,14 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.Char	0:HOL4.string.char 0:HOL4.ast.lit 2:->
+HOL4.ast.Float64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.IntLit	0:HOL4.integer.int 0:HOL4.ast.lit 2:->
+HOL4.ast.StrLit	0:HOL4.mlstring.mlstring 0:HOL4.ast.lit 2:->
+HOL4.ast.Word64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.Word8	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.lit_CASE	0:HOL4.ast.lit 0:HOL4.integer.int 'a 2:-> 0:HOL4.string.char 'a 2:-> 0:HOL4.mlstring.mlstring 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->

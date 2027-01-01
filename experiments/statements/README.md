@@ -34,7 +34,7 @@ A certificate cannot tell whether a HOL4 statement says what its authors intende
 Run both commands from the repository root with the recorded articles.
 
 ```sh
-~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules
+~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules +Tests.CandleUpdates +Tests.CandleSession +Tests.CandleSemantics +Tests.CakeMLStore +Tests.CakeML
 ~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
 ```
 
@@ -46,6 +46,7 @@ Run both commands from the repository root with the recorded articles.
 | Datatype | Each listed law for the constructor family, including induction where available. Each constructor must occur in the evidence. |
 | Specification | All listed theorems about the symbol. Each law must have a checked proof under this table. |
 | Import | The same HOL4 type scheme and a kernel proof of definitional equality with each supplying table. |
+| Parameter | An explicit argument of the interpretation, listed with its role. Closed tables reject these entries. |
 | Primitive or arbitrary value | A recorded explanation of the interpretation or choice. |
 
 The [report command](../../Tests/StatementCoverage.lean) writes `.replay/statements.json`. Each entry in `models` contains the generated datatypes and constants, a mapping for each interpreted symbol, and the articles checked under that table. Follow a mapping's `providers` to its originating table and look up its `laws` in the articles' `axiomsByFact`. Those dependencies belong to the full `.holds` certificate, including its interpretation table. The `outstanding` and `excluded` arrays are separate. The command checks these lists and the proved names against each original `.names` file. Counts for different models can overlap.
@@ -279,6 +280,59 @@ Alpha-equivalent hypotheses need care. Both the kernel and the logic keep a sing
 
 The exception is `axiom_of_choice`. HOL4 stores it with a hypothesis outside the formula, which the statement format does not support. `choiceFunction` in [Tuples.lean](../../Hol2Lean/Candle/Semantics/Tuples.lean) proves the same result. The later theorems in `holConsistency` concern contexts with the axioms of extensionality, choice and infinity. They are not exported.
 
+## CakeML store extension
+
+The [source laws](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L507-L545) hold for arbitrary finite maps. An extension adds a map of fresh bindings by left-biased union. For each key, at least one of the two lookups must return `NONE`. This condition prevents an update from changing an existing binding.
+
+1. [Store.lean](../../Hol2Lean/CakeML/Store.lean) uses [Candle's finite maps](../../Hol2Lean/Candle/Faithful/Table.lean). It certifies four [library laws](storeLibrary.names) and the [definition and first two theorems](storeExtension.names). Reflexivity uses the empty map. Transitivity combines the two batches of fresh bindings.
+2. The table has 14 mappings. Nine are checked against Candle's handwritten table. The other five have explicit laws for option case analysis, union, submap, weakening and store extension. The [definition of weakening](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/weakeningScript.sml#L19-L21) and the lookup characterization of submap were included up front. The first two theorems alone do not use those symbols.
+3. [WeakS.lean](../../Hol2Lean/CakeML/WeakS.lean) audits the table before proving the [third statement](storeWeakS.art). It rejects any new or changed signature, uses the imported table unchanged, then compares every mapping and its supporting laws with the first audit. The proof uses freshness to show that a key already bound in the old map is absent from the added map. Thus `store_type_extension old new` implies `weakS new old`.
+
+The [tests](../../Tests/CakeMLStore.lean) check the three signatures, reject reversed weakening on a strict extension and rule out overwriting a binding. To run just this experiment offline, use `~/.local/bin/leap build --wfail +Tests.CakeMLStore`. The full coverage report lists eight proofs under `cakeMLStore`, with no exclusions or open statements.
+
+| Leap check | Added mappings | Lean lines | Elapsed (s) | Peak (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Initial library, definition and first two proofs | 14 including 9 imports | 83 | 0.699 | 588.9 |
+| Third export with both mapping audits | 0 | 29 | 0.450 | 593.5 |
+| [Direct proof](../../Tests/CakeMLStoreDirect.lean) on the same definitions | 0 | 8 | 0.224 | 430.9 |
+
+Both versions use the same two lines of proof. The direct file imports only the initial module and states the proposition by hand. The additional lines in the translated version read the article, check the freeze and produce certificates. Counts omit comments and blank lines. Times are medians of three `leap lean --offline --no-olean` runs under fresh module names with cached imports, rotating the order. Memory is the highest child peak RSS from `wait4`. All nine measurements passed. During development the initial module had one syntax error and six deliberate unfinished-goal checks. The third export had one unfinished-goal check and the direct proof passed on the first attempt.
+
+This tests reuse of a prepared vocabulary. A control restricts the reader to the ten symbols from the initial extension article. That table reads the first two laws but rejects the third with `unknown constant HOL4.weakening.weakS`. The next experiment adds concrete operations with a separate table so this comparison stays reproducible.
+
+## CakeML store preservation
+
+[The two original contracts](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L547-L619) talk about a list of cells, a finite map of their types and a constructor table. The store is well typed when the list and the map cover exactly the same addresses and each cell has its recorded type. Lean checks the following results from the [article](storeSound.art).
+
+- `store_assign_type_sound` guarantees a successful write to an existing address when the new cell has the recorded type. The original store typing still works.
+- `store_alloc_type_sound` guarantees a successful allocation with an extended map and a new address of the requested type. The exported statement retains the premise `ctMap_ok`. The [underlying proof](../../Hol2Lean/CakeML/Preservation.lean) also works without that premise.
+
+Run `~/.local/bin/leap build --wfail +Tests.CakeML` to check this part offline. The [consumer](../../Hol2Lean/CakeML/Trace.lean) uses both contracts and all three store-extension laws. Its static check tracks the next address and the type map. Execution sees only the cells. The proof uses agreement of the two domains to show that the existential map returned by allocation is exactly the update predicted by the static check. This result is a Lean corollary and does not add to the count of HOL4 facts.
+
+### Interpretations and coverage
+
+| Table | HOL4 facts | What Lean checks |
+| --- | ---: | --- |
+| [cakeMLOperations](../../Hol2Lean/CakeML/Operations.lean) | 64 | References, arrays, byte arrays, thunks, store operations, stamps, types and substitution |
+| [cakeMLEnvironment](../../Hol2Lean/CakeML/EnvironmentProof.lean) | 62 | Namespaces with independent module, name and value types, literal values, typing contexts and environments |
+| [cakeMLTyping](../../Hol2Lean/CakeML/Certificates.lean) | 38 | Value and cell typing, store invariants, fixed-context weakening, assignment and allocation |
+| [cakeMLWeakening](../../Hol2Lean/CakeML/Certificates.lean) | 1 | General weakening of value typing, including adding type variables |
+| [cakeMLCanonical](../../Hol2Lean/CakeML/CanonicalProof.lean) | 9 | Function typing rules and cases, recursive lookup, and the 12 conclusions of the primitive canonical-values theorem |
+
+[Value typing](../../Hol2Lean/CakeML/ValueTyping.lean) is the least relation closed under the [14 HOL4 rules](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundInvariantsScript.sml#L186-L253). Its introduction rules, induction principle and case equation each have an independent certificate. The [induction principle for values](../../Hol2Lean/CakeML/ValueInduction.lean) also reaches captured values through nested namespaces, including shadowed bindings.
+
+The [static model](../../Hol2Lean/CakeML/Values.lean) supplies a nonempty expression type and two relations, `type_e` and `type_funs`. Both appear as parameters in the report. Assignment and allocation are proved for every choice of those relations. Only the broader `type_v_weakening` theorem needs the two laws in `Expansion`. These say that a closure body or a group of recursive functions typable with zero type variables remains typable when binders are added under the stated environment conditions. The audit checks that forgetting the extra laws gives exactly the earlier meanings for every shared symbol.
+
+[Tests](../../Tests/CakeML.lean) exercise captured environments, recursive closures, references to previously allocated cells, failed writes and thunk transitions. A negative test rejects a vector whose element type has a free variable even when that variable would be in scope for the surrounding value. Thunks have operational rules but no cell typing rule in this source theory. The general lookup lemma `readTyped` is proved directly in Lean. HOL4's `store_lookup_type_sound` appears inside a comment in the pinned source.
+
+### Primitive canonical values
+
+The [canonical-values theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L98-L136) states, for example, that a value of integer type is an integer literal. At reference type it gives a location, a successful lookup and a value of the element type. This needs more information than the store proofs. An arbitrary `type_funs` could assign integer type to a recursive closure.
+
+[Functions.lean](../../Hol2Lean/CakeML/Functions.lean) interprets the [two clauses of function typing](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/typeSystemScript.sml#L889-L899) by induction on the list of functions. The expression type and `type_e` remain arbitrary. The [HOL4 projection](functionTypingScript.sml) saves the two rules and the case equation from the mutual expression judgments. Lean verifies those facts and the four [lookup theorems](cakeFunctionLookup.names) before certifying the original conjunction. The [proof](../../Hol2Lean/CakeML/Canonical.lean) uses constructor table validity to exclude ordinary constructors at these primitive types. Exception stamps have their own type number and are treated separately.
+
+These are new Lean proofs of selected HOL4 statements. Full expression evaluation and `semantics_type_sound` remain open.
+
 ## Regenerating the articles
 
 `export.sh HOL_DIRECTORY CAKEML_DIRECTORY OUTPUT_DIRECTORY ARTICLE...` runs the export on built theories and copies the listed articles here.
@@ -287,6 +341,15 @@ For the monadic kernel and its proof slice, use the ordinary HOL4 build with the
 
 ```sh
 experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY holKernel holKernelLibrary holKernelProof holKernelProofLibrary holKernelRefl holKernelTrans
+```
+
+The same built slice supplies `typeSound` and `weakening`. Both runs reported zero unexpected oracle tags for the store articles. The articles, name files and signatures reproduced byte for byte.
+
+```sh
+experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY storeLibrary storeExtension storeWeakS \
+  storeOpsLibrary thunkMode storeOps storeTypes storeInvariants storeWeakening valueWeakening storeSound \
+  valueLibrary cakeNamespace cakeLiteral cakeTypeEnv cakeSemEnv cakeValue cakeValueTyping environmentSets \
+  cakeFunctions cakeFunctionLookup cakeCanonical
 ```
 
 The complete theory has its own script. It copies a slice built by `prepare.py`, restores the upstream proof script, runs Holmake and writes to a new directory. [The manifest](kernel.json) pins both revisions and the script's hash.
@@ -317,4 +380,4 @@ A fresh export reproduced the article, names and signatures byte for byte. The S
 - Still trusted: HOL4, the export script, the reader from article bytes to terms, `Meaning.lean`, and Lean.
 - Certificates cover types in `Type`. The emitted theorems are also stated for larger universes.
 - Lean does not prove that every HOL4 theorem holds under a table that satisfies the definitions. That step rests on the soundness of HOL's logic.
-- The type reader does not accept operators with three arguments. For mutual recursion the generator currently expects one equation per function and no joint HOL4 termination theorem.
+- The reader accepts type operators with up to three arguments. For mutual recursion the generator currently expects one equation per function and no joint HOL4 termination theorem.

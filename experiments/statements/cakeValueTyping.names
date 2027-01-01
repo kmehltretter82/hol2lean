@@ -1,0 +1,13 @@
+tenv_abbrev_ok_def
+tenv_ctor_ok_def
+tenv_val_ok_def
+tenv_ok_def
+tenv_val_exp_ok_def
+type_ctor_def
+add_tenvE_def
+type_v_rules
+type_v_ind
+type_v_cases
+type_v_reference
+type_all_env_def
+type_all_env_reference

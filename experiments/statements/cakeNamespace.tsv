@@ -1,0 +1,41 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.alist.ALOOKUP	'b 'a 2:HOL4.pair.prod 1:HOL4.list.list 'b 'a 1:HOL4.option.option 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.list.APPEND	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.FOLDR	'a 'b 'b 2:-> 2:-> 'b 'a 1:HOL4.list.list 'b 2:-> 2:-> 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.namespace.Bind	'n 'v 2:HOL4.pair.prod 1:HOL4.list.list 'm 'm 'n 'v 3:HOL4.namespace.namespace 2:HOL4.pair.prod 1:HOL4.list.list 'm 'n 'v 3:HOL4.namespace.namespace 2:-> 2:->
+HOL4.namespace.Long	'm 'm 'n 2:HOL4.namespace.id 'm 'n 2:HOL4.namespace.id 2:-> 2:->
+HOL4.namespace.Short	'n 'm 'n 2:HOL4.namespace.id 2:->
+HOL4.namespace.alist_to_ns	'b 'c 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 'c 3:HOL4.namespace.namespace 2:->
+HOL4.namespace.id_CASE	'm 'n 2:HOL4.namespace.id 'n 'a 2:-> 'm 'm 'n 2:HOL4.namespace.id 'a 2:-> 2:-> 'a 2:-> 2:-> 2:->
+HOL4.namespace.id_to_mods	'a 'b 2:HOL4.namespace.id 'a 1:HOL4.list.list 2:->
+HOL4.namespace.id_to_n	'b 'a 2:HOL4.namespace.id 'a 2:->
+HOL4.namespace.mk_id	'a 1:HOL4.list.list 'b 'a 'b 2:HOL4.namespace.id 2:-> 2:->
+HOL4.namespace.namespace_CASE	'm 'n 'v 3:HOL4.namespace.namespace 'n 'v 2:HOL4.pair.prod 1:HOL4.list.list 'm 'm 'n 'v 3:HOL4.namespace.namespace 2:HOL4.pair.prod 1:HOL4.list.list 'a 2:-> 2:-> 'a 2:-> 2:->
+HOL4.namespace.nsAll	'a 'b 2:HOL4.namespace.id 'c 0:bool 2:-> 2:-> 'a 'b 'c 3:HOL4.namespace.namespace 0:bool 2:-> 2:->
+HOL4.namespace.nsAll2	'a 'b 2:HOL4.namespace.id 'c 'd 0:bool 2:-> 2:-> 2:-> 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'd 3:HOL4.namespace.namespace 0:bool 2:-> 2:-> 2:->
+HOL4.namespace.nsAppend	'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:->
+HOL4.namespace.nsBind	'b 'c 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:-> 2:->
+HOL4.namespace.nsBindList	'b 'c 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:->
+HOL4.namespace.nsEmpty	'a 'b 'c 3:HOL4.namespace.namespace
+HOL4.namespace.nsLift	'a 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:->
+HOL4.namespace.nsLookup	'm 'n 'v 3:HOL4.namespace.namespace 'm 'n 2:HOL4.namespace.id 'v 1:HOL4.option.option 2:-> 2:->
+HOL4.namespace.nsLookupMod	'm 'n 'v 3:HOL4.namespace.namespace 'm 1:HOL4.list.list 'm 'n 'v 3:HOL4.namespace.namespace 1:HOL4.option.option 2:-> 2:->
+HOL4.namespace.nsOptBind	'b 1:HOL4.option.option 'c 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:-> 2:->
+HOL4.namespace.nsSing	'b 'c 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:->
+HOL4.namespace.nsSub	'a 'b 2:HOL4.namespace.id 'c 'd 0:bool 2:-> 2:-> 2:-> 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'd 3:HOL4.namespace.namespace 0:bool 2:-> 2:-> 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.pair.setSND	'b 'a 2:HOL4.pair.prod 'a 0:bool 2:-> 2:->

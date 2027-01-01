@@ -1,0 +1,16 @@
+store_v_11
+store_v_distinct
+store_v_induction
+store_v_nchotomy
+store_v_case_def
+store_v_same_type_def
+empty_store_def
+store_lookup_def
+store_assign_def
+store_alloc_def
+stamp_11
+stamp_distinct
+stamp_induction
+stamp_nchotomy
+stamp_case_def
+same_type_def

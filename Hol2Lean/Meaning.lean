@@ -12,8 +12,10 @@ open scoped SourceNames
 structure Operators where
   named : String → Type
   binary : String → Type → Type → Type
+  ternary : String → Type → Type → Type → Type
   named_inhabited : ∀ n, Nonempty (named n)
   binary_inhabited : ∀ n a b, Nonempty a → Nonempty b → Nonempty (binary n a b)
+  ternary_inhabited : ∀ n a b c, Nonempty a → Nonempty b → Nonempty c → Nonempty (ternary n a b c)
 
 variable {O : Operators}
 
@@ -23,6 +25,7 @@ def Den (O : Operators) (δ : String → Type) : Ty → Type
   | .nat => Nat
   | .named n => O.named n
   | .binary n a b => O.binary n (Den O δ a) (Den O δ b)
+  | .ternary n a b c => O.ternary n (Den O δ a) (Den O δ b) (Den O δ c)
   | .fn a b => Den O δ a → Den O δ b
   | .list a => List (Den O δ a)
 
@@ -32,6 +35,8 @@ theorem Den.nonempty {δ : String → Type} (h : ∀ n, Nonempty (δ n)) : ∀ a
   | .nat => ⟨(0 : Nat)⟩
   | .named n => O.named_inhabited n
   | .binary n a b => O.binary_inhabited n _ _ (Den.nonempty h a) (Den.nonempty h b)
+  | .ternary n a b c =>
+    O.ternary_inhabited n _ _ _ (Den.nonempty h a) (Den.nonempty h b) (Den.nonempty h c)
   | .fn _ b => (Den.nonempty h b).elim fun y => ⟨fun _ => y⟩
   | .list _ => ⟨([] : List _)⟩
 
@@ -41,6 +46,10 @@ theorem Den.subst {δ : String → Type} (σ : Subst) :
   | .binary n a b => by
     show O.binary n (Den O _ a) (Den O _ b) = O.binary n (Den O δ (σ.ty a)) (Den O δ (σ.ty b))
     rw [Den.subst σ a, Den.subst σ b]
+  | .ternary n a b c => by
+    show O.ternary n (Den O _ a) (Den O _ b) (Den O _ c) =
+      O.ternary n (Den O δ (σ.ty a)) (Den O δ (σ.ty b)) (Den O δ (σ.ty c))
+    rw [Den.subst σ a, Den.subst σ b, Den.subst σ c]
   | .fn a b => by
     show (Den O _ a → Den O _ b) = (Den O δ (σ.ty a) → Den O δ (σ.ty b))
     rw [Den.subst σ a, Den.subst σ b]
@@ -120,6 +129,10 @@ private theorem agree {σ τ : Subst} : ∀ a : Ty, σ.ty a = τ.ty a → ∀ n 
   | .binary _ a b, h, n, m => by
     injection h with _ h₁ h₂
     exact (mem_vars_fn m).elim (agree a h₁ n) (agree b h₂ n)
+  | .ternary _ a b c, h, n, m => by
+    injection h with _ h₁ h₂ h₃
+    exact (List.mem_append.mp (List.mem_eraseDups.mp m)).elim
+      (fun p => (mem_vars_fn p).elim (agree a h₁ n) (agree b h₂ n)) (agree c h₃ n)
   | .list a, h, n, m => by injection h with h; exact agree a h n m
   | .bool, _, _, m | .nat, _, _, m | .named _, _, _, m => nomatch m
 

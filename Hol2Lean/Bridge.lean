@@ -8,8 +8,10 @@ namespace Hol2Lean.Bridge
 structure Operators where
   named : String → Type
   binary : String → Type → Type → Type
+  ternary : String → Type → Type → Type → Type
   inhabited : ∀ n, Nonempty (named n)
   combine : ∀ n a b, Nonempty a → Nonempty b → Nonempty (binary n a b)
+  combine3 : ∀ n a b c, Nonempty a → Nonempty b → Nonempty c → Nonempty (ternary n a b c)
 
 def Den (δ : String → Type) (ops : Operators) : Ty → Type
   | .param n => δ n
@@ -17,6 +19,7 @@ def Den (δ : String → Type) (ops : Operators) : Ty → Type
   | .nat => Nat
   | .named n => ops.named n
   | .binary n a b => ops.binary n (Den δ ops a) (Den δ ops b)
+  | .ternary n a b c => ops.ternary n (Den δ ops a) (Den δ ops b) (Den δ ops c)
   | .fn a b => Den δ ops a → Den δ ops b
   | .list a => List (Den δ ops a)
 
@@ -161,6 +164,8 @@ theorem Valuation.nonempty (v : Valuation) : ∀ t : Ty, Nonempty (v.den t)
   | .nat => ⟨Nat.zero⟩
   | .named n => v.ops.inhabited n
   | .binary n a b => v.ops.combine n _ _ (v.nonempty a) (v.nonempty b)
+  | .ternary n a b c =>
+    v.ops.combine3 n _ _ _ (v.nonempty a) (v.nonempty b) (v.nonempty c)
   | .list _ => ⟨[]⟩
   | .fn _ b => (v.nonempty b).elim fun y => ⟨fun _ => y⟩
 

@@ -1,0 +1,38 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.finite_map.FEVERY	'a 'b 2:HOL4.pair.prod 0:bool 2:-> 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->
+HOL4.finite_map.FLOOKUP	'a 'b 2:HOL4.finite_map.fmap 'a 'b 1:HOL4.option.option 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.semanticPrimitives.ExnStamp	0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:->
+HOL4.semanticPrimitives.Refv	'a 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.Thunk	0:HOL4.ast.thunk_mode 'a 'a 1:HOL4.semanticPrimitives.store_v 2:-> 2:->
+HOL4.semanticPrimitives.TypeStamp	0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Varray	'a 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.W8array	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.same_type	0:HOL4.semanticPrimitives.stamp 0:HOL4.semanticPrimitives.stamp 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.store_lookup	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.option.option 2:-> 2:->
+HOL4.typeSoundInvariants.Ref_t	0:HOL4.typeSystem.t 0:HOL4.typeSoundInvariants.store_t 2:->
+HOL4.typeSoundInvariants.Varray_t	0:HOL4.typeSystem.t 0:HOL4.typeSoundInvariants.store_t 2:->
+HOL4.typeSoundInvariants.W8array_t	0:HOL4.typeSoundInvariants.store_t
+HOL4.typeSoundInvariants.ctMap_ok	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:bool 2:->
+HOL4.typeSoundInvariants.store_t_CASE	0:HOL4.typeSoundInvariants.store_t 0:HOL4.typeSystem.t 'a 2:-> 'a 0:HOL4.typeSystem.t 'a 2:-> 'a 2:-> 2:-> 2:-> 2:->
+HOL4.typeSoundInvariants.type_s	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:bool 2:-> 2:-> 2:->
+HOL4.typeSoundInvariants.type_sv	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 0:HOL4.typeSoundInvariants.store_t 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.typeSoundInvariants.type_v	0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.Texn_num	0:HOL4.num.num
+HOL4.typeSystem.check_freevars	0:HOL4.num.num 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:->
+HOL4.typeSystem.prim_type_nums	0:HOL4.num.num 1:HOL4.list.list

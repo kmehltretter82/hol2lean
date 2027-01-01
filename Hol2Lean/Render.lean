@@ -46,6 +46,9 @@ def ty (c : Context) : Ty → Check String
     | some (1,name) => return s!"({name} {← ty c a})"
     | some (2,name) => return s!"({name} {← ty c a} {← ty c b})"
     | _ => throw s!"missing type interpretation: {n}"
+  | .ternary n a b d => do
+    let some (3,name) := c.interp.operators.lookup n | throw s!"missing type interpretation: {n}"
+    return s!"({name} {← ty c a} {← ty c b} {← ty c d})"
 
 private def constant (c : Context) : String → Ty → Check String
   | "=", .fn a _ => return s!"(@Eq {← ty c a})"

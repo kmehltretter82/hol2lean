@@ -3,7 +3,7 @@
    theorem with no proof attached, so the logger states it as an axiom. *)
 Theory statements
 Ancestors
-  typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans
+  typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
 Libs
   preamble
 
@@ -94,3 +94,69 @@ val _ = library "holKernelProofLibrary" [
 (* prepare.py keeps the original REFL_thm in its own theory after the prefix. *)
 val _ = export "holKernelRefl" [("REFL_thm", DB.fetch "candleRefl" "REFL_thm")]
 val _ = export "holKernelTrans" [("TRANS_thm", DB.fetch "candleTrans" "TRANS_thm")]
+
+(* Keep the reuse test separate from the vocabulary and the two initial laws. *)
+val _ = library "storeLibrary" [
+  ("option", ["option_case_def"]),
+  ("finite_map", ["FLOOKUP_FUNION", "SUBMAP_FLOOKUP_EQN"]),
+  ("weakening", ["weakS_def"])]
+fun store name facts = export name (map (fn n => (n, DB.fetch "typeSound" n)) facts)
+val _ = store "storeExtension"
+  ["store_type_extension_def", "store_type_extension_refl", "store_type_extension_trans"]
+val _ = store "storeWeakS" ["store_type_extension_weakS"]
+
+fun selected thy name facts = export name (map (fn n => (n, DB.fetch thy n)) facts)
+fun dataFacts name = map (fn s => name ^ "_" ^ s)
+  ["11", "distinct", "induction", "nchotomy", "case_def"]
+val _ = library "storeOpsLibrary" [
+  ("list", ["HD", "TL_DEF", "EL", "LUPDATE_def", "MEM"]),
+  ("finite_map", ["FEVERY_ALL_FLOOKUP"])]
+val _ = selected "ast" "thunkMode"
+  ["thunk_mode_distinct", "thunk_mode_induction", "thunk_mode_nchotomy", "thunk_mode_case_def"]
+val _ = selected "semanticPrimitives" "storeOps"
+  (dataFacts "store_v" @ ["store_v_same_type_def", "empty_store_def", "store_lookup_def",
+    "store_assign_def", "store_alloc_def"] @ dataFacts "stamp" @ ["same_type_def"])
+val _ = selected "typeSystem" "storeTypes"
+  (dataFacts "t" @ ["check_freevars_def", "type_subst_def", "prim_type_nums_def"] @
+    List.concat (map (fn s => ["T" ^ s ^ "_num_def", "T" ^ s ^ "_def"])
+      ["array", "bool", "char", "exn", "fn", "int", "list", "ref", "string", "tup",
+       "vector", "word64", "word8", "word8array", "double"]))
+val _ = selected "typeSoundInvariants" "storeInvariants"
+  (dataFacts "store_t" @ ["ctMap_ok_def", "type_sv_def", "type_s_def", "type_s_reference",
+    "constructor_type_stamp_index"])
+val _ = selected "weakening" "storeWeakening"
+  ["weakCT_def", "weakCT_refl", "weakCT_trans", "weakCT2", "weakS_refl", "weakS_bind",
+   "type_sv_weakening", "type_s_weakening"]
+val _ = selected "weakening" "valueWeakening" ["type_v_weakening"]
+val _ = store "storeSound" ["store_assign_type_sound", "store_alloc_type_sound"]
+
+val _ = library "valueLibrary" [("finite_map", ["FUPDATE_LIST_THM"]),
+  ("alist", ["ALOOKUP_def"]), ("list", ["LIST_REL_def", "ZIP_def", "REVERSE_DEF"])]
+val _ = selected "namespace" "cakeNamespace"
+  (dataFacts "id" @ ["namespace_11","namespace_induction","namespace_nchotomy","namespace_case_def",
+   "nsLookup_def","nsLookupMod_def","nsSub_def","nsAll2_def","nsAll_def","nsEmpty_def",
+   "nsBind_def","nsAppend_def","nsLift_def","alist_to_ns_def","nsBindList_def","nsOptBind_def",
+   "nsSing_def","mk_id_def","id_to_n_def","id_to_mods_def"])
+val _ = selected "ast" "cakeLiteral" (dataFacts "lit")
+val _ = selected "semanticPrimitives" "cakeSemEnv"
+  ["sem_env_11","sem_env_nchotomy","sem_env_induction","sem_env_case_def",
+    "recordtype_sem_env_seldef_v_def","recordtype_sem_env_seldef_c_def"]
+val _ = selected "semanticPrimitives" "cakeValue" (dataFacts "v")
+val _ = selected "typeSystem" "cakeTypeEnv"
+  (dataFacts "tenv_val_exp" @ ["bind_tvar_def","bind_var_list_def","num_tvs_def","type_env_11",
+    "type_env_nchotomy","type_env_induction","type_env_case_def","recordtype_type_env_seldef_v_def",
+    "recordtype_type_env_seldef_c_def","recordtype_type_env_seldef_t_def"])
+val _ = selected "typeSoundInvariants" "cakeValueTyping"
+  ["tenv_abbrev_ok_def","tenv_ctor_ok_def","tenv_val_ok_def","tenv_ok_def","tenv_val_exp_ok_def",
+   "type_ctor_def","add_tenvE_def","type_v_rules","type_v_ind","type_v_cases","type_v_reference",
+   "type_all_env_def","type_all_env_reference"]
+val _ = library "environmentSets" [("pair", ["setSND_def"]),
+  ("pred_set", ["IN_UNION", "IN_IMAGE", "IN_BIGUNION"]),
+  ("namespace", ["namespaceSET3_thm"]), ("semanticPrimitives", ["sem_envSET_thm"])]
+
+val _ = export "cakeFunctions"
+  (map (fn n => (n, DB.fetch "functionTyping" n)) ["type_funs_nil","type_funs_cons","type_funs_cases"] @
+   [("find_recfun_def",DB.fetch "semanticPrimitives" "find_recfun_def")])
+val _ = selected "typeSysProps" "cakeFunctionLookup"
+  ["type_funs_Tfn","type_funs_lookup","type_funs_find_recfun","type_recfun_lookup"]
+val _ = store "cakeCanonical" ["prim_canonical_values_thm"]

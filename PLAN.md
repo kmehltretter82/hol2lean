@@ -43,7 +43,7 @@ operations using the same generated state and derivability relation.
 
 The [coverage report](Tests/StatementCoverage.lean) now counts 137 proofs for
 `holKernelProof` and no open statements. Six of the proofs are library
-equations. The CakeML pilot from milestone 5 can start now.
+equations. The first [CakeML reuse test](#5-test-reuse-outside-candle) passed.
 
 ### Baseline at `eec649f`
 
@@ -158,22 +158,41 @@ Claims about an executable or a compiler require their own refinement proofs.
 A local run of the [HOL4 exporter](experiments/statements/statementsScript.sml)
 produced 1,125 named statements across `ast`, `semanticPrimitives`, `evaluate`,
 `evaluateProps`, `semantics`, `typeSystem` and `typeSound`. This is a source
-inventory. The first work is to reproduce it, identify the dependencies of
-[`semantics_type_sound`][typesound] and report unsupported constructs.
-The eventual target is the original conditional theorem that a well-typed
-program satisfying the source invariant cannot produce `Fail`.
+inventory. A second export reproduced the seven articles and their name
+files byte for byte. The eventual target is [`semantics_type_sound`][typesound],
+the original conditional theorem that a well-typed program satisfying the
+source invariant cannot produce `Fail`.
 
-Use [two store extension laws][store] to develop the finite-map mappings.
-Reserve `store_type_extension_weakS` as a test of reuse. Freeze the mappings
-after proving `store_type_extension_refl` and `store_type_extension_trans`.
-The test passes if the third exported statement is certified with the frozen
-mappings. Report its effort next to a direct proof of the same reviewed Lean
-proposition, with new mappings, target-specific lines, failed checks, elapsed
-time and peak memory. Account for the initial library work separately.
+**[Store extension pilot][store] passed.** Lean certified
+`store_type_extension_refl` and `store_type_extension_trans`, then
+`store_type_extension_weakS` under the same 14 mappings. The library
+included the definitions of submap and weakening before the freeze.
+The [comparison with a direct proof](experiments/statements/#cakeml-store-extension)
+records the work and the limits of this result.
 
-If the third theorem still needs substantial manual reconstruction of
-definitions, address that bottleneck before scaling up. Otherwise, proceed
-to `store_assign_type_sound` and the expression and declaration theorems.
+**[Store preservation](experiments/statements/#cakeml-store-preservation) passed.**
+Lean certified `store_assign_type_sound` and `store_alloc_type_sound`, the value
+typing rules, induction and inversion, and weakening. A [consumer](Hol2Lean/CakeML/Trace.lean)
+uses both contracts and the three extension laws for arbitrary sequences of
+well-typed writes. Its proof preserves previously typed values.
+
+**[Primitive canonical values](Hol2Lean/CakeML/CanonicalProof.lean) passed.**
+Lean checked the 12 conclusions of `prim_canonical_values_thm`, including
+the contents of locations. This uses the two HOL4 function typing rules.
+The remaining expression judgment is a parameter.
+
+The [source proof][typesound] invokes `decs_type_sound`, which uses
+`decs_type_sound_no_check`. Its let-declaration case invokes `exp_type_sound`.
+The application case of expression soundness invokes [`op_type_sound`][ops],
+where the canonical values and store theorems are used. This is one path
+through the proof, with further obligations for patterns, clocks, exceptions,
+foreign calls, and declarations.
+
+Next, translate `type_op` and the reference cases of `do_app`. Relate allocation,
+dereference and assignment to the store contracts. Keep the remaining
+operator cases explicit before claiming `op_type_sound`. The two binder
+weakening obligations should ultimately follow from a concrete `type_e` and
+the function rules.
 
 ### How to evaluate each milestone
 
@@ -195,7 +214,8 @@ to `store_assign_type_sound` and the expression and declaration theorems.
 [sound]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/semantics/holSoundnessScript.sml#L313
 [extension]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/semantics/holExtensionScript.sml#L827
 [init]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/ml_kernel/ml_hol_initScript.sml#L14
-[store]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L513-L544
+[store]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L507-L545
+[ops]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L700-L1229
 [typesound]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L3292
 
 ---

@@ -1,0 +1,11 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.finite_map.FLOOKUP	'a 'b 2:HOL4.finite_map.fmap 'a 'b 1:HOL4.option.option 2:-> 2:->
+HOL4.finite_map.FUNION	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 2:-> 2:->
+HOL4.finite_map.SUBMAP	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.weakening.weakS	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->

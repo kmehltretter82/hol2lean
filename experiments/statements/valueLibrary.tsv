@@ -1,0 +1,18 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.alist.ALOOKUP	'b 'a 2:HOL4.pair.prod 1:HOL4.list.list 'b 'a 1:HOL4.option.option 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.T	0:bool
+HOL4.finite_map.FUPDATE	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.pair.prod 'a 'b 2:HOL4.finite_map.fmap 2:-> 2:->
+HOL4.finite_map.FUPDATE_LIST	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 2:HOL4.finite_map.fmap 2:-> 2:->
+HOL4.list.APPEND	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.LIST_REL	'a 'b 0:bool 2:-> 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 0:bool 2:-> 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.REVERSE	'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:->
+HOL4.list.ZIP	'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:HOL4.pair.prod 'a 'b 2:HOL4.pair.prod 1:HOL4.list.list 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->

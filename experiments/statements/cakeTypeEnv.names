@@ -1,0 +1,15 @@
+tenv_val_exp_11
+tenv_val_exp_distinct
+tenv_val_exp_induction
+tenv_val_exp_nchotomy
+tenv_val_exp_case_def
+bind_tvar_def
+bind_var_list_def
+num_tvs_def
+type_env_11
+type_env_nchotomy
+type_env_induction
+type_env_case_def
+recordtype_type_env_seldef_v_def
+recordtype_type_env_seldef_c_def
+recordtype_type_env_seldef_t_def

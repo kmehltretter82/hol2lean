@@ -1,0 +1,4 @@
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.typeSound.store_type_extension	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->
+HOL4.weakening.weakS	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->

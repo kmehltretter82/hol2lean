@@ -6,7 +6,11 @@ hol2lean replays OpenTheory articles in Lean. It checks every inference, links e
 
 The [statement translator](experiments/statements/) aims to preserve the exact statement exported by HOL4 under an explicit interpretation of its symbols. Lean checks the translation certificate and the proof separately. We report the effort alongside [direct Lean proofs](experiments/parmove/).
 
-The [Candle roadmap](PLAN.md#current-roadmap-for-candle) led to a Lean proof that every theorem returned by a sequence of kernel calls is derivable in the resulting theory and holds in all its models. The next goal is to test how much of the translator carries over to CakeML's type system.
+The [Candle roadmap](PLAN.md#current-roadmap-for-candle) led to a Lean proof that every theorem returned by a sequence of kernel calls is derivable in the resulting theory and holds in all its models. The [first CakeML test](experiments/statements/#cakeml-store-extension) reuses Candle's finite maps to certify three store extension laws. The third uses the same 14 mappings as the first two.
+
+The [CakeML store proofs](experiments/statements/#cakeml-store-preservation) cover assignment and allocation. Lean checks the original HOL4 statements, all 14 value typing rules and the corresponding induction and case theorems. A [separate consumer](Hol2Lean/CakeML/Trace.lean) proves that a well-typed sequence of writes and allocations succeeds and preserves the types of existing values. The store results work for arbitrary expression and function typing judgments.
+
+For the [canonical-values theorem](experiments/statements/#primitive-canonical-values), Lean defines function typing using CakeML's rules and leaves expression typing as a parameter. The [coverage report](RESULTS.md#cakeml-typing-and-stores) counts 182 proved facts in the selected CakeML articles. Full program type soundness remains open.
 
 ## Try it
 
@@ -46,7 +50,7 @@ The [statement translator](experiments/statements/) reads HOL4 articles with pro
 For [Candle's monadic kernel](experiments/statements/#generating-candles-monadic-kernel), the generator builds on that syntax to define three more datatypes and all 138 non-internal constants. Lean checks 210 kernel facts and 28 additional library facts. The [comparison with the handwritten kernel](Hol2Lean/Candle/Monadic/Comparison.lean) covers `type_of`, `safe_mk_eq` and `REFL`, including failure cases.
 
 ```sh
-~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules +Tests.CandleUpdates +Tests.CandleSession +Tests.CandleSemantics
+~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules +Tests.CandleUpdates +Tests.CandleSession +Tests.CandleSemantics +Tests.CakeMLStore +Tests.CakeML
 ~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
 ```
 

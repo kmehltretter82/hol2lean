@@ -1,0 +1,14 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.finite_map.FLOOKUP	'a 'b 2:HOL4.finite_map.fmap 'a 'b 1:HOL4.option.option 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.semanticPrimitives.store_alloc	'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:-> 2:->
+HOL4.semanticPrimitives.store_assign	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.typeSound.store_type_extension	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->
+HOL4.typeSoundInvariants.ctMap_ok	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:bool 2:->
+HOL4.typeSoundInvariants.type_s	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:bool 2:-> 2:-> 2:->
+HOL4.typeSoundInvariants.type_sv	0:HOL4.semanticPrimitives.stamp 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.finite_map.fmap 0:HOL4.num.num 0:HOL4.typeSoundInvariants.store_t 2:HOL4.finite_map.fmap 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 0:HOL4.typeSoundInvariants.store_t 0:bool 2:-> 2:-> 2:-> 2:->

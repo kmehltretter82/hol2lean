@@ -24,6 +24,8 @@ structure Symbols where
   schemes : String
   operators : List (String × Nat × String)
   constants : List (String × String)
+  /-- Optional shared Lean parameter for the whole interpretation. -/
+  model : Option Name := none
 
 /-- The symbols of several exports. -/
 def symbols (exports : List Export) (operators : List (String × Nat × String))
@@ -49,12 +51,32 @@ structure Table where
   space : Name
   interp : Render.Interpretation
   constants : List Hol2Lean.Term
+  model : Option Name := none
+
+/-- All generated declarations except the source term use the same model.
+    The innermost binder is the model unless other binders intervene. -/
+def Table.applyModel (T : Table) (e : Expr) (depth : Nat := 0) : Expr :=
+  if T.model.isSome then mkApp e (mkBVar depth) else e
+
+def Table.ref (T : Table) (n : Name) (depth : Nat := 0) : Expr :=
+  T.applyModel (mkConst (T.space ++ n)) depth
+
+def Table.lambda (T : Table) (body : Expr) : Expr :=
+  match T.model with
+  | none => body
+  | some n => mkLambda `model .default (mkConst n) body
+
+def Table.forallModel (T : Table) (body : Expr) : Expr :=
+  match T.model with
+  | none => body
+  | some n => mkForall `model .default (mkConst n) body
 
 def Symbols.table (s : Symbols) (space : Name) : Check Table := do
   let used := (s.schemes.splitOn "\n").map fun l => (l.splitOn "\t").headD ""
   let interp ← HOL4.interpretation s.schemes s.operators (s.constants.filter (used.contains ·.1))
   let declared := interp.constants.filter (·.2.2 != "uninterpreted")
-  return {space, interp, constants := builtins.filter (used.contains <| nameOf ·) ++ declared.map fun (n, t, _) => .declared n t t}
+  let binders := s.model.elim "" fun n => s!" (model : {n})"
+  return {space, model := s.model, interp := {interp with binders}, constants := builtins.filter (used.contains <| nameOf ·) ++ declared.map fun (n, t, _) => .declared n t t}
 
 private def find (T : Table) (n : String) : Check (Nat × Ty) :=
   match T.constants.findIdx? (nameOf · == n) with
@@ -70,21 +92,25 @@ def checkedAxioms (n : Name) : CommandElabM (List String) := do
 private def onlyStandardAxioms (n : Name) : CommandElabM Unit := do
   discard <| checkedAxioms n
 
+theorem iteInhabited {p : Prop} [Decidable p] {a b : Type} (x : Nonempty a) (y : Nonempty b) :
+    Nonempty (if p then a else b) := by
+  split <;> assumption
+
 /-- Define the type operators, one `Constant` for each symbol, and the table.
     The generated names are `ops`, `d0`, `c0`, `m0`, ..., `table`, `distinct`. -/
 def defineTable (s : Symbols) : CommandElabM Unit := do
   let space ← getCurrNamespace
   let T ← ofExcept (s.table space)
-  let arms (k : Nat) (args : String) := String.join <| (s.operators.filter fun (_, j, _) => (j == 0) == (k == 0)).map
+  let arms (k : Nat) (args : String) := String.join <| (s.operators.filter fun (_, j, _) => j == k || (j == 1 && k == 2)).map
     fun (n, j, t) => s!"if n = {repr n} then {t}{if j == 0 then "" else if j == 1 then " a" else args} else "
-  elaborateDeclarations #[s!"def ops : Meaning.Operators where
+  elaborateDeclarations #[s!"def ops{T.interp.binders} : Meaning.Operators where
   named := fun n => {arms 0 ""}Unit
   binary := fun n a b => {arms 2 " a b"}Unit
-  named_inhabited := by intro n; repeat' split
-                        all_goals infer_instance
-  binary_inhabited := by intro n a b _ _; repeat' split
-                         all_goals infer_instance"]
-  let O := mkConst (space ++ `ops)
+  ternary := fun n a b c => {arms 3 " a b c"}Unit
+  named_inhabited := by intro n; repeat' first | apply Hol2Lean.Statements.iteInhabited | infer_instance
+  binary_inhabited := by intro n a b _ _; repeat' first | apply Hol2Lean.Statements.iteInhabited | infer_instance
+  ternary_inhabited := by intro n a b c _ _ _; repeat' first | apply Hol2Lean.Statements.iteInhabited | infer_instance"]
+  let O := T.ref `ops
   let C := mkApp (mkConst ``Meaning.Constant) O
   let mut cs := #[]
   for t in T.constants, k in [0:T.constants.length] do
@@ -95,31 +121,40 @@ def defineTable (s : Symbols) : CommandElabM Unit := do
     let inhabited := mkForall `n .default (mkConst ``String)
       (mkApp (mkConst ``Nonempty [1]) (mkApp (mkBVar 1) (mkBVar 0)))
     let value := mkLambda `types .default δ <| mkLambda `inhabited .default inhabited <|
-      mkAppN (mkConst d.name (d.levelParams.map fun _ => .zero)) params.toArray
+      mkAppN (T.applyModel (mkConst d.name (d.levelParams.map fun _ => .zero)) 2) params.toArray
     let c := space ++ .mkSimple s!"c{k}"
     liftCoreM <| addDecl (.defnDecl {
-      name := c, levelParams := [], type := C, hints := .abbrev, safety := .safe
-      value := mkApp4 (mkConst ``Meaning.Constant.mk) O (toExpr (nameOf t)) (toExpr t.ty) value })
-    cs := cs.push (mkConst c)
+      name := c, levelParams := [], type := T.forallModel C, hints := .abbrev, safety := .safe
+      value := T.lambda <| mkApp4 (mkConst ``Meaning.Constant.mk) O (toExpr (nameOf t)) (toExpr t.ty) value })
+    cs := cs.push (T.applyModel (mkConst c))
   let nil := mkApp (mkConst ``List.nil [1]) C
   let cons (c l : Expr) := mkApp3 (mkConst ``List.cons [1]) C c l
   let tails := cs.foldr (fun c ls => cons c ls.head! :: ls) [nil]
   let table := space ++ `table
   liftCoreM <| addDecl (.defnDecl {
-    name := table, levelParams := [], type := mkApp (mkConst ``List [1]) C, value := tails.head!
+    name := table, levelParams := [], type := T.forallModel (mkApp (mkConst ``List [1]) C), value := T.lambda tails.head!
     hints := .abbrev, safety := .safe })
   for c in cs, k in [0:cs.size] do
     let mut proof := mkApp3 (mkConst ``List.Mem.head [1]) C c tails[k + 1]!
     for j in (List.range k).reverse do
       proof := mkAppN (mkConst ``List.Mem.tail [1]) #[C, c, cs[j]!, tails[j + 1]!, proof]
     liftCoreM <| addDecl (.thmDecl {
-      name := space ++ .mkSimple s!"m{k}", levelParams := [], value := proof
-      type := mkApp5 (mkConst ``Membership.mem [1, 1]) C (mkApp (mkConst ``List [1]) C)
-        (mkApp (mkConst ``List.instMembership [1]) C) (mkConst table) c })
-  elaborateDeclarations #["theorem distinct : (table.map Meaning.Constant.name).Nodup := by
-  have : ∀ l : List String, l = table.map Meaning.Constant.name → decide l.Nodup = true → l.Nodup :=
+      name := space ++ .mkSimple s!"m{k}", levelParams := [], value := T.lambda proof
+      type := T.forallModel <| mkApp5 (mkConst ``Membership.mem [1, 1]) C (mkApp (mkConst ``List [1]) C)
+        (mkApp (mkConst ``List.instMembership [1]) C) (T.ref `table) c })
+  -- The decision procedure needs a closed list. For a family, supply
+  -- the names independently of the model and check equality by rfl.
+  -- Keep long lists out of the generated parser input.
+  if T.model.isSome then
+    liftCoreM <| addDecl (.defnDecl {
+      name := space ++ `symbolNames, levelParams := []
+      type := mkApp (mkConst ``List [.zero]) (mkConst ``String)
+      value := toExpr (T.constants.map nameOf), hints := .abbrev, safety := .safe })
+  let (tab,names) := if T.model.isSome then ("(table model)","symbolNames") else ("table","_")
+  elaborateDeclarations #[s!"theorem distinct{T.interp.binders} : ({tab}.map Meaning.Constant.name).Nodup := by
+  have : ∀ l : List String, l = {tab}.map Meaning.Constant.name → decide l.Nodup = true → l.Nodup :=
     fun _ _ h => of_decide_eq_true h
-  exact this _ rfl (by decide +kernel)"]
+  exact this {names} rfl (by decide +kernel)"]
   if (← get).messages.hasErrors then throwError "the symbol table does not type-check"
   onlyStandardAxioms table
 
@@ -142,18 +177,19 @@ private def reify (T : Table) (Γ : List Ty) : Hol2Lean.Term → Check Expr
   | .lam a t => return mkAppN (mkConst ``Meaning.Code.lam) (pre ++ #[toExpr t.ty, toExpr a, ← reify T (a :: Γ) t])
   | .defined .. => throw "expected an export without definitions"
 where
-  pre := #[mkConst (T.space ++ `ops), mkConst (T.space ++ `table), toExpr Γ]
+  pre := #[T.ref `ops, T.ref `table, toExpr Γ]
   constant (rule : Name) (n : String) (a : Ty) : Check Expr := do
     let (k, scheme) ← find T n
-    let part (s : String) := mkConst (T.space ++ .mkSimple s!"{s}{k}")
+    let part (s : String) := T.ref (.mkSimple s!"{s}{k}")
     return mkAppN (mkConst rule) (pre ++ #[part "c", part "m", toExpr (← scheme.instanceArgs a)])
 
 /-- Arguments of an emitted statement at a valuation: its type parameters,
     their inhabitants and its free variables. -/
 private def arguments (T : Table) (s : Seq) : Array Expr :=
-  let O := mkConst (T.space ++ `ops)
+  let O := T.ref `ops 1
   let v := mkBVar 0
-  (s.params.toArray.flatMap fun n =>
+  let model := if T.model.isSome then #[mkBVar 1] else #[]
+  model ++ (s.params.toArray.flatMap fun n =>
     #[mkApp3 (mkConst ``Meaning.Valuation.types) O v (toExpr n),
       mkApp3 (mkConst ``Meaning.Valuation.inhabited) O v (toExpr n)]) ++
   s.vars.toArray.map fun x => mkApp3 (mkConst ``Meaning.Valuation.free) O v (toExpr x)
@@ -167,10 +203,10 @@ private def instantiate : Expr → Expr → Check Expr
 private def certify (T : Table) (n : Name) (s : Seq) (type : Expr) (proof : Option Expr) : CommandElabM Unit := do
   unless s.hyps.isEmpty do throwError "expected no hypotheses in {n}"
   let args := arguments T s
-  let valuation := mkApp (mkConst ``Meaning.Valuation) (mkConst (T.space ++ `ops))
+  let valuation := mkApp (mkConst ``Meaning.Valuation) (T.ref `ops)
   let predicate := mkLambda `v .default valuation (← ofExcept (args.foldlM instantiate type))
   let source := n ++ `source
-  let pre := #[mkConst (T.space ++ `ops), mkConst (T.space ++ `table)]
+  let pre := #[T.ref `ops, T.ref `table]
   let claim := #[mkConst source, predicate]
   -- Background checking would report a wrong certificate only after the fact.
   liftCoreM <| withOptions (·.setBool `Elab.async false) do
@@ -179,14 +215,14 @@ private def certify (T : Table) (n : Name) (s : Seq) (type : Expr) (proof : Opti
       hints := .abbrev, safety := .safe })
     addDecl (.thmDecl {
       name := n ++ `means, levelParams := []
-      type := mkAppN (mkConst ``Meaning.Means) (pre ++ claim)
-      value := mkAppN (mkConst ``Meaning.Code.means) (pre.push (← ofExcept (reify T [] s.goal))) })
+      type := T.forallModel <| mkAppN (mkConst ``Meaning.Means) (pre ++ claim)
+      value := T.lambda <| mkAppN (mkConst ``Meaning.Code.means) (pre.push (← ofExcept (reify T [] s.goal))) })
     if let some p := proof then
       addDecl (.thmDecl {
         name := n ++ `holds, levelParams := []
-        type := mkAppN (mkConst ``Meaning.Holds) (pre.push (mkConst source))
-        value := mkAppN (mkConst ``Meaning.Means.holds)
-          (pre ++ claim ++ #[mkConst (n ++ `means), mkLambda `v .default valuation (mkAppN p args)]) })
+        type := T.forallModel <| mkAppN (mkConst ``Meaning.Holds) (pre.push (mkConst source))
+        value := T.lambda <| mkAppN (mkConst ``Meaning.Means.holds)
+          (pre ++ claim ++ #[T.applyModel (mkConst (n ++ `means)), mkLambda `v .default valuation (mkAppN p args)]) })
 
 /-- Each exported sequent with its HOL4 name, in order. -/
 def Export.read (x : Export) (T : Table) : Check (List (String × Seq)) := do

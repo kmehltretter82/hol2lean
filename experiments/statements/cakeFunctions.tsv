@@ -1,0 +1,24 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.alist.ALOOKUP	'b 'a 2:HOL4.pair.prod 1:HOL4.list.list 'b 'a 1:HOL4.option.option 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.list_CASE	'a 1:HOL4.list.list 'b 'a 'a 1:HOL4.list.list 'b 2:-> 2:-> 'b 2:-> 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.semanticPrimitives.find_recfun	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'a 'b 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:->
+HOL4.typeSystem.Bind_name	0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.typeSystem.t 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.typeSystem.tenv_val_exp 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.Tfn	0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 2:-> 2:->
+HOL4.typeSystem.check_freevars	0:HOL4.num.num 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:->
+HOL4.typeSystem.num_tvs	0:HOL4.typeSystem.tenv_val_exp 0:HOL4.num.num 2:->
+HOL4.typeSystem.type_e	0:HOL4.typeSystem.type_env 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.ast.exp 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.type_funs	0:HOL4.typeSystem.type_env 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.typeSystem.t 2:HOL4.pair.prod 1:HOL4.list.list 0:bool 2:-> 2:-> 2:-> 2:->

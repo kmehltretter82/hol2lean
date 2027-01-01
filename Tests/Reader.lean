@@ -111,6 +111,16 @@ private def checkVocabulary : Check (Array String) := do
   let σ : Subst := {types := [("A", .bool)]}
   unless σ.ty s == .binary "Test.pair" .bool .bool do throw "missed type argument"
   reject (s.instanceArgs (.binary "Test.pair" .bool .nat)) "inconsistent"
+  let tri : Vocabulary := {operators := [("Test.namespace",3)]}
+  let scheme ← tri.typeOfOp "Test.namespace" [a,.param "B",a]
+  let actual ← tri.typeOfOp "Test.namespace" [.bool,.nat,.bool]
+  unless (← scheme.instanceArgs actual) == [.bool,.nat] do throw "wrong ternary parameter order"
+  unless σ.ty scheme == .ternary "Test.namespace" .bool (.param "B") .bool do
+    throw "missed a ternary substitution"
+  reject (scheme.instanceArgs (.ternary "Test.namespace" .bool .nat .nat)) "inconsistent"
+  reject (scheme.instanceArgs (.ternary "Test.other" .bool .nat .bool)) "different type constructors"
+  reject (tri.typeOfOp "Test.namespace" [.bool,.nat]) "Test.namespace/2"
+  reject (readArticle input [] {tri with operators := [("Test.namespace",4)]}) "unsupported"
   return #[← Render.node n (interp := interp), ← Render.output "rendered" n.toFact (interp := interp)]
 
 run_cmd elaborateDeclarations (← Lean.ofExcept checkVocabulary)
