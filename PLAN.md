@@ -31,14 +31,13 @@ relation. This is the reason to try a whole proof program next.
 | Milestone | Checked in Lean | Still open |
 | --- | --- | --- |
 | [1. Five operations](#1-run-a-proof-through-five-operations) | Done. The [consumer](Tests/CandleProof.lean) proves the exact result, the unchanged state and derivability from the contracts. | |
-| [2. Inference interface](#2-cover-the-inference-interface-and-finish-the-prefix) | 11 of 13 contracts, with [accepted and rejected inputs](Tests/CandleRules.lean) for the six newest. The entire theory is exported, and the report accounts for all 132 facts. | `INST`, `INST_TYPE` and 38 prefix statements |
-| [3. Sessions](#3-prove-preservation-for-complete-sessions) | | All six update contracts and the theorem about traces |
+| [2. Inference interface](#2-cover-the-inference-interface-and-finish-the-prefix) | Done. All 13 contracts and all 131 public facts of the theory are proved, with [accepted and rejected inputs](Tests/CandleRules.lean). | |
+| [3. Sessions](#3-prove-preservation-for-complete-sessions) | Done. All six [update contracts](Tests/CandleUpdates.lean) and the [theorem about traces](Hol2Lean/Candle/Monadic/Session.lean), with a [consumer](Tests/CandleSession.lean) for two traces. | The release test from a clean checkout |
+| [4. HOL semantics](#4-connect-derivability-to-hol-semantics) | [Soundness](Hol2Lean/Candle/Semantics/Soundness.lean) of all ten rules, [model extension and consistency](Hol2Lean/Candle/Semantics/Consistency.lean), and their [composition with sessions](Hol2Lean/Candle/Semantics/Sessions.lean). The definitions [agree with HOL4's statements](experiments/statements/#soundness-in-hol), and a [test](Tests/CandleSemantics.lean) interprets the proof from milestone 1. | CakeML's kernel initialization and generated code |
 
-The [coverage report](Tests/StatementCoverage.lean) now counts 44 proofs and
-93 open statements. The open count grew from 41 because it covers the whole
-theory. Both numbers include facts outside the milestones above, such as 47
-open statements that mostly concern the `Clash` exception. The CakeML pilot
-from milestone 5 can start now.
+The [coverage report](Tests/StatementCoverage.lean) now counts 137 proofs for
+`holKernelProof` and no open statements. Six of the proofs are library
+equations. The CakeML pilot from milestone 5 can start now.
 
 ### Baseline at `eec649f`
 

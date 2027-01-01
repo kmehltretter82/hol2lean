@@ -26,23 +26,31 @@ theorem initial : TheoryValid h_init_ctxt :=
      (initEntry b).symm ▸ eq,
    (fun _ m => nomatch (show _ ∈ ([] : List H_term) from m)), initStd⟩
 
-/-- A valid update cannot shadow any previous type or constant declaration. -/
-theorem liftType {c u} (step : h_updates u c) : ∀ a, h_TYPE c a → h_TYPE (u::c) a :=
+/-- Validity only depends on the declarations that the signature finds. -/
+theorem mapType {c d} (p : Preserves (tys c) (tys d)) : ∀ a, h_TYPE c a → h_TYPE d a :=
   Synth.type_induct (fun n _ => varOk _ n) fun _ _ ih h =>
     let k := appOK.mp h
-    appOK.mpr ⟨preserveLookup (bindings step).1 k.1, fun a m => ih a m (k.2 a m)⟩
+    appOK.mpr ⟨preserveLookup p k.1, fun a m => ih a m (k.2 a m)⟩
 
-theorem liftTerm {c u} (step : h_updates u c) : ∀ t, h_TERM c t → h_TERM (u::c) t
-  | .Var _ a, h => liftType step a h
+theorem mapTerm {c d} (p : Preserves (tys c) (tys d)) (q : Preserves (tms c) (tms d)) :
+    ∀ t, h_TERM c t → h_TERM d t
+  | .Var _ a, h => mapType p a h
   | .Const n a, h =>
     (Synth.Syntax.term_ok_def.2.1 (sigOf c) n a |>.mp h).elim fun ty k =>
-      (Synth.Syntax.term_ok_def.2.1 (sigOf (u::c)) n a).mpr
-        ⟨ty,preserveLookup (bindings step).2 k.1,liftType step a k.2.1,k.2.2⟩
-  | .Comb f x, h => ⟨liftTerm step f h.1, liftTerm step x h.2.1, h.2.2⟩
+      (Synth.Syntax.term_ok_def.2.1 (sigOf d) n a).mpr
+        ⟨ty,preserveLookup q k.1,mapType p a k.2.1,k.2.2⟩
+  | .Comb f x, h => ⟨mapTerm p q f h.1, mapTerm p q x h.2.1, h.2.2⟩
   | .Abs v b, h =>
     (Synth.Syntax.term_ok_def.2.2.2 (sigOf c) v b |>.mp h).elim fun n k => k.elim fun a i =>
-      (Synth.Syntax.term_ok_def.2.2.2 (sigOf (u::c)) v b).mpr
-        ⟨n,a,i.1,liftType step a i.2.1,liftTerm step b i.2.2⟩
+      (Synth.Syntax.term_ok_def.2.2.2 (sigOf d) v b).mpr
+        ⟨n,a,i.1,mapType p a i.2.1,mapTerm p q b i.2.2⟩
+
+/-- A valid update cannot shadow any previous type or constant declaration. -/
+theorem liftType {c u} (step : h_updates u c) : ∀ a, h_TYPE c a → h_TYPE (u::c) a :=
+  mapType (bindings step).1
+
+theorem liftTerm {c u} (step : h_updates u c) : ∀ t, h_TERM c t → h_TERM (u::c) t :=
+  mapTerm (bindings step).1 (bindings step).2
 
 theorem newStd {c u} (step : h_updates u c) (ok : TheoryValid c) : h_is_std_sig (sigOf (u::c)) :=
   preserveStd (c := u::c) (d := c) (.head ⟨u,rfl,step⟩ .refl) ok.2.2

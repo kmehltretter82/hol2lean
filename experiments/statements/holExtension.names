@@ -1,0 +1,7 @@
+sound_update_def
+new_constant_correct
+new_specification_correct
+new_type_correct
+new_type_definition_correct
+updates_consistent
+extends_consistent

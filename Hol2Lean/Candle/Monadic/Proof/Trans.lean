@@ -57,7 +57,7 @@ theorem Safe.choose {c s} {p : Prop} {yes no : Op} (ok : p → Safe c s yes)
   · rw [cond, ite_eq_right h]; exact other h
 
 /-- HOL4 compiles the "=" pattern to tests on the bytes of the name. -/
-theorem matchName (s : List UInt8) (yes no : Op) :
+theorem matchName {α : Type _} (s : List UInt8) (yes no : α) :
     listCase s no (fun b t => cond (b = UInt8.ofNat (id (bit1 (bit2 (bit2 (bit2 (bit2 0)))))))
         (listCase t yes fun _ _ => no) no) =
     cond (MLString.implode s = lit "=") yes no := by

@@ -73,22 +73,26 @@ private theorem image {s} {f} (step : ∀ t, Valid s t → Valid s (f t)) :
 def GoodEnv (s : Sig) (i : Env) :=
   ∀ x y, (y,x) ∈ i → ∃ n a, x = H_term.Var n a ∧ h_has_type y a ∧ h_term_ok s y
 
-theorem substValid {s i} (good : GoodEnv s i) (t) (h : Valid s t) : Valid s (h_VSUBST i t) :=
-  let g : Good (readSig s) (pairs readTerm i) := fun _ u m =>
+theorem goodEnv {s i} (good : GoodEnv s i) : Good (readSig s) (pairs readTerm i) :=
+  fun _ u m =>
     (List.mem_map.mp m).elim fun p k => (good _ _ k.1).elim fun n l => l.elim fun a z =>
       let eq : readTerm p.1 = u := congrArg Prod.fst k.2
       ⟨n,readType a, (congrArg Prod.snd k.2).symm.trans (congrArg readTerm z.1),
        eq ▸ readHas z.2.1, eq ▸ (readOk _ _).mp z.2.2⟩
-  Eq.mpr (congrArg (Formula (readSig s)) (readVsubst h.ok i)) (substTyped h.2 h.1 g)
 
-private theorem instValid {s} {i : List (H_type × H_type)} (std : Synth.h_is_std_sig s)
+theorem substValid {s i} (good : GoodEnv s i) (t) (h : Valid s t) : Valid s (h_VSUBST i t) :=
+  Eq.mpr (congrArg (Formula (readSig s)) (readVsubst h.ok i)) (substTyped h.2 h.1 (goodEnv good))
+
+theorem goodTypes {s : Sig} {i : List (H_type × H_type)}
+    (good : every (h_type_ok s.1) (i.map Prod.fst)) : GoodTypes (readSig s).1 (pairs readType i) :=
+  fun _ m => (List.mem_map.mp m).elim fun _ k => (List.mem_map.mp k.1).elim fun p l =>
+    let e : readType p.1 = _ := (congrArg Prod.fst l.2).trans k.2
+    e ▸ (readTypeOk _ _).mp (good p.1 (List.mem_map.mpr ⟨p,l.1,rfl⟩))
+
+theorem instValid {s} {i : List (H_type × H_type)} (std : Synth.h_is_std_sig s)
     (good : every (h_type_ok s.1) (i.map Prod.fst)) (t) (h : Valid s t) :
     Valid s (Synth.h_INST i t) :=
-  let g : GoodTypes (readSig s).1 (pairs readType i) := fun _ m =>
-    (List.mem_map.mp m).elim fun _ k => (List.mem_map.mp k.1).elim fun p l =>
-      let e : readType p.1 = _ := (congrArg Prod.fst l.2).trans k.2
-      e ▸ (readTypeOk _ _).mp (good p.1 (List.mem_map.mpr ⟨p,l.1,rfl⟩))
-  Eq.mpr (congrArg (Formula (readSig s)) (readInst std h.ok i)) (instTyped g h)
+  Eq.mpr (congrArg (Formula (readSig s)) (readInst std h.ok i)) (instTyped (goodTypes good) h)
 
 theorem parts {s x y} (h : Valid s (h_equation x y)) :
     Typed (readSig s) (readTerm x) (typeof (readTerm x)) ∧
@@ -117,44 +121,68 @@ private theorem applyEq {s l r x y} (std : Synth.h_is_std_sig s)
 def SequentTyped (j : Thy × List H_term) (c : H_term) :=
   h_theory_ok j.1 ∧ Valid j.1.1 c ∧ every (Valid j.1.1) j.2
 
-/-- All ten generated rules preserve the typing of the conclusion and
-    of every hypothesis. Hypothesis order is immaterial here. -/
+/- The ten rules preserve the typing of the conclusion and of every
+   hypothesis. Hypothesis order is immaterial here. -/
+
+private theorem noHyps {s} : every (Valid s) [] := fun _ m => nomatch m
+
+theorem absTyped {thy l x y a n} (ty : h_type_ok thy.1.1 a) (h : SequentTyped (thy,l) (h_equation x y)) :
+    SequentTyped (thy,l) (h_equation (.Abs (.Var n a) x) (.Abs (.Var n a) y)) :=
+  let e := parts h.2.1
+  let ha := (readTypeOk _ a).mp ty
+  ⟨h.1, makeEq h.1.2.2 (e.1.abs n ha) (e.2.abs n ha), h.2.2⟩
+
+theorem assumeTyped {thy : Thy} {p} (ok : h_theory_ok thy) (bool : h_has_type p h_bool_ty) (term : h_term_ok thy.1 p) :
+    SequentTyped (thy,[p]) p :=
+  ⟨ok,validOf term bool,cons (validOf term bool) noHyps⟩
+
+theorem betaTyped {thy : Thy} {t a n} (ok : h_theory_ok thy) (ty : h_type_ok thy.1.1 a) (term : h_term_ok thy.1 t) :
+    SequentTyped (thy,[]) (h_equation (.Comb (.Abs (.Var n a) t) (.Var n a)) t) :=
+  let std := ok.2.2
+  let ha := (readTypeOk _ a).mp ty
+  let ht := (readOk thy.1 t).mp term
+  let body : Typed (readSig thy.1) (readTerm t) _ := ⟨ht,(ht.inspect (readStd std)).1⟩
+  ⟨ok,makeEq std ((body.abs n ha).comb (x := .var n _) ⟨.var ha,.var⟩) body,noHyps⟩
+
+theorem deductTyped {thy l r c d} (h : SequentTyped (thy,l) c) (k : SequentTyped (thy,r) d) :
+    SequentTyped (thy,h_TERM_UNION (h_TERM_REMOVE d l) (h_TERM_REMOVE c r)) (h_equation c d) :=
+  ⟨h.1,makeEq h.1.2.2 h.2.1 k.2.1,unionEvery _ _ (remove d l h.2.2) (remove c r k.2.2)⟩
+
+theorem eqMpTyped {thy l r p p' q} (h : SequentTyped (thy,l) (h_equation p q)) (k : SequentTyped (thy,r) p')
+    (same : h_ACONV p p') : SequentTyped (thy,h_TERM_UNION l r) q :=
+  let eq := (alphaType same).trans (Typed.type k.2.1)
+  ⟨h.1, Eq.mp (congrArg (Typed (readSig thy.1) (readTerm q)) eq) (parts h.2.1).2, unionEvery l r h.2.2 k.2.2⟩
+
+theorem substTypedRule {thy l c} {e : Env} (good : GoodEnv thy.1 e) (h : SequentTyped (thy,l) c) :
+    SequentTyped (thy,h_TERM_IMAGE (h_VSUBST e) l) (h_VSUBST e c) :=
+  let step := substValid (s := thy.1) good
+  ⟨h.1,step _ h.2.1,image step l h.2.2⟩
+
+theorem instTypedRule {thy l c} {i : List (H_type × H_type)} (good : every (h_type_ok thy.1.1) (i.map Prod.fst))
+    (h : SequentTyped (thy,l) c) : SequentTyped (thy,h_TERM_IMAGE (Synth.h_INST i) l) (Synth.h_INST i c) :=
+  let step := instValid (s := thy.1) h.1.2.2 good
+  ⟨h.1,step _ h.2.1,image step l h.2.2⟩
+
+theorem combTyped {thy l r f g x y} (h : SequentTyped (thy,l) (h_equation f g)) (k : SequentTyped (thy,r) (h_equation x y))
+    (wt : Synth.h_welltyped (.Comb f x)) :
+    SequentTyped (thy,h_TERM_UNION l r) (h_equation (.Comb f x) (.Comb g y)) :=
+  ⟨h.1,applyEq h.1.2.2 h.2.1 k.2.1 wt,unionEvery l r h.2.2 k.2.2⟩
+
+theorem reflTyped {thy : Thy} {t} (ok : h_theory_ok thy) (term : h_term_ok thy.1 t) :
+    SequentTyped (thy,[]) (h_equation t t) :=
+  let ht := (readOk thy.1 t).mp term
+  let body : Typed (readSig thy.1) (readTerm t) _ := ⟨ht,(ht.inspect (readStd ok.2.2)).1⟩
+  ⟨ok,makeEq ok.2.2 body body,noHyps⟩
+
 theorem sequentTyped {j t} (h : h_proves j t) : SequentTyped j t :=
   h SequentTyped
-    ⟨fun _ _ _ _ a x k =>
-       let e := parts k.2.2.2.1
-       let ha := (readTypeOk _ a).mp k.2.1
-       ⟨k.2.2.1, makeEq k.2.2.1.2.2 (e.1.abs x ha) (e.2.abs x ha), k.2.2.2.2⟩,
-     fun _ _ k =>
-       let v := validOf k.2.2 k.2.1
-       ⟨k.1,v,cons v (fun _ m => nomatch m)⟩,
-     fun t thy a x k =>
-       let std := k.1.2.2
-       let ha := (readTypeOk _ a).mp k.2.1
-       let ht := (readOk thy.1 t).mp k.2.2
-       let body : Typed (readSig thy.1) (readTerm t) _ := ⟨ht,(ht.inspect (readStd std)).1⟩
-       ⟨k.1,makeEq std ((body.abs x ha).comb (x := .var x _) ⟨.var ha,.var⟩) body,fun _ m => nomatch m⟩,
-     fun c d l r _ k =>
-       ⟨k.1.1, makeEq k.1.1.2.2 k.1.2.1 k.2.2.1,
-        unionEvery _ _ (remove d l k.1.2.2) (remove c r k.2.2.2)⟩,
-     fun l r _ _ q thy k =>
-       let eq := (alphaType k.2.2).trans (Typed.type k.2.1.2.1)
-       ⟨k.1.1, Eq.mp (congrArg (Typed (readSig thy.1) (readTerm q)) eq) (parts k.1.2.1).2,
-         unionEvery l r k.1.2.2 k.2.1.2.2⟩,
-     fun _ l i thy k =>
-       let step := substValid (s := thy.1) (i := i) k.1
-       ⟨k.2.1,step _ k.2.2.1,image step l k.2.2.2⟩,
-     fun _ l thy i k =>
-       let step := instValid (s := thy.1) (i := i) k.2.1.2.2 k.1
-       ⟨k.2.1,step _ k.2.2.1,image step l k.2.2.2⟩,
-     fun l r _ _ _ _ _ k =>
-       ⟨k.1.1,applyEq k.1.1.2.2 k.1.2.1 k.2.1.2.1 k.2.2,unionEvery l r k.1.2.2 k.2.1.2.2⟩,
-     fun t thy k =>
-       let ht := (readOk thy.1 t).mp k.2
-       let body : Typed (readSig thy.1) (readTerm t) _ := ⟨ht,(ht.inspect (readStd k.1.2.2)).1⟩
-       ⟨k.1,makeEq k.1.2.2 body body,fun _ m => nomatch m⟩,
+    ⟨fun _ _ _ _ _ _ k => absTyped k.2.1 k.2.2, fun _ _ k => assumeTyped k.1 k.2.1 k.2.2,
+     fun _ _ _ _ k => betaTyped k.1 k.2.1 k.2.2, fun _ _ _ _ _ k => deductTyped k.1 k.2,
+     fun _ _ _ _ _ _ k => eqMpTyped k.1 k.2.1 k.2.2, fun _ _ _ _ k => substTypedRule k.1 k.2,
+     fun _ _ _ _ k => instTypedRule k.1 k.2, fun _ _ _ _ _ _ _ k => combTyped k.1 k.2.1 k.2.2,
+     fun _ _ k => reflTyped k.1 k.2,
      fun p _ k =>
        let v := k.1.2.1 p k.2
-       ⟨k.1,validOf v.1 v.2,fun _ m => nomatch m⟩⟩
+       ⟨k.1,validOf v.1 v.2,noHyps⟩⟩
 
 end Hol2Lean.Candle.Monadic.Proof

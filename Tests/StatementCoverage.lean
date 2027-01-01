@@ -1,6 +1,7 @@
 import Tests.Statements
 import Tests.CandleDefinitions
 import Tests.CandleMonadic
+import Hol2Lean.Candle.Semantics.Statement
 
 /- Run directly with Leap to assemble the cached audits. Check the partition
    of facts independently against the name files on disk. -/
@@ -13,7 +14,8 @@ def models : List (String × Name) := [
   ("holSyntax", ``Candle.Synth.Table.coverage),
   ("holKernelLibrary", ``Candle.Monadic.Library.coverage),
   ("holKernel", ``Candle.Monadic.Table.coverage),
-  ("holKernelProof", ``Candle.Monadic.Proof.Table.coverage)]
+  ("holKernelProof", ``Candle.Monadic.Proof.Table.coverage),
+  ("holSemantics", ``Candle.Semantics.Table.coverage)]
 
 private def fields (j : Json) (key : String) : IO (List (String × Json)) := do
   let obj ← IO.ofExcept (j.getObjVal? key >>= Json.getObj?)

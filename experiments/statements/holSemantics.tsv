@@ -1,0 +1,67 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.BIT1	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.BIT2	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.ZERO	0:HOL4.num.num
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.combin.UPDATE	'a 'b 'a 'b 2:-> 'a 'b 2:-> 2:-> 2:-> 2:->
+HOL4.combin.o	'c 'b 2:-> 'a 'c 2:-> 'a 'b 2:-> 2:-> 2:->
+HOL4.finite_map.FEVERY	'a 'b 2:HOL4.pair.prod 0:bool 2:-> 'a 'b 2:HOL4.finite_map.fmap 0:bool 2:-> 2:->
+HOL4.finite_map.FLOOKUP	'a 'b 2:HOL4.finite_map.fmap 'a 'b 1:HOL4.option.option 2:-> 2:->
+HOL4.holSemantics.entails0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.holSyntax.term 0:bool 2:-> 2:HOL4.pair.prod 0:HOL4.holSyntax.term 1:HOL4.list.list 2:HOL4.pair.prod 0:HOL4.holSyntax.term 0:bool 2:-> 2:-> 2:->
+HOL4.holSemantics.instance	0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 0:HOL4.mlstring.mlstring 'U 2:-> 'U 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.holSemantics.interprets0	'U 'U 0:bool 2:-> 2:-> 'a 'U 1:HOL4.list.list 'b 2:-> 2:-> 'a 0:HOL4.mlstring.mlstring 1:HOL4.list.list 'U 1:HOL4.list.list 'b 2:-> 0:bool 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.holSemantics.is_interpretation0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:->
+HOL4.holSemantics.is_std_interpretation0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 2:HOL4.pair.prod 0:bool 2:-> 2:->
+HOL4.holSemantics.is_std_type_assignment0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:bool 2:-> 2:->
+HOL4.holSemantics.is_structure0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 'U 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.pair.prod 'U 2:-> 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.holSemantics.is_term_assignment0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.holSemantics.is_term_valuation0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.pair.prod 'U 2:-> 0:bool 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.holSemantics.is_type_assignment0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:bool 2:-> 2:-> 2:->
+HOL4.holSemantics.is_type_valuation0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 2:-> 0:bool 2:-> 2:->
+HOL4.holSemantics.is_valuation0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.pair.prod 'U 2:-> 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.holSemantics.models0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.holSyntax.term 0:bool 2:-> 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:->
+HOL4.holSemantics.satisfies0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.holSyntax.term 1:HOL4.list.list 0:HOL4.holSyntax.term 2:HOL4.pair.prod 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:->
+HOL4.holSemantics.termsem0	'U 'U 0:bool 2:-> 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 'U 2:-> 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.pair.prod 'U 2:-> 2:HOL4.pair.prod 0:HOL4.holSyntax.term 'U 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.holSemantics.typesem	0:HOL4.mlstring.mlstring 'U 1:HOL4.list.list 'U 2:-> 2:-> 0:HOL4.mlstring.mlstring 'U 2:-> 0:HOL4.holSyntax.type 'U 2:-> 2:-> 2:->
+HOL4.holSyntax.Abs	0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.Comb	0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.Const	0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.TYPE_SUBST	0:HOL4.holSyntax.type 0:HOL4.holSyntax.type 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.holSyntax.type 0:HOL4.holSyntax.type 2:-> 2:->
+HOL4.holSyntax.Tyapp	0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 1:HOL4.list.list 0:HOL4.holSyntax.type 2:-> 2:->
+HOL4.holSyntax.Tyvar	0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:->
+HOL4.holSyntax.Var	0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.has_type	0:HOL4.holSyntax.term 0:HOL4.holSyntax.type 0:bool 2:-> 2:->
+HOL4.holSyntax.hypset_ok	0:HOL4.holSyntax.term 1:HOL4.list.list 0:bool 2:->
+HOL4.holSyntax.is_std_sig	0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:bool 2:->
+HOL4.holSyntax.term_ok	0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.holSyntax.term 0:bool 2:-> 2:->
+HOL4.holSyntax.theory_ok	0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.holSyntax.term 0:bool 2:-> 2:HOL4.pair.prod 0:bool 2:->
+HOL4.holSyntax.type_ok	0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.holSyntax.type 0:bool 2:-> 2:->
+HOL4.holSyntax.typeof	0:HOL4.holSyntax.term 0:HOL4.holSyntax.type 2:->
+HOL4.holSyntax.tyvars	0:HOL4.holSyntax.type 0:HOL4.mlstring.mlstring 1:HOL4.list.list 2:->
+HOL4.holSyntaxLib.STRING_SORT	0:HOL4.string.char 1:HOL4.list.list 1:HOL4.list.list 0:HOL4.string.char 1:HOL4.list.list 1:HOL4.list.list 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.HD	'a 1:HOL4.list.list 'a 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.mlstring.explode	0:HOL4.mlstring.mlstring 0:HOL4.string.char 1:HOL4.list.list 2:->
+HOL4.mlstring.implode	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.mlstring.mlstring 2:->
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.SND	'a 'b 2:HOL4.pair.prod 'b 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.setSpec.abstract	'U 'U 0:bool 2:-> 2:-> 'U 'U 'U 'U 2:-> 'U 2:-> 2:-> 2:-> 2:->
+HOL4.setSpec.apply	'U 'U 0:bool 2:-> 2:-> 'U 'U 'U 2:-> 2:-> 2:->
+HOL4.setSpec.boolean	'U 'U 0:bool 2:-> 2:-> 0:bool 'U 2:-> 2:->
+HOL4.setSpec.funspace	'U 'U 0:bool 2:-> 2:-> 'U 'U 'U 2:-> 2:-> 2:->
+HOL4.setSpec.true	'U 'U 0:bool 2:-> 2:-> 'U 2:->
+HOL4.setSpec.two	'U 'U 0:bool 2:-> 2:-> 'U 2:->
+HOL4.string.CHR	0:HOL4.num.num 0:HOL4.string.char 2:->
+Unwanted.id	0:HOL4.num.num 0:HOL4.num.num 2:->

@@ -219,6 +219,16 @@ termination_by t => depth t
 decreasing_by
   all_goals simp [depth, renameDepth, Nat.lt_succ_iff, Nat.le_max_left, Nat.le_max_right]
 
+/-- A successful instantiation is well typed, and every free variable of the
+    input appears in it with its new type. -/
+theorem instCarries {sig i e t a u} (good : GoodTypes sig.1 i) (h : Typed sig t a)
+    (run : instCore i e t = .result u) : Typed sig u (typeSubst i a) ∧
+      ∀ n b, freeIn (.var n b) t → Matches i e n b ∧ freeIn (after i n b) u := by
+  have c := checkedCore good h.2 h.1 e
+  rw [run] at c
+  cases c with
+  | result ty free => exact ⟨ty,free⟩
+
 theorem instTyped {sig i t a} (good : GoodTypes sig.1 i) (h : Typed sig t a) :
     Typed sig (inst i t) (typeSubst i a) :=
   (rootSuccess (checkedCore good h.2 h.1 [])).1

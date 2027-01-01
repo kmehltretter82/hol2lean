@@ -1,0 +1,11 @@
+REFL_correct
+proves_sound
+MK_COMB_correct
+INST_TYPE_correct
+INST_correct
+EQ_MP_correct
+DEDUCT_ANTISYM_correct
+binary_inference_rule
+BETA_correct
+ASSUME_correct
+ABS_correct

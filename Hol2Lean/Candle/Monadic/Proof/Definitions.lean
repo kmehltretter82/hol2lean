@@ -6,15 +6,15 @@ open Synth (H_term H_type H_update h_typeof h_proves h_updates h_VSUBST h_equati
 
 abbrev WitnessList := List (MLString × H_term)
 
-private noncomputable def witness (p : MLString × H_term) :=
+noncomputable def witness (p : MLString × H_term) :=
   h_equation (.Var p.1 (h_typeof p.2)) p.2
 
-private noncomputable def decl (p : MLString × H_term) := (p.1,h_typeof p.2)
+noncomputable def decl (p : MLString × H_term) := (p.1,h_typeof p.2)
 
-private noncomputable def repl (p : MLString × H_term) :=
+noncomputable def repl (p : MLString × H_term) :=
   (H_term.Const p.1 (h_typeof p.2), H_term.Var p.1 (h_typeof p.2))
 
-private theorem firstNew (xs) : ∀ {ws : WitnessList}, (ws.map Prod.fst).Nodup →
+theorem firstNew (xs) : ∀ {ws : WitnessList}, (ws.map Prod.fst).Nodup →
     ∀ p ∈ ws, firstBinding (ws.map decl ++ xs) p.1 (h_typeof p.2)
   | [], _, _, h => nomatch h
   | _::_, d, p, m =>
@@ -25,7 +25,7 @@ private theorem firstNew (xs) : ∀ {ws : WitnessList}, (ws.map Prod.fst).Nodup 
 private theorem variableType {s x a} (h : TermOk s (.var x a)) : TypeOk s.1 a :=
   match h with | .var ht => ht
 
-private theorem replacements {ws : WitnessList} {c : Ctx} {p}
+theorem replacements {ws : WitnessList} {c : Ctx} {p}
     (nd : (ws.map Prod.fst).Nodup) (types : ∀ q ∈ ws, h_TYPE (.ConstSpec ws p :: c) (h_typeof q.2)) :
     GoodEnv (sigOf (.ConstSpec ws p :: c)) (ws.map repl) :=
   fun _ u m => (List.mem_map.mp m).elim fun q k =>
@@ -64,16 +64,16 @@ private theorem varsType : ∀ a, Synth.h_tyvars a = tyvars (readType a) :=
     rw [Synth.Syntax.tyvars_def.2, readApp, tyvars]
     exact varsList l ih
 
-private theorem vars : ∀ t, h_tvars t = tvars (readTerm t)
+theorem varsEq : ∀ t, h_tvars t = tvars (readTerm t)
   | .Var _ a | .Const _ a => varsType a
   | .Comb x y | .Abs x y =>
-    (congr (congrArg listUnion (vars x)) (vars y)).trans (namesUnion_eq _ _).symm
+    (congr (congrArg listUnion (varsEq x)) (varsEq y)).trans (namesUnion_eq _ _).symm
 
-private noncomputable def parameters (p : H_term) :=
+noncomputable def parameters (p : H_term) :=
   (stringSort ((h_tvars p).map MLString.bytes)).map MLString.implode
 
-private theorem arity (p) : (parameters p).length = (h_tvars p).length := by
-  rw [parameters, ← sortNames_eq, vars]
+theorem arity (p) : (parameters p).length = (h_tvars p).length := by
+  rw [parameters, ← sortNames_eq, varsEq]
   exact sortLength (distinct _)
 
 private noncomputable def abstractType (n p) :=

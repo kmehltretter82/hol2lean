@@ -1,0 +1,4 @@
+consistent_theory_def
+proves_consistent
+init_ctxt_has_model
+min_hol_consistent

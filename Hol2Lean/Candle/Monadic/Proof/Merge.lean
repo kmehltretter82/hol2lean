@@ -133,7 +133,7 @@ theorem removal (x) : ∀ l, (h_TERM_REMOVE x l).Sublist l
 theorem removeOrdered {l} (x) (h : Ordered l) : Ordered (h_TERM_REMOVE x l) :=
   h.sublist (removal x l)
 
-private theorem imageOrdered (f) : ∀ l, Ordered (h_TERM_IMAGE f l)
+theorem imageOrdered (f) : ∀ l, Ordered (h_TERM_IMAGE f l)
   | [] => by rw [h_TERM_IMAGE]; exact .nil
   | x::l => by
     rw [h_TERM_IMAGE]

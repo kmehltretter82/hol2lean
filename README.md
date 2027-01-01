@@ -4,7 +4,7 @@ hol2lean replays OpenTheory articles in Lean. It checks every inference, links e
 
 ## Where the project is going
 
-The [Candle roadmap](PLAN.md#current-roadmap-for-candle) targets a Lean proof that every theorem returned by a sequence of supported kernel calls is derivable in the resulting theory. The first demonstration will combine five operations and discharge an assumption. The longer-term goals are to connect that result to HOL semantics and test how much of the translator carries over to CakeML's type system.
+The [Candle roadmap](PLAN.md#current-roadmap-for-candle) led to a Lean proof that every theorem returned by a sequence of kernel calls is derivable in the resulting theory and holds in all its models. The next goal is to test how much of the translator carries over to CakeML's type system.
 
 ## Try it
 
@@ -44,13 +44,18 @@ The [statement translator](experiments/statements/) reads HOL4 articles with pro
 For [Candle's monadic kernel](experiments/statements/#generating-candles-monadic-kernel), the generator builds on that syntax to define three more datatypes and all 138 non-internal constants. Lean checks 210 kernel facts and 28 additional library facts. The [comparison with the handwritten kernel](Hol2Lean/Candle/Monadic/Comparison.lean) covers `type_of`, `safe_mk_eq` and `REFL`, including failure cases.
 
 ```sh
-~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules
+~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules +Tests.CandleUpdates +Tests.CandleSession +Tests.CandleSemantics
 ~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
 ```
 
-The [theory `holKernelProof`](experiments/statements/#starting-holkernelproof) adds eight generated definitions, including the state invariant. Lean proves 38 of its 132 facts. Another 93 have checked translations and await proofs. One internal encoding is excluded.
+The [theory `holKernelProof`](experiments/statements/#starting-holkernelproof) adds eight generated definitions, including the state invariant. Lean proves 131 of its 132 facts. The remaining one is an internal encoding and is excluded.
 
-The 38 proofs include the correctness theorems of [11 of the 13 inference operations](experiments/statements/#certifying-the-inference-operations). Each operation preserves the state and every successful result is derivable. `INST`, `INST_TYPE` and the six operations that extend the theory remain open. A [separate consumer](Tests/CandleProof.lean) runs one proof through five of the certified operations and checks the exact result.
+These include the correctness theorems of [all 13 inference operations](experiments/statements/#certifying-the-inference-operations) and [all six operations that extend the theory](experiments/statements/#certifying-the-theory-updates). A [separate consumer](Tests/CandleProof.lean) runs one proof through five of the certified operations and checks the exact result.
+
+Two further results build on them.
+
+- **[Sessions](experiments/statements/#proof-sessions).** For any list of kernel calls, every returned theorem is derivable in the final theory. A failure names the call that caused it.
+- **[Soundness](experiments/statements/#soundness-in-hol).** Every returned theorem holds in all models of the final theory. A session that adds no axioms leaves a consistent theory.
 
 Start with [`REFL_thm`](experiments/statements/#certifying-refl_thm) and [`TRANS_thm`](experiments/statements/#certifying-trans_thm). The proofs cover [all five context updates](Hol2Lean/Candle/Monadic/Proof/Context.lean). For transitivity, Lean checks that the kernel recognizes alpha-equivalent middle terms and merges the hypotheses in the order required by the logic.
 

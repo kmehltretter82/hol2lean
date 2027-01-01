@@ -107,28 +107,45 @@ theorem absCorrect {c v t s} (hv : h_TERM c v) (p : h_THM c t) (hs : h_STATE c s
               ⟨fun h => free (h.elim fun z k => ⟨z,k.1,(freeInAll _ z).mpr k.2⟩),hv,p⟩
 
 /-- HOL4 compiles the pattern `Tyapp "fun" [a; b]` to byte and list tests. -/
-private theorem matchFun {c s} {no : Op} (yes : H_type → Op) (fail : Safe c s no) :
-    ∀ t, (∀ a b, t = h_mk_fun_ty a b → Safe c s (yes a)) →
+theorem funCases {α : Type _} (no : α) (yes : H_type → H_type → α) (t : H_type) :
+    let r := h_type_CASE t (fun _ => no) fun n args =>
+      listCase n.bytes no fun b r => cond (b = 102) (listCase r no fun b r =>
+        cond (b = 117) (listCase r no fun b r => cond (b = 110)
+          (listCase r (listCase args no fun a r => listCase r no fun b r =>
+            listCase r (yes a b) fun _ _ => no) fun _ _ => no) no) no) no
+    (∃ a b, t = h_mk_fun_ty a b ∧ r = yes a b) ∨ ((∀ a b, t ≠ h_mk_fun_ty a b) ∧ r = no) := by
+  intro r
+  by_cases arrow : ∃ a b, t = h_mk_fun_ty a b
+  · obtain ⟨a,b,rfl⟩ := arrow
+    refine .inl ⟨a,b,rfl,?_⟩
+    change cond ((102 : UInt8) = 102) (cond ((117 : UInt8) = 117)
+      (cond ((110 : UInt8) = 110) (yes a b) no) no) no = _
+    simp [cond]
+  · refine .inr ⟨fun a b e => arrow ⟨a,b,e⟩,?_⟩
+    rcases t with _ | ⟨⟨_ | ⟨b,r'⟩⟩,args⟩ <;> try rfl
+    have split {p : Prop} {x : α} (h : p → x = no) : cond p x no = no := by
+      by_cases k : p <;> simp [cond, k, h]
+    refine split fun h => ?_
+    subst b
+    rcases r' with _ | ⟨b,r'⟩ <;> try rfl
+    refine split fun h => ?_
+    subst b
+    rcases r' with _ | ⟨b,r'⟩ <;> try rfl
+    refine split fun h => ?_
+    subst b
+    rcases r' with _ | _ <;> rcases args with _ | ⟨a,_ | ⟨b,_ | _⟩⟩ <;> try rfl
+    exact absurd ⟨a,b,rfl⟩ arrow
+
+private theorem matchFun {c s} {no : Op} (yes : H_type → Op) (fail : Safe c s no) (t)
+    (ok : ∀ a b, t = h_mk_fun_ty a b → Safe c s (yes a)) :
     Safe c s (h_type_CASE t (fun _ => no) fun n args =>
       listCase n.bytes no fun b r => cond (b = 102) (listCase r no fun b r =>
         cond (b = 117) (listCase r no fun b r => cond (b = 110)
           (listCase r (listCase args no fun a r => listCase r no fun _ r =>
-            listCase r (yes a) fun _ _ => no) fun _ _ => no) no) no) no)
-  | .Tyvar _, _ => fail
-  | .Tyapp ⟨[]⟩ _, _ => fail
-  | .Tyapp ⟨b::r⟩ args, ok => by
-    refine Safe.choose (fun h => ?_) fun _ => fail
-    subst b
-    rcases r with _ | ⟨b,r⟩
-    · exact fail
-    refine Safe.choose (fun h => ?_) fun _ => fail
-    subst b
-    rcases r with _ | ⟨b,r⟩
-    · exact fail
-    refine Safe.choose (fun h => ?_) fun _ => fail
-    subst b
-    rcases r with _ | _ <;> rcases args with _ | ⟨a,_ | ⟨b,_ | _⟩⟩ <;> try exact fail
-    exact ok a b rfl
+            listCase r (yes a) fun _ _ => no) fun _ _ => no) no) no) no) := by
+  rcases funCases no (fun a _ => yes a) t with ⟨a,b,e,k⟩ | ⟨_,k⟩
+  · exact Eq.mpr (congrArg (Safe c s) k) (ok a b e)
+  · exact Eq.mpr (congrArg (Safe c s) k) fail
 
 theorem combTerm {c f x b} (std : Synth.h_is_std_sig (sigOf c)) (hf : h_TERM c f)
     (hx : h_TERM c x) (e : h_typeof f = h_mk_fun_ty (h_typeof x) b) : h_TERM c (.Comb f x) :=

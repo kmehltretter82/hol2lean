@@ -1,0 +1,66 @@
+{
+  "cakeML": "b149d738c9e784fde5ade985097bc26ec3ee19e6",
+  "hol4": "b92a6db59ff2b41870fb3481adec0323bdb8803f",
+  "scripts": {
+    "candle/set-theory/setSpecScript.sml": "fb556d894e093af5e26328a81416f36c26854c7af90428e0d107badf82b83431",
+    "candle/standard/semantics/holSemanticsScript.sml": "7d2b81b5281abc2e37c31dbe722d95032d56aecdf99dfec181566aa3e906ce34",
+    "candle/standard/semantics/holSemanticsExtraScript.sml": "687352e2f2433ef41ac393a583ab9ecf7bdda672c5061c86bc8d36571dd990eb",
+    "candle/standard/semantics/holSoundnessScript.sml": "5bb1366da349765f73dfd1190949fc5c69be0984bf745100c94a48b545a48897",
+    "candle/standard/semantics/holExtensionScript.sml": "23c63e2d12152d66adc7ca5d9eb17f95395401c880597a781b8c0010aa4d3c1f",
+    "candle/standard/semantics/holBoolScript.sml": "4b064e9fff51a17aa6f4d7b0aec14511a5fcbb759a293cc3a3ff14d30d66db14",
+    "candle/standard/semantics/holAxiomsScript.sml": "dbe90a6b874f8b71501ea100dd57caeab56eb41eea5826847c8a33b1f2527095",
+    "candle/standard/semantics/holConsistencyScript.sml": "e14ff9bd05712192371216255338af8082a5653a38be04b23d5cb36142978ef0"
+  },
+  "library": {
+    "bool": [
+      "EXISTS_UNIQUE_DEF"
+    ],
+    "finite_map": [
+      "FEVERY_ALL_FLOOKUP"
+    ],
+    "list": [
+      "HD"
+    ],
+    "combin": [
+      "UPDATE_def"
+    ]
+  },
+  "articles": {
+    "setSpec": {
+      "theory": "setSpec"
+    },
+    "holSemantics": {
+      "theory": "holSemantics"
+    },
+    "holSoundness": {
+      "theory": "holSoundness"
+    },
+    "holSemanticsModels": {
+      "theory": "holSemanticsExtra",
+      "facts": [
+        "equal_on_def"
+      ]
+    },
+    "holExtension": {
+      "theory": "holExtension",
+      "facts": [
+        "sound_update_def",
+        "new_constant_correct",
+        "new_specification_correct",
+        "new_type_correct",
+        "new_type_definition_correct",
+        "updates_consistent",
+        "extends_consistent"
+      ]
+    },
+    "holConsistency": {
+      "theory": "holConsistency",
+      "facts": [
+        "consistent_theory_def",
+        "proves_consistent",
+        "init_ctxt_has_model",
+        "min_hol_consistent"
+      ]
+    }
+  }
+}

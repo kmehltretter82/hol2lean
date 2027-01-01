@@ -131,7 +131,7 @@ example (o) : program (h_equation x x) (h_equation x y) x (state o) =
     (.success (.Sequent [h_equation x y] (h_equation y x)),state o) :=
   programRun (valid o) okX okY rfl differ
 
-example (o : Nat → Prop) : h_THM h_init_ctxt (.Sequent [h_equation x y] (h_equation y x)) :=
+theorem programDerives (o : Nat → Prop) : h_THM h_init_ctxt (.Sequent [h_equation x y] (h_equation y x)) :=
   (programSafe (valid o) (eqTerm initStd okX okX rfl) (eqTerm initStd okX okY rfl) okX _ _
     (programRun (valid o) okX okY rfl differ)).2 _ rfl
 

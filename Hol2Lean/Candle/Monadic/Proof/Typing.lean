@@ -134,7 +134,7 @@ noncomputable def eqTy (a : H_type) := h_mk_fun_ty a (h_mk_fun_ty a h_bool_ty)
 noncomputable def equals (a : H_type) := H_term.Const (lit "=") (eqTy a)
 
 /-- Instantiate the declared scheme A → A → bool at the common type. -/
-private theorem eqInstance (a : H_type) :
+theorem eqInstance (a : H_type) :
     eqTy a = h_TYPE_SUBST [(a, .Tyvar (lit "A"))] (eqTy (.Tyvar (lit "A"))) := by
   simp [eqTy, h_mk_fun_ty, h_bool_ty, h_TYPE_SUBST, revAssocd]
 

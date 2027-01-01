@@ -1,0 +1,9 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.finite_map.FDOM	'a 'b 2:HOL4.finite_map.fmap 'a 0:bool 2:-> 2:->
+HOL4.holSemanticsExtra.equal_on	0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:HOL4.finite_map.fmap 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.finite_map.fmap 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 'a 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.mlstring.mlstring 'a 1:HOL4.list.list 'a 2:-> 2:-> 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 'a 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.mlstring.mlstring 'a 1:HOL4.list.list 'a 2:-> 2:-> 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.SND	'a 'b 2:HOL4.pair.prod 'b 2:->

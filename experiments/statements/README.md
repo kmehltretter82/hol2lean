@@ -154,16 +154,14 @@ Statements and proofs use [the complete theory](holKernelComplete.names) with 13
 
 The generator defines `TYPE`, `TERM`, `CONTEXT`, `THM`, `STATE`, `lift_tm`, `sequent_ok_syn` and `term_type`. The table reuses the generated syntax and kernel, distinguishing the syntax operation `INST` on types and terms from the kernel operation `INST` on theorems. The additional library article supplies the equations for association-list lookup, list comparison, free variables and fresh names. We reuse the generated `frees` and `variant` for the latter two after checking the corresponding equations from `holSyntaxExtra`. This makes `frees_thm` and `variant_eq` reflexive in this model.
 
-[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) proves **38 of the 132 facts** and certifies the translation of **93 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The model's total of 44 proofs includes six library equations.
+[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) proves **131 of the 132 facts**. The remaining one, `term_type_def_primitive`, is excluded because it uses HOL4's internal `WFREC` encoding. The model's total of 137 proofs includes six library equations.
 
-| Part of the theory | Proved | Open |
-| --- | ---: | ---: |
-| Prefix | 26 | 38 |
-| Inference operations | 11 | 2 |
-| Operations that extend the theory | 0 | 6 |
-| Other facts after the prefix, mostly about the `Clash` exception | 1 | 47 |
-
-The prefix proofs cover the eight defining equations, induction for `term_type`, the three results `vfree_in_eq`, `variant_eq` and `frees_thm`, the four typing results below, seven facts used for transitivity, and three about valid types, removal of hypotheses and well-formed sequents.
+| Part of the theory | Proved |
+| --- | ---: |
+| Prefix | 64 |
+| Inference operations | 13 |
+| Operations that extend the theory | 6 |
+| Other facts after the prefix, mostly about the `Clash` exception | 48 |
 
 [Typing.lean](../../Hol2Lean/Candle/Monadic/Proof/Typing.lean) first proves that all five kinds of updates preserve the original bindings for function types, Booleans and equality. Induction on the generated typing rules then relates the three ways to inspect a term's type.
 
@@ -208,13 +206,13 @@ open Hol2Lean.Candle.Monadic.Proof
 
 [Equations.lean](../../Hol2Lean/Candle/Monadic/Proof/Equations.lean) derives symmetry and transitivity from the generated rules. Given `x = m` and `n = z`, it first derives `(m = z) = (x = z)` from the left premise. Applying `EQ_MP` to the right premise then merges the hypotheses in the required order, provided `m` and `n` are alpha-equivalent.
 
-[Trans.lean](../../Hol2Lean/Candle/Monadic/Proof/Trans.lean) checks the kernel's pattern matches and failure branches. The implementation retains the first equality's head. Its type is forced by the equality declaration and the typing of its first operand. This lets the Lean proof bypass the auxiliary call to `mk_eq_thm` in the HOL4 proof. That fact remains open.
+[Trans.lean](../../Hol2Lean/Candle/Monadic/Proof/Trans.lean) checks the kernel's pattern matches and failure branches. The implementation retains the first equality's head. Its type is forced by the equality declaration and the typing of its first operand. This lets the Lean proof bypass the auxiliary call to `mk_eq_thm` in the HOL4 proof.
 
 The positive test derives `f = g` from the two assumptions `f = (λx. x)` and `(λy. y) = g`, checking that both appear in the expected order. A negative test chains `x = x` and `y = y` for different free variables and checks the exact exception and unchanged state.
 
 ## Certifying the inference operations
 
-Nine more contracts follow the pattern of `TRANS_thm`. For any run from a valid state, the state is unchanged and a successful result is derivable. [Trans.lean](../../Hol2Lean/Candle/Monadic/Proof/Trans.lean) calls this property `Safe` and proves that it holds for failures, guarded branches and sequences of operations.
+The other eleven contracts follow the pattern of `TRANS_thm`. For any run from a valid state, the state is unchanged and a successful result is derivable. [Trans.lean](../../Hol2Lean/Candle/Monadic/Proof/Trans.lean) calls this property `Safe` and proves that it holds for failures, guarded branches and sequences of operations.
 
 | Operations | Main step of the proof |
 | --- | --- |
@@ -222,6 +220,8 @@ Nine more contracts follow the pattern of `TRANS_thm`. For any run from a valid 
 | `PROVE_HYP` | [Discharge.lean](../../Hol2Lean/Candle/Monadic/Proof/Discharge.lean) derives the cut from `DEDUCT_ANTISYM` and `EQ_MP`, then weakens the result to the kernel's exact hypotheses. |
 | `MK_COMB`, `ABS`, `BETA` | [Rules.lean](../../Hol2Lean/Candle/Monadic/Proof/Rules.lean) matches the equations and function types, which HOL4 compiles to tests on bytes. |
 | `EQ_MP`, `DEDUCT_ANTISYM_RULE`, `ALPHA_THM` | The same file relates the kernel's alpha-equivalence tests to the logic. `ALPHA_THM` also needs weakening. |
+| `INST` | [Subst.lean](../../Hol2Lean/Candle/Monadic/Proof/Subst.lean) shows that the kernel's substitution equals `VSUBST`, although it avoids copying and collects the names to avoid from the free variables. |
+| `INST_TYPE` | [TypeInst.lean](../../Hol2Lean/Candle/Monadic/Proof/TypeInst.lean) shows that the kernel computes `INST_CORE`, including the retry after a `Clash`. The contract also promises success on valid inputs. |
 
 Alpha-equivalent hypotheses need care. Both the kernel and the logic keep a single representative, and the choice is visible in the result. [Order.lean](../../Hol2Lean/Candle/Monadic/Proof/Order.lean) proves that comparison is a linear order up to alpha-equivalence. [Merge.lean](../../Hol2Lean/Candle/Monadic/Proof/Merge.lean) uses this to determine the merged list.
 
@@ -229,7 +229,55 @@ Alpha-equivalent hypotheses need care. Both the kernel and the logic keep a sing
 
 **Individual operations.** [CandleRules.lean](../../Tests/CandleRules.lean) runs the last six operations in the table on one input each accepts and one it must reject. The rejected inputs include a bound variable that is free in a hypothesis, a redex applied to a different variable and a missing hypothesis.
 
-`INST` and `INST_TYPE` remain. They need agreement between the kernel's substitution functions and the logic, including renaming to avoid capture.
+## Certifying the theory updates
+
+`new_type`, `new_constant`, `new_axiom`, `new_specification`, `new_basic_definition` and `new_basic_type_definition` change the theory. Each contract says that a successful call leaves a valid state in an extended context, and that the returned theorems are derivable there. A failed call leaves the state unchanged.
+
+- [Grow.lean](../../Hol2Lean/Candle/Monadic/Proof/Grow.lean) proves that a valid update keeps every derivable sequent.
+- [Updates.lean](../../Hol2Lean/Candle/Monadic/Proof/Updates.lean) handles the two definition rules. [Names.lean](../../Hol2Lean/Candle/Monadic/Proof/Names.lean) shows that the kernel and the specification sort type variables in the same way.
+- [Exact.lean](../../Hol2Lean/Candle/Monadic/Proof/Exact.lean) computes the exact results on valid inputs and the failures on a name that is already taken.
+
+[CandleUpdates.lean](../../Tests/CandleUpdates.lean) runs `INST`, `INST_TYPE` and the updates on accepted and rejected inputs. They cover capture, shadowing, duplicate names, a bad witness and a type definition with both inverse laws.
+
+## Proof sessions
+
+[Session.lean](../../Hol2Lean/Candle/Monadic/Session.lean) defines a language with one call for each of the 19 operations. A call refers to earlier theorems by position, so a caller cannot present a sequent that the kernel did not return. Terms, types and substitutions are checked against the current context.
+
+| Theorem | Guarantee for any list of calls from a valid session |
+| --- | --- |
+| `run_sound` | Every stored theorem is derivable in the final theory. |
+| `run_valid` | The final state is valid, the theory only grows, the oracle is unchanged and the new axioms are exactly those that the completed calls requested. |
+| `run_keeps` | A reference to an earlier theorem keeps its meaning. |
+| `run_stops` | A failure names the first call that fails and leaves the session as it was before that call. |
+
+[CandleSession.lean](../../Tests/CandleSession.lean) defines a constant, uses it in a proof, adds a type and then reuses the earlier theorem. A second trace admits `x = y` as an axiom and reports it. Other traces fail on an unknown reference, an undeclared constant and a duplicate type.
+
+## Soundness in HOL
+
+[The semantics](../../Hol2Lean/Candle/Semantics/) interprets types as nonempty sets and terms as their elements. Membership is an arbitrary relation `mem`. Theorems that depend on its laws take `IsSetTheory mem` as an explicit premise, as in HOL4. [Consistency.lean](../../Hol2Lean/Candle/Semantics/Consistency.lean) shows that the premise can be met, using finite sets coded as natural numbers.
+
+| Theorem | Result |
+| --- | --- |
+| [`provesSound`](../../Hol2Lean/Candle/Semantics/Soundness.lean) | Every derivable sequent holds in every model of its theory. The proof covers all ten inference rules. |
+| [`extendsSound`](../../Hol2Lean/Candle/Semantics/Consistency.lean) | A model grows along any extension without new axioms and keeps the meaning of the old names. |
+| `initialModel`, `consistent` | The initial theory has a model. Its extensions without axioms are consistent, with no premise about sets. |
+| [`runSound`](../../Hol2Lean/Candle/Semantics/Sessions.lean) | Every theorem returned by a session holds in every model of the final theory. |
+| `runModel`, `runConsistent` | A session without axioms extends any model of the initial theory and leaves a consistent theory. |
+
+[CandleSemantics.lean](../../Tests/CandleSemantics.lean) reads the sequent from the proof program in an arbitrary model. It then shows that `y = x` does not follow without the hypothesis, and that the theory with `x = y` as an axiom has no model. For the first session it proves that the defined constant `id` denotes the identity function.
+
+**Comparison with HOL4.** The definitions were written by hand from the HOL4 sources, then checked against an export of the original theories. [Source.lean](../../Hol2Lean/Candle/Semantics/Source.lean) maps each HOL4 constant to its Lean definition. [Statement.lean](../../Hol2Lean/Candle/Semantics/Statement.lean) proves the exported statements under that mapping, so a definition with a different meaning fails to build.
+
+| Export | Content | Proved |
+| --- | --- | ---: |
+| [setSpec](setSpec.names) | The whole theory of sets | 71 of 72 |
+| [holSemantics](holSemantics.names) | The whole semantics of types, terms and theories | 18 of 18 |
+| [holSoundness](holSoundness.names) | The whole soundness theory: each rule and `proves_sound` | 11 of 11 |
+| [holSemanticsModels](holSemanticsModels.names), [holExtension](holExtension.names) | Agreement on a signature, the theory updates and `extends_consistent` | 8 of 8 |
+| [holConsistency](holConsistency.names) | The initial model and `min_hol_consistent` | 4 of 4 |
+| [holSemanticsLibrary](holSemanticsLibrary.names) | Four library equations | 4 of 4 |
+
+The exception is `axiom_of_choice`. HOL4 stores it with a hypothesis outside the formula, which the statement format does not support. `choiceFunction` in [Tuples.lean](../../Hol2Lean/Candle/Semantics/Tuples.lean) proves the same result. The later theorems in `holConsistency` concern contexts with the axioms of extensionality, choice and infinity. They are not exported.
 
 ## Regenerating the articles
 
@@ -247,6 +295,12 @@ The complete theory has its own script. It copies a slice built by `prepare.py`,
 python3 -B experiments/statements/kernel.py PREPARED_SLICE NEW_OUTPUT_DIRECTORY
 ```
 
+The semantics also has its own script and [manifest](semantics.json). It builds the eight semantic theories in a private copy of the slice. Use `--only` to export fewer articles.
+
+```sh
+python3 -B experiments/statements/semantics.py PREPARED_SLICE NEW_OUTPUT_DIRECTORY
+```
+
 To regenerate just the termination article, use the [termination exporter](terminationScript.sml) with the OpenTheory kernel of the patched HOL4. The local export used the Candle experiment's HOL4 base `b92a6db59ff2b41870fb3481adec0323bdb8803f` with the [save](https://github.com/kmehltretter82/HOL/commit/31eb53dad24f52ed317fecd68956330bd81e6153) and [nested recursion](https://github.com/kmehltretter82/HOL/commit/2603eb59b743312dbdecb91711bbcd0aef0473b1) changes backported. The local backport predates the last check for leftover support constants. Enable `HOLFlags.set_bflag (TotalDefn.save_termination, true)` in the slice's preamble before building `holSyntax`. The exporter requires 126 ordinary facts and nine termination theorems and rejects oracle tags.
 
 ```sh
@@ -257,7 +311,8 @@ A fresh export reproduced the article, names and signatures byte for byte. The S
 
 ## Limits
 
-- `holKernelProof` contains 93 open claims, including the contracts of `INST`, `INST_TYPE` and all six operations that extend the theory. Agreement for three operations leaves the rest of the handwritten kernel unexamined.
+- Agreement for three operations leaves the rest of the handwritten kernel unexamined. The contracts concern the generated kernel.
+- The theorems are about the kernel's monadic functions as HOL4 defines them. They do not cover CakeML's initialization of the kernel or its compiled code.
 - New theories may need additional library meanings, patterns, recursion schemes and proofs. The generator currently supports monomorphic datatypes and natural-number measures of the forms `measure f` and `inv_image (<) f`.
 - Still trusted: HOL4, the export script, the reader from article bytes to terms, `Meaning.lean`, and Lean.
 - Certificates cover types in `Type`. The emitted theorems are also stated for larger universes.
