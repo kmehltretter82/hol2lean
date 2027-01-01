@@ -1,4 +1,4 @@
-import Hol2Lean.CakeML.Evaluation
+import Hol2Lean.CakeML.Clock
 import Hol2Lean.CakeML.Expansion
 import Hol2Lean.CakeML.Canonical
 import Hol2Lean.CakeML.Certificates
@@ -34,10 +34,11 @@ theorem revRel {r : A → B → Prop} {xs ys} (h : listRel r xs ys) :
 /-- Reference operations always return a value. The foreign state is unchanged.
     Values and types are both in argument order in this lemma. -/
 theorem primitive {op : Op} {ts vs} (ffi : Foreign α) (ok : ctOK c) (hs : StoreOK c s m)
-    (ht : typeOp op ts t) (free : checkFree 0 [] t) (args : listRel (Has 0 c m) vs ts) :
+    (other : op ≠ .call) (ht : typeOp op ts t) (free : checkFree 0 [] t) (args : listRel (Has 0 c m) vs ts) :
     ∃ f s' v, storeTypeExtension m f ∧ StoreOK c s' f ∧
       doApp (s,ffi) op vs = some ((s',ffi),.val v) ∧ Has 0 c f v t := by
   cases op <;> simp only [typeOp] at ht
+  case call => contradiction
   case write =>
     obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_|⟨w,_|_⟩⟩ <;> simp [listRel] at args

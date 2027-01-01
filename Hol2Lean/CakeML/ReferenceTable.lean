@@ -56,11 +56,35 @@ def refReject : Statements.Export where
   names := include_str "../../experiments/statements/refReject.names"
   schemes := include_str "../../experiments/statements/refReject.tsv"
 
+def callSyntax : Statements.Export where
+  article := include_str "../../experiments/statements/callSyntax.art"
+  names := include_str "../../experiments/statements/callSyntax.names"
+  schemes := include_str "../../experiments/statements/callSyntax.tsv"
+
+def callRuntime : Statements.Export where
+  article := include_str "../../experiments/statements/callRuntime.art"
+  names := include_str "../../experiments/statements/callRuntime.names"
+  schemes := include_str "../../experiments/statements/callRuntime.tsv"
+
+def callEvaluation : Statements.Export where
+  article := include_str "../../experiments/statements/callEvaluation.art"
+  names := include_str "../../experiments/statements/callEvaluation.names"
+  schemes := include_str "../../experiments/statements/callEvaluation.tsv"
+
+def callSoundness : Statements.Export where
+  article := include_str "../../experiments/statements/callSoundness.art"
+  names := include_str "../../experiments/statements/callSoundness.names"
+  schemes := include_str "../../experiments/statements/callSoundness.tsv"
+
+def setClock (f : Nat → Nat) (s : State α) := {s with clock := f s.clock}
+def setTypes (f : ValEnv → ValEnv) (g : TypeEnv) := {g with v := f g.v}
+
 def articles := [("refBindings",refBindings), ("refSyntax",refSyntax),
   ("refTyping",refTyping), ("refResults",refResults),
   ("refPrimitives",refPrimitives), ("refEvaluation",refEvaluation),
   ("refConstructors",refConstructors), ("refSoundness",refSoundness),
-  ("refArithmetic",refArithmetic), ("refReject",refReject)]
+  ("refArithmetic",refArithmetic), ("refReject",refReject),
+  ("callSyntax",callSyntax), ("callRuntime",callRuntime), ("callEvaluation",callEvaluation), ("callSoundness",callSoundness)]
 
 def operators := Environment.operators ++ [
   ("HOL4.ast.exp",0,"Ref.Expr"), ("HOL4.ast.op",0,"Op"),
@@ -74,13 +98,15 @@ def vocabulary :=
   (Source.vocabulary.map fun (n,v) => (n,match n with
     | "HOL4.typeSystem.type_e" => "Typed"
     | _ => (v.replace "model.Expr" "Ref.Expr").replace "model" "staticModel")) ++
-  fromTheory "ast" [("Opref","Op.alloc"), ("Opderef","Op.read"), ("Opassign","Op.write"),
+  fromTheory "ast" [("Opapp","Op.call"), ("Letrec","Ref.Expr.letrec"), ("Opref","Op.alloc"), ("Opderef","Op.read"), ("Opassign","Op.write"),
     ("Lit","Ref.Expr.lit"), ("Ident","Ref.Expr.var"), ("Fun","Ref.Expr.fn"),
     ("Let","Ref.Expr.letE"), ("App","Ref.Expr.app")] ++
-  fromTheory "typeSystem" [("type_op","typeOp"), ("type_es","TypedList"),
+  fromTheory "typeSystem" [("is_value","isValue"), ("recordtype\\.type_env\\.seldef\\.v_fupd","setTypes"),
+    ("type_op","typeOp"), ("type_es","TypedList"),
     ("deBruijn_inc","shift"), ("deBruijn_subst","Ref.instantiate"), ("opt_bind_name","optBind"),
     ("tveLookup","localLookup"), ("lookup_varE","lookupE"), ("lookup_var","lookupVar")] ++
   fromTheory "semanticPrimitives" ([
+    ("find_recfun","findRec"), ("build_rec_env","buildRecEnv"), ("do_opapp","doOpApp"),
     ("abort_CASE","abortCase"), ("error_result_CASE","errCase"), ("result_CASE","resultCase"),
     ("Rval","Result.val"), ("Rerr","failure"), ("Rraise","Err.raise"), ("Rabort","Err.abort"),
     ("Rtype_error","Abort.typeError"), ("Rtimeout_error","Abort.timeout"), ("Rffi_error","Abort.ffi"),
@@ -88,12 +114,12 @@ def vocabulary :=
     ("div_stamp","Stamp.exnStamp 2"), ("subscript_stamp","Stamp.exnStamp 3"),
     ("bool_type_num","Nat.zero"), ("list_type_num","Nat.succ Nat.zero"), ("do_app","doApp"),
     ("recordtype\\.sem_env\\.seldef\\.v_fupd","setVars")] ++
-    [("refs","State.refs"), ("ffi","State.ffi"), ("clock","State.clock"),
+    [("refs","State.refs"), ("ffi","State.ffi"), ("clock","State.clock"), ("clock_fupd","setClock"),
      ("refs_fupd","setRefs"), ("ffi_fupd","setFfi"), ("next_type_stamp","State.nextType"),
      ("next_exn_stamp","State.nextExn")].map fun (f,v) => ("recordtype\\.state\\.seldef\\." ++ f,v)) ++
   fromTheory "typeSoundInvariants" [("ctMap_has_exns","hasExceptions"), ("ctMap_has_lists","hasLists"),
     ("ctMap_has_bools","hasBooleans"), ("good_ctMap","good")] ++
-  fromTheory "evaluate" [("evaluate","Ref.evaluate"), ("list_result","listResult")]
+  fromTheory "evaluate" [("dec_clock","decClock"), ("evaluate","Ref.evaluate"), ("list_result","listResult")]
 
 def symbols := Statements.symbols (articles.map Prod.snd) operators vocabulary
 def checkedTable := Article.symbols.table `Hol2Lean.CakeML.Ref.Article.Table

@@ -35,62 +35,35 @@ theorem bindSub {r : Name → A → B → Prop} {a b} {e : Names A} {e' : Names 
 
 def Mono (e : ValEnv) := ∀ i k t, nsLookup e i = some (k,t) → k = 0
 
-/-- All names visible to a ground expression have closed types.
-    Local lookup agrees with the namespace the runtime must implement. -/
-structure Ground (g : TypeEnv) (d : Context) : Prop where
+/-- No open type variables. Individual entries may still be type schemes. -/
+structure Base (g : TypeEnv) (d : Context) : Prop where
   globalOK : okEnv g
   localOK : okContext d
   zero : numTvs d = 0
-  mono : Mono (addContext d g.v)
-  valid : okVals (addContext d g.v)
-  same : ∀ i, lookupVar i d g = nsLookup (addContext d g.v) i
 
-theorem initial (ok : okEnv g) (mono : Mono g.v) : Ground g .empty :=
-  ⟨ok,True.intro,rfl,mono,ok.1,fun i => by
-    cases i <;> simp [lookupVar,lookupE,localLookup,Lib.optionCase,addContext]⟩
-
-theorem Ground.bind (h : Ground g d) (x : MLString) (free : checkFree 0 [] t) :
-    Ground g (.name x 0 t d) := by
-  refine ⟨h.globalOK,⟨by simpa [h.zero] using free,h.localOK⟩,h.zero,?_,?_,?_⟩
-  case refine_3 =>
-    intro i
-    rw [addContext,lookupBind,← h.same]
-    cases i <;> simp [lookupVar,lookupE,localLookup,shiftClosed 0 0 t free,Lib.optionCase]
-    case short y => by_cases e : x = y <;> simp [e,Ne.symm]
-  · intro i k a
-    rw [addContext,lookupBind]
-    split
-    · exact fun e => (congrArg Prod.fst (Option.some.inj e)).symm
-    · exact h.mono _ _ _
-  · intro i p
-    rw [addContext,lookupBind]
-    split
-    · exact fun e => (Option.some.inj e) ▸ free
-    · exact h.valid _ _
-
-theorem Ground.opt (h : Ground g d) (x) (free : checkFree 0 [] t) :
-    Ground g (optBind x 0 t d) :=
-  match x with | none => h | some y => h.bind y free
-
-theorem Ground.variableType (h : Ground g d) {x k args u}
-    (len : k = List.length args) (entry : lookupVar x d g = some (k,u)) :
-    nsLookup (addContext d g.v) x = some (0,instantiate 0 args u) := by
-  rw [h.same] at entry
-  have z := h.mono _ _ _ entry
-  rw [entry, List.length_eq_zero_iff.mp (len.symm.trans z), subEmpty, z]
+theorem Base.lookup (h : Base g d) (i : Name) :
+    lookupVar i d g = nsLookup (addContext d g.v) i ∧ okVals (addContext d g.v) := by
+  induction d
+  case name y k u l ih =>
+    obtain ⟨eq,ok⟩ := ih ⟨h.globalOK,h.localOK.2,h.zero⟩
+    have z : numTvs l = 0 := h.zero
+    have free : checkFree k [] u := by simpa [z] using h.localOK.1
+    constructor
+    · rw [addContext,lookupBind,← eq]
+      cases i <;> simp [lookupVar,lookupE,localLookup,shiftClosed k 0 u free,Lib.optionCase]
+      case short n => by_cases e : y = n <;> simp [e,Ne.symm]
+    · intro j p
+      rw [addContext,lookupBind]
+      split
+      · exact fun e => (Option.some.inj e) ▸ free
+      · exact ok _ _
+  case tvar n l ih =>
+    have z := Nat.add_eq_zero_iff.mp h.zero
+    cases i <;> simpa [lookupVar,lookupE,localLookup,z.1,addContext] using ih ⟨h.globalOK,h.localOK,z.2⟩
+  exact ⟨by cases i <;> rfl,h.globalOK.1⟩
 
 theorem freeLit (l : Literal) : checkFree 0 [] (literalType l) := by
   cases l <;> simp [literalType,Tint,Tchar,Tstring,Tword8,Tword64,Tdouble,checkFree]
-
-theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Ground g d) : checkFree 0 [] t :=
-  match typed with
-  | .lit => freeLit _
-  | .var len _ entry => h.valid _ _ (h.variableType len entry)
-  | .app _ _ free => h.zero ▸ free
-  | .letE bound body => body.closed (h.opt _ (bound.closed h))
-  | .fn free body => by
-    have fa : checkFree 0 [] _ := h.zero ▸ free
-    simp [Tfn,checkFree,fa,body.closed (h.bind _ fa)]
 
 def Matches (c : Ctors) (m : StoreTypes) (env : Env) (g : TypeEnv) (d : Context) :=
   nsAll2 (typeCtor c) env.c g.c ∧
@@ -110,5 +83,21 @@ theorem Matches.lookup (h : Matches c m env g d) {i}
     (entry : nsLookup (addContext d g.v) i = some (0,t)) :
     ∃ v, nsLookup env.v i = some v ∧ Has 0 c m v t :=
   h.2.2.1 _ _ entry
+
+theorem Base.bind (h : Base g d) (x) (free : checkFree 0 [] t) : Base g (.name x 0 t d) :=
+  ⟨h.globalOK,⟨by simpa [h.zero] using free,h.localOK⟩,h.zero⟩
+
+theorem Base.opt (h : Base g d) (x) (free : checkFree 0 [] t) : Base g (optBind x 0 t d) :=
+  match x with | none => h | some y => h.bind y free
+
+@[simp] theorem numVars (bs : Bindings) (d : Context) :
+    numTvs (bindVars 0 bs d) = numTvs d := by
+  induction bs <;> simp_all [bindVars,numTvs]
+
+theorem Base.vars (h : Base g d) {fs : Funs expressions.Expr} {bs Δ}
+    (funcs : Functions expressions g Δ fs bs) (z : numTvs Δ = 0) : Base g (bindVars 0 bs d) := by
+  induction funcs
+  case cons free _ _ _ ih => exact ih.bind _ (z ▸ free)
+  case nil => exact h
 
 end Hol2Lean.CakeML.Ref

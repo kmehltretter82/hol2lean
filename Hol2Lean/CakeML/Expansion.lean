@@ -48,7 +48,15 @@ mutual
       .var len (fun a ha => freeMono w.more a (free a ha)) ((w.lookup _).trans entry)
     | .fn free body => .fn (freeMono w.more _ free) (body.weaken (w.name _ _ _))
     | .app args op free => .app (args.weaken w) op (freeMono w.more _ free)
+    | .letrec fs body => .letrec (fs.weaken (w.vars _)) (body.weaken (w.vars _))
     | .letE bound body => .letE (bound.weaken w) (body.weaken (w.opt _ _ _))
+
+  theorem TypedFuns.weaken {d d' fs bs} (h : TypedFuns g d fs bs) (w : Extends d d') :
+      TypedFuns g d' fs bs :=
+    match h with
+    | .nil => .nil
+    | .cons free body rest fresh =>
+      .cons (freeMono w.more _ free) (body.weaken (w.name _ _ _)) (rest.weaken w) fresh
 
   theorem TypedList.weaken {d d' es ts} (h : TypedList g d es ts) (w : Extends d d') : TypedList g d' es ts :=
     match h with
@@ -56,7 +64,7 @@ mutual
     | .cons e es => .cons (e.weaken w) (es.weaken w)
 end
 
-private theorem lookupShift (x : MLString) (ok : okContext d) (z : numTvs d = 0) :
+theorem lookupShift (x : MLString) (ok : okContext d) (z : numTvs d = 0) :
     ∀ i, localLookup x i d = localLookup x 0 d := by
   induction d <;> simp [numTvs,okContext,localLookup] at *
   case tvar k tail ih => simp [z.1, ih ok z.2]

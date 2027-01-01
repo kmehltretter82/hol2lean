@@ -29,23 +29,23 @@ open Candle Candle.Faithful Store Environment
 
 private def proofs : List (String × String) := [
   ("ref_evaluate_lit","intro s e l
-  rw [single,evalOne]; rfl"),
+  rw [single,(unfoldClock s _ _).1,layer]; rfl"),
   ("ref_evaluate_fun","intro s env x body
-  rw [single,evalOne]; rfl"),
+  rw [single,(unfoldClock s _ _).1,layer]; rfl"),
   ("ref_evaluate_var","intro s env x
-  rw [single,evalOne]
+  rw [single,(unfoldClock s _ _).1,layer]
   dsimp only
   rw [resolveEq]
   cases nsLookup env.v x <;> rfl"),
   ("ref_evaluate_let","intro s env x a b
-  rw [single,evalOne,single]
-  dsimp only
+  rw [single,(unfoldClock s _ _).1,layer,single]
+  simp only [← evalFixed]
   rcases h : evalOne a s env with ⟨mid,v|err⟩ <;> first | rfl | exact (single _ _ _).symm"),
-  ("ref_evaluate_app","intro s env op es _
-  rw [single,evalOne]
-  simp only [evaluate,List.map_reverse]
-  rcases h : sequence (es.map evalOne).reverse s env with ⟨mid,vs|err⟩
-  · simp only [applyOp,pairCase,resultCase]
+  ("ref_evaluate_app","intro s env op es ops
+  have other : op ≠ .call := by rcases ops with rfl | rfl | rfl <;> nofun
+  rw [single,evalApp]
+  rcases h : evaluate s env es.reverse with ⟨mid,vs|err⟩
+  · simp only [dispatch,other,ite_false,applyOp,pairCase,resultCase]
     rcases hr : doApp (mid.refs,mid.ffi) op vs.reverse with _|⟨⟨_,_⟩,_⟩ <;> rfl
   · rfl"),
   ("ref_evaluate_length","exact fun _ _ _ _ _ h => evalLength h"),

@@ -1,7 +1,6 @@
 import Hol2Lean.CakeML.Functions
 
-/- The reference fragment of the CakeML syntax. An application can only
-   name one of the three operations below. Variables use the general
+/- CakeML references and higher-order functions. Variables use the general
    instantiation rule, including de Bruijn shifting through local binders. -/
 namespace Hol2Lean.CakeML.Ref
 open Candle (MLString)
@@ -10,7 +9,7 @@ open Classical
 abbrev Name := Ident MLString MLString
 
 inductive Op where
-  | alloc | read | write
+  | alloc | read | write | call
   deriving Inhabited, DecidableEq
 
 inductive Expr where
@@ -19,6 +18,7 @@ inductive Expr where
   | app (op : Op) (args : List Expr)
   | fn (x : MLString) (body : Expr)
   | letE (x : Option MLString) (bound body : Expr)
+  | letrec (fs : List (MLString × MLString × Expr)) (body : Expr)
   deriving Inhabited
 
 def literalType : Literal → Ty
@@ -26,6 +26,7 @@ def literalType : Literal → Ty
   | .word8 _ => Tword8 | .word64 _ => Tword64 | .float64 _ => Tdouble
 
 def typeOp : Op → List Ty → Ty → Prop
+  | .call, ts, t => ∃ a, ts = [Tfn a t,a]
   | .alloc, ts, t => ∃ a, ts = [a] ∧ t = Tref a
   | .read, ts, t => ts = [Tref t]
   | .write, ts, t => ∃ a, ts = [Tref a,a] ∧ t = Ttup []
@@ -65,6 +66,13 @@ mutual
     | fn : checkFree (numTvs d) [] a → Typed g (.name x 0 a d) e b →
         Typed g d (.fn x e) (Tfn a b)
     | letE : Typed g d e a → Typed g (optBind x 0 a d) body b → Typed g d (.letE x e body) b
+    | letrec : TypedFuns g (bindVars 0 bs d) fs bs → Typed g (bindVars 0 bs d) body b →
+        Typed g d (.letrec fs body) b
+  inductive TypedFuns (g : TypeEnv) : Context → Funs Expr → Bindings → Prop where
+    | nil : TypedFuns g d [] []
+    | cons : checkFree (numTvs d) [] (Tfn a b) →
+        Typed g (.name x 0 a d) e b → TypedFuns g d fs bs → Lib.lookup bs f = none →
+        TypedFuns g d ((f,x,e) :: fs) ((f,Tfn a b) :: bs)
   inductive TypedList (g : TypeEnv) : Context → List Expr → List Ty → Prop where
     | nil : TypedList g d [] []
     | cons : Typed g d e t → TypedList g d es ts → TypedList g d (e :: es) (t :: ts)
@@ -72,5 +80,22 @@ end
 
 def expressions : Expressions := ⟨Expr,inferInstance,Typed⟩
 def staticModel : Static := expressions.toStatic
+
+theorem TypedFuns.functions {g d fs bs} (h : TypedFuns g d fs bs) :
+    Functions expressions g d fs bs :=
+  match h with
+  | .nil => .nil
+  | .cons free body rest fresh => .cons free body rest.functions fresh
+
+theorem typedFunsIff {g d} {fs : Funs expressions.Expr} {bs} :
+    TypedFuns g d fs bs ↔ Functions expressions g d fs bs :=
+  ⟨TypedFuns.functions,fun h => by
+    induction h
+    case cons free body _ fresh ih => exact .cons free body ih fresh
+    case nil => exact .nil⟩
+
+def isValue : Expr → Prop
+  | .lit _ | .var _ | .fn .. => True
+  | _ => False
 
 end Hol2Lean.CakeML.Ref

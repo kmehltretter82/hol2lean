@@ -109,7 +109,34 @@ def applyOp (op : Op) (s : State α) (vs : List Val) : State α × Result Val Va
   | none => (s,.err (.abort .typeError))
   | some ((refs,ffi),r) => ({s with refs,ffi},r)
 
-def evalOne : Expr → Runner α Val
+def buildRecEnv (fs : Funs Expr) (env : Env) (base : Names Val) :=
+  fs.foldr (fun p tail => nsBind p.1 (.recclosure env fs p.1) tail) base
+
+def doOpApp : List Val → Option (Env × Expr)
+  | [.closure env x e,v] => some ({env with v := nsBind x v env.v},e)
+  | [.recclosure env fs f,v] =>
+    if (fs.map Prod.fst).Nodup then
+      (search f fs).map fun (x,e) =>
+        ({env with v := nsBind x v (buildRecEnv fs env env.v)},e)
+    else none
+  | _ => none
+
+def decClock (s : State α) := {s with clock := s.clock - 1}
+
+abbrev Recur (α : Type u) := Expr → Runner α Val
+
+def dispatch (recur : Recur α) (op : Op) (s : State α) (vs : List Val) :=
+  if op = .call then
+    match doOpApp vs.reverse with
+    | none => (s,.err (.abort .typeError))
+    | some (env,e) =>
+      if s.clock = 0 then (s,.err (.abort .timeout))
+      else recur e (decClock s) env
+  else applyOp op s vs
+
+/-- Structural recursion evaluates arguments, lets and sequences.
+    Only entry to a function body needs recursion on the clock. -/
+def layer (recur : Recur α) : Recur α
   | .lit l => fun s _ => (s,.val (.lit l))
   | .var x => fun s env =>
     match resolve env.v x with
@@ -117,13 +144,23 @@ def evalOne : Expr → Runner α Val
     | some v => (s,.val v)
   | .fn x body => fun s env => (s,.val (.closure env x body))
   | .letE x bound body => fun s env =>
-    match evalOne bound s env with
+    match (layer recur) bound s env with
     | (s',.err e) => (s',.err e)
-    | (s',.val v) => evalOne body s' {env with v := nsOptBind x v env.v}
+    | (s',.val v) => (layer recur) body s' {env with v := nsOptBind x v env.v}
+  | .letrec fs body => fun s env =>
+    if (fs.map Prod.fst).Nodup then
+      layer recur body s {env with v := buildRecEnv fs env env.v}
+    else (s,.err (.abort .typeError))
   | .app op args => fun s env =>
-    match sequence (args.map evalOne).reverse s env with
+    match sequence (args.map (layer recur)).reverse s env with
     | (s',.err e) => (s',.err e)
-    | (s',.val vs) => applyOp op s' vs
+    | (s',.val vs) => dispatch recur op s' vs
+
+
+def evalOne (e : Expr) (s : State α) (env : Env) : State α × Result Val Val :=
+  layer (fun b t ρ =>
+    if _h : t.clock < s.clock then evalOne b t ρ else (t,.err (.abort .timeout))) e s env
+termination_by s.clock
 
 def evaluate (s : State α) (env : Env) (es : List Expr) :=
   sequence (es.map evalOne) s env

@@ -4,7 +4,7 @@
 Theory statements
 Ancestors
   typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
-  referenceFragment
+  referenceFragment callFragment
 Libs
   preamble
 
@@ -185,3 +185,16 @@ val _ = export "refConstructors"
 val _ = refs "refSoundness" ["ref_op_sound","ref_evaluate_sound"]
 val _ = library "refArithmetic" [("arithmetic",["SUB_0","SUB_MONO_EQ"])]
 val _ = refs "refReject" ["ref_bad_args"]
+
+fun calls name facts = selected "callFragment" name facts
+val _ = calls "callSyntax" ["call_syntax","call_type_op","call_type_letrec","call_is_value"]
+val _ = export "callRuntime"
+  (map (fn n => (n, DB.fetch "semanticPrimitives" n)) ["build_rec_env_def","do_opapp_def"] @
+   [("dec_clock_def",DB.fetch "evaluate" "dec_clock_def"),
+    ("recordtype_type_env_seldef_v_fupd_def",DB.fetch "typeSystem" "recordtype_type_env_seldef_v_fupd_def")])
+val _ = export "callEvaluation"
+  (("arithmetic_LESS_OR_EQ",DB.fetch "arithmetic" "LESS_OR_EQ") ::
+   map (fn n => (n, DB.fetch "callFragment" n)) ["call_evaluate","call_letrec","call_clock_update","expression_clock"])
+val _ = export "callSoundness"
+  (("opapp_type_sound",DB.fetch "typeSound" "opapp_type_sound") ::
+   map (fn n => (n, DB.fetch "callFragment" n)) ["value_instantiation","expression_type_sound"])

@@ -169,7 +169,8 @@ structure Generated where
     command also works after a cached build. Imports reference their own
     audits and must agree by definitional equality with every provider. -/
 def audit (T : Table) (articles : List Article) (rules : List Rule)
-    (providers : List Table := []) (generated : Generated := {}) (project : Option Name := none) :
+    (providers : List Table := []) (generated : Generated := {}) (project : Option Name := none)
+    (instances : List (Name × Name) := []) :
     CommandElabM Unit := do
   let results ← articles.mapM (inspect T)
   let facts := results.flatMap Prod.fst
@@ -183,6 +184,14 @@ def audit (T : Table) (articles : List Article) (rules : List Rule)
       unless names.contains n do throwError "unknown mapped constant {n}"
     ofExcept (validate r facts)
   checkSlots T
+  -- A closed client may use several families. Choose one checked instance
+  -- per model type, shared by every symbol and every provider of that type.
+  unless instances.isEmpty do
+    unless T.model.isNone && (instances.map Prod.fst).Nodup do
+      throwError "expected distinct provider models for a closed table"
+    for (model, _) in instances do
+      unless providers.any (fun U => U.model == some model) do
+        throwError "no provider for model {model}"
   for U in providers do
     discard <| getConstInfo (U.space ++ `coverage)
     checkSlots U
@@ -193,7 +202,8 @@ def audit (T : Table) (articles : List Article) (rules : List Rule)
     for U in providers do
       if let some j := U.constants.findIdx? (fun u => nameOf u == n) then
         unless t.ty == U.constants[j]!.ty do throwError "changed type scheme of {n}"
-        try agree T k U j project
+        let instanceName := (U.model.bind (fun model => instances.lookup model)) <|> project
+        try agree T k U j instanceName
         catch e => throwError "library mismatch for {n}: {e.toMessageData}"
         imports := imports.push U.space.toString
     let (kind, laws, reason) ←
@@ -210,7 +220,9 @@ def audit (T : Table) (articles : List Article) (rules : List Rule)
   let parameter := T.model.elim [] fun n => [("modelParameter", toJson n.toString)]
   let projection := project.elim [] fun n =>
     [(if T.model.isSome then "modelProjection" else "modelInstance", toJson n.toString)]
-  let report := Json.mkObj <| parameter ++ projection ++ [
+  let overrides := if instances.isEmpty then [] else
+    [("providerInstances", Json.mkObj (instances.map fun (m,p) => (m.toString,toJson p.toString)))]
+  let report := Json.mkObj <| parameter ++ projection ++ overrides ++ [
     ("table", toJson T.space.toString), ("generated", toJson generated),
     ("articles", toJson (results.map Prod.snd)), ("mappings", Json.mkObj mappings.toList)]
   liftCoreM <| addDecl (.defnDecl {
