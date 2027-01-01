@@ -1,0 +1,160 @@
+import Hol2Lean.Candle.Monadic.Model
+import Hol2Lean.Candle.Monadic.Proof.Inst
+
+namespace Hol2Lean.Candle.Monadic.Proof
+open Faithful Standard
+open Synth (H_term H_type h_has_type h_typeof h_term_ok h_type_ok h_proves h_theory_ok
+  h_VSUBST h_equation h_TERM_UNION h_TERM_REMOVE h_TERM_IMAGE h_ACONV)
+
+abbrev Thy := Sig × (H_term → Prop)
+def Valid (s : Sig) (t : H_term) := Formula (readSig s) (readTerm t)
+
+theorem Valid.ok {s t} (h : Valid s t) : h_term_ok s t := (readOk s t).mpr h.1
+theorem Valid.bool {s t} (h : Valid s t) : h_has_type t h_bool_ty :=
+  (writeReadTerm t) ▸ writeHas h.2
+
+theorem validOf {s t} (ok : h_term_ok s t) (ht : h_has_type t h_bool_ty) : Valid s t :=
+  ⟨(readOk s t).mp ok, readHas ht⟩
+
+private def SameTypes (e : Env) := ∀ p ∈ e, h_typeof p.1 = h_typeof p.2
+
+private theorem alphaTypes (s t : H_term) :
+    ∀ {e}, alphaPair e (s,t) → SameTypes e → h_typeof s = h_typeof t
+  | [], h, _ => congrArg h_typeof h
+  | _::_, h, hs => h.elim
+      (fun he => hs (s,t) (he.symm ▸ List.mem_cons_self))
+      (fun h => alphaTypes s t h.2.2 (fun p hp => hs p (List.mem_cons_of_mem _ hp)))
+
+private theorem alpha {s t} (h : h_ACONV s t) : typeof (readTerm s) = typeof (readTerm t) :=
+  let step := h (fun e p => SameTypes e → h_typeof p.1 = h_typeof p.2)
+    ⟨fun _ _ _ _ _ k => alphaTypes _ _ k,
+     fun _ _ _ _ => rfl,
+     fun _ _ _ _ _ k hs => congrArg Synth.h_codomain (k.1 hs),
+     fun _ x y _ _ k hs =>
+       let e : h_typeof x = h_typeof y :=
+         k.2 fun _ m => (List.mem_cons.mp m).elim (fun e => e.symm ▸ k.1) (hs _)
+       let both := congr (congrArg h_mk_fun_ty k.1) e
+       both⟩
+  (readTypeof s).symm.trans ((congrArg readType (step (fun _ m => nomatch m))).trans (readTypeof t))
+
+private theorem cons {P : H_term → Prop} {x xs} (h : P x) (t : every P xs) :
+    every P (x::xs) := fun _ m => (List.mem_cons.mp m).elim (fun e => e.symm ▸ h) (t _)
+private theorem tail {P : H_term → Prop} {x xs} (h : every P (x::xs)) : every P xs :=
+  fun _ m => h _ (.tail _ m)
+
+private theorem either {P : H_term → Prop} {x y} (p : Prop) (l : every P x) (r : every P y) :
+    every P (Lib.cond p x y) := by
+  by_cases h : p <;> simp only [Lib.cond, h, ite_true, ite_false] <;> assumption
+
+private theorem union {P} : ∀ l r, every P l → every P r → every P (h_TERM_UNION l r)
+  | [], _, _, hr => by rw [h_TERM_UNION]; exact hr
+  | _::_, [], hl, _ => by rw [h_TERM_UNION]; exact hl
+  | a::l, b::r, hl, hr => by
+    rw [h_TERM_UNION]
+    exact either _ (cons (hl a List.mem_cons_self) (union l r (tail hl) (tail hr)))
+      (either _ (cons (hl a List.mem_cons_self) (union l _ (tail hl) hr))
+        (cons (hr b List.mem_cons_self) (union _ r hl (tail hr))))
+termination_by l r => l.length + r.length
+
+private theorem remove {P} (x) : ∀ l, every P l → every P (h_TERM_REMOVE x l)
+  | [], h => by rw [h_TERM_REMOVE]; exact h
+  | y::l, h => by
+    rw [h_TERM_REMOVE]
+    exact either _ (cons (h y List.mem_cons_self) (remove x l (tail h))) (either _ (tail h) h)
+
+private theorem image {s} {f} (step : ∀ t, Valid s t → Valid s (f t)) :
+    ∀ l, every (Valid s) l → every (Valid s) (h_TERM_IMAGE f l)
+  | [], h => by rw [h_TERM_IMAGE]; exact h
+  | x::l, h => by
+    rw [h_TERM_IMAGE]
+    exact union [f x] _ (cons (step x (h _ List.mem_cons_self)) (fun _ m => nomatch m))
+      (image step l (tail h))
+
+def GoodEnv (s : Sig) (i : Env) :=
+  ∀ x y, (y,x) ∈ i → ∃ n a, x = H_term.Var n a ∧ h_has_type y a ∧ h_term_ok s y
+
+theorem substValid {s i} (good : GoodEnv s i) (t) (h : Valid s t) : Valid s (h_VSUBST i t) :=
+  let g : Good (readSig s) (pairs readTerm i) := fun _ u m =>
+    (List.mem_map.mp m).elim fun p k => (good _ _ k.1).elim fun n l => l.elim fun a z =>
+      let eq : readTerm p.1 = u := congrArg Prod.fst k.2
+      ⟨n,readType a, (congrArg Prod.snd k.2).symm.trans (congrArg readTerm z.1),
+       eq ▸ readHas z.2.1, eq ▸ (readOk _ _).mp z.2.2⟩
+  Eq.mpr (congrArg (Formula (readSig s)) (readVsubst h.ok i)) (substTyped h.2 h.1 g)
+
+private theorem instValid {s} {i : List (H_type × H_type)} (std : Synth.h_is_std_sig s)
+    (good : every (h_type_ok s.1) (i.map Prod.fst)) (t) (h : Valid s t) :
+    Valid s (Synth.h_INST i t) :=
+  let g : GoodTypes (readSig s).1 (pairs readType i) := fun _ m =>
+    (List.mem_map.mp m).elim fun _ k => (List.mem_map.mp k.1).elim fun p l =>
+      let e : readType p.1 = _ := (congrArg Prod.fst l.2).trans k.2
+      e ▸ (readTypeOk _ _).mp (good p.1 (List.mem_map.mpr ⟨p,l.1,rfl⟩))
+  Eq.mpr (congrArg (Formula (readSig s)) (readInst std h.ok i)) (instTyped g h)
+
+theorem parts {s x y} (h : Valid s (h_equation x y)) :
+    Typed (readSig s) (readTerm x) (typeof (readTerm x)) ∧
+    Typed (readSig s) (readTerm y) (typeof (readTerm x)) :=
+  operands (Eq.mp (congrArg (Formula (readSig s)) (readEquation x y)) h)
+
+theorem makeEq {s : Sig} {x y a} (std : Synth.h_is_std_sig s)
+    (hx : Typed (readSig s) (readTerm x) a) (hy : Typed (readSig s) (readTerm y) a) :
+    Valid s (h_equation x y) :=
+  Eq.mpr (congrArg (Formula (readSig s)) (readEquation x y)) (Typed.equation (readStd std) hx hy)
+
+private theorem applyEq {s l r x y} (std : Synth.h_is_std_sig s)
+    (hf : Valid s (h_equation l r)) (hx : Valid s (h_equation x y))
+    (wt : Synth.h_welltyped (.Comb l x)) : Valid s (h_equation (.Comb l x) (.Comb r y)) :=
+  let f := parts hf
+  let v := parts hx
+  let typed := readWell.mp wt
+  typed.elim fun b ht =>
+    let app : Typed (readSig s) (.comb (readTerm l) (readTerm x)) b :=
+      ⟨.comb f.1.1 v.1.1 typed, ht⟩
+    app.parts.elim fun a p =>
+      let g : Typed (readSig s) (readTerm r) (funTy a b) := p.1.type ▸ f.2
+      let z : Typed (readSig s) (readTerm y) a := p.2.type ▸ v.2
+      makeEq std app (g.comb z)
+
+def SequentTyped (j : Thy × List H_term) (c : H_term) :=
+  h_theory_ok j.1 ∧ Valid j.1.1 c ∧ every (Valid j.1.1) j.2
+
+/-- All ten generated rules preserve the typing of the conclusion and
+    of every hypothesis. Hypothesis order is immaterial here. -/
+theorem sequentTyped {j t} (h : h_proves j t) : SequentTyped j t :=
+  h SequentTyped
+    ⟨fun _ _ _ _ a x k =>
+       let e := parts k.2.2.2.1
+       let ha := (readTypeOk _ a).mp k.2.1
+       ⟨k.2.2.1, makeEq k.2.2.1.2.2 (e.1.abs x ha) (e.2.abs x ha), k.2.2.2.2⟩,
+     fun _ _ k =>
+       let v := validOf k.2.2 k.2.1
+       ⟨k.1,v,cons v (fun _ m => nomatch m)⟩,
+     fun t thy a x k =>
+       let std := k.1.2.2
+       let ha := (readTypeOk _ a).mp k.2.1
+       let ht := (readOk thy.1 t).mp k.2.2
+       let body : Typed (readSig thy.1) (readTerm t) _ := ⟨ht,(ht.inspect (readStd std)).1⟩
+       ⟨k.1,makeEq std ((body.abs x ha).comb (x := .var x _) ⟨.var ha,.var⟩) body,fun _ m => nomatch m⟩,
+     fun c d l r _ k =>
+       ⟨k.1.1, makeEq k.1.1.2.2 k.1.2.1 k.2.2.1,
+        union _ _ (remove d l k.1.2.2) (remove c r k.2.2.2)⟩,
+     fun l r _ _ q thy k =>
+       let eq := (alpha k.2.2).trans (Typed.type k.2.1.2.1)
+       ⟨k.1.1, Eq.mp (congrArg (Typed (readSig thy.1) (readTerm q)) eq) (parts k.1.2.1).2,
+         union l r k.1.2.2 k.2.1.2.2⟩,
+     fun _ l i thy k =>
+       let step := substValid (s := thy.1) (i := i) k.1
+       ⟨k.2.1,step _ k.2.2.1,image step l k.2.2.2⟩,
+     fun _ l thy i k =>
+       let step := instValid (s := thy.1) (i := i) k.2.1.2.2 k.1
+       ⟨k.2.1,step _ k.2.2.1,image step l k.2.2.2⟩,
+     fun l r _ _ _ _ _ k =>
+       ⟨k.1.1,applyEq k.1.1.2.2 k.1.2.1 k.2.1.2.1 k.2.2,union l r k.1.2.2 k.2.1.2.2⟩,
+     fun t thy k =>
+       let ht := (readOk thy.1 t).mp k.2
+       let body : Typed (readSig thy.1) (readTerm t) _ := ⟨ht,(ht.inspect (readStd k.1.2.2)).1⟩
+       ⟨k.1,makeEq k.1.2.2 body body,fun _ m => nomatch m⟩,
+     fun p _ k =>
+       let v := k.1.2.1 p k.2
+       ⟨k.1,validOf v.1 v.2,fun _ m => nomatch m⟩⟩
+
+end Hol2Lean.Candle.Monadic.Proof

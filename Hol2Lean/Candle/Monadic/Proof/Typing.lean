@@ -14,7 +14,7 @@ noncomputable def sigOf (c : Ctx) := (alistToFmap (tys c), alistToFmap (tms c))
 
 /-- Each new declaration is fresh. Thus prepending any of the five
     updates preserves the first binding of every old name. -/
-private def Preserves (xs ys : List (MLString × α)) :=
+def Preserves (xs ys : List (MLString × α)) :=
   ∀ n a, firstBinding xs n a → firstBinding ys n a
 
 private theorem keep {xs ys : List (MLString × α)} {p : MLString × α}
@@ -30,7 +30,7 @@ private theorem keepSpec (xs : List (MLString × H_type)) : ∀ ws : List (MLStr
     keep (p := (n,h_typeof t)) (fresh n List.mem_cons_self)
       (keepSpec xs ws (fun k m => fresh k (.tail _ m)))
 
-private theorem bindings {u c} (h : h_updates u c) :
+theorem bindings {u c} (h : h_updates u c) :
     Preserves (tys c) (tys (u::c)) ∧ Preserves (tms c) (tms (u::c)) :=
   match (Synth.Syntax.updates_cases u c).mp h with
   | .inl ⟨_,e,_⟩ => e.symm ▸ ⟨fun _ _ h => h, fun _ _ h => h⟩
@@ -43,12 +43,12 @@ private theorem bindings {u c} (h : h_updates u c) :
   | .inr (.inr (.inr (.inr ⟨_,_,_,_,_,e,_,_,ty,abs,rep,_⟩))) =>
     e.symm ▸ ⟨keep ty (fun _ _ h => h), keep abs (keep rep (fun _ _ h => h))⟩
 
-private theorem preserveLookup {xs ys : List (MLString × α)} (p : Preserves xs ys)
+theorem preserveLookup {xs ys : List (MLString × α)} (p : Preserves xs ys)
     {k a} (h : flookup (alistToFmap xs) k = some a) :
     flookup (alistToFmap ys) k = some a :=
   (flookup_eq _ _ _).mpr (p _ _ ((flookup_eq _ _ _).mp h))
 
-private theorem preserveStd {c d} (h : h_extends c d) :
+theorem preserveStd {c d} (h : h_extends c d) :
     Synth.h_is_std_sig (sigOf d) → Synth.h_is_std_sig (sigOf c) :=
   match h with
   | .refl => id
@@ -57,7 +57,7 @@ private theorem preserveStd {c d} (h : h_extends c d) :
     let p := bindings step
     ⟨preserveLookup p.1 k.1, preserveLookup p.1 k.2.1, preserveLookup p.2 k.2.2⟩
 
-private theorem initStd : Synth.h_is_std_sig (sigOf h_init_ctxt) :=
+theorem initStd : Synth.h_is_std_sig (sigOf h_init_ctxt) :=
   ⟨(flookup_eq _ _ _).mpr (.inr ⟨show lit "fun" ≠ lit "bool" from by decide, .inl ⟨rfl,rfl⟩⟩),
    (flookup_eq _ _ _).mpr (.inl ⟨rfl,rfl⟩), (flookup_eq _ _ _).mpr (.inl ⟨rfl,rfl⟩)⟩
 
@@ -82,7 +82,7 @@ private theorem inspect {t a} (typed : h_has_type t a) : Computes t a :=
         by rw [h_term_type, ih.2.1]; rfl,
         fun s => by rw [h_type_of, Synth.h_term_CASE, bindSuccess (op := h_type_of b) (ih.2.2 s)]; rfl⟩⟩
 
-private theorem appOK {c n args} :
+theorem appOK {c n args} :
     h_TYPE c (.Tyapp n args) = (flookup (sigOf c).1 n = some args.length ∧ every (h_TYPE c) args) :=
   Synth.Syntax.type_ok_def.2 _ _ _
 
@@ -90,7 +90,7 @@ private theorem codOK {c} : ∀ {a}, h_TYPE c a → h_TYPE c (Synth.h_codomain a
   | .Tyvar _, h | .Tyapp _ [], h | .Tyapp _ [_], h => h
   | .Tyapp _ (_::b::_), h => (appOK.mp h).2 b (List.mem_cons_of_mem _ List.mem_cons_self)
 
-private theorem arrowOK {c a b} (std : Synth.h_is_std_sig (sigOf c)) (ha : h_TYPE c a)
+theorem arrowOK {c a b} (std : Synth.h_is_std_sig (sigOf c)) (ha : h_TYPE c a)
     (hb : h_TYPE c b) : h_TYPE c (h_mk_fun_ty a b) :=
   appOK.mpr ⟨std.1, fun _ hx => (List.mem_cons.mp hx).elim (fun e => e.symm ▸ ha)
     (fun hx => (List.mem_cons.mp hx).elim (fun e => e.symm ▸ hb) (fun h => nomatch h))⟩
@@ -189,16 +189,5 @@ theorem reflResult {c t s} (ht : h_TERM c t) (hs : h_STATE c s) :
 
 noncomputable def theoryOf (c : Ctx) :=
   (sigOf c, listSet (c.map fun u => Synth.h_axexts_of_upd u ++ Synth.h_conexts_of_upd u).flatten)
-
-/-- Derivability still needs preservation of theory validity under context
-    extension. The standard signature alone suffices for the typing results. -/
-theorem reflDerivable {c t s r s'} (ok : Synth.h_theory_ok (theoryOf c))
-    (ht : h_TERM c t) (hs : h_STATE c s) (run : h_REFL t s = (r, s')) :
-    s' = s ∧ ∀ th, r = .success th → h_THM c th :=
-  let e := run.symm.trans (reflResult ht hs).1
-  ⟨congrArg Prod.snd e, fun _ h =>
-    let eq := Exc.success.inj (h.symm.trans (congrArg Prod.fst e))
-    eq.symm ▸ (show h_THM c (.Sequent [] (Synth.h_equation t t)) from
-      Synth.Syntax.proves_REFL t (theoryOf c) ⟨ok,ht⟩)⟩
 
 end Hol2Lean.Candle.Monadic.Proof

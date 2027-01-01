@@ -31,12 +31,19 @@ the first two milestones now apply to every statement translation.
    [Typing.lean](Hol2Lean/Candle/Monadic/Proof/Typing.lean) proves `term_type`,
    `type_of_thm`, `type_of_has_type` and `safe_mk_eq_thm` and shows that
    generated `REFL` returns the expected sequent with the state unchanged.
-   Next, establish `theory_ok` for the initial generated theory and prove
-   preservation across the five context updates. This will discharge the
-   extra premise of `reflDerivable`. Extend the export to certify `REFL_thm`
-   in this model. For type definitions, account for the local lemma
-   `sort_type_vars_in_term`, which uses both sort laws.
-4. **Measure replay costs before optimizing.** Benchmark simplification, pruning
+   [Context.lean](Hol2Lean/Candle/Monadic/Proof/Context.lean) proves
+   `theory_ok` for the initial context and every valid extension, covering
+   all five update rules. This discharges the premise of `reflDerivable`.
+   Lean now certifies the [original `REFL_thm`](experiments/statements/holKernelRefl.names)
+   against the generated kernel. The 48 open statements in the prefix
+   remain separate from this proof.
+4. **Next — theorem inputs.** Target `TRANS_thm`, the next upstream rule.
+   Prove the supporting `THM`, `TERM`, `mk_eq_thm`, `aconv_thm` and
+   `term_union_eq_TERM_UNION` facts in the existing prefix. Check that the
+   result handles two input theorems with hypotheses. Keep the replay slice
+   fixed when exporting the next statement. For the later monadic type
+   definition operations, revisit `sort_type_vars_in_term` and both sort laws.
+5. **Measure replay costs before optimizing.** Benchmark simplification, pruning
    and file splitting on articles with proof bodies. Preserve the final sequents
    and audit dependencies after each transformation.
 

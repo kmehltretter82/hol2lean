@@ -1,5 +1,6 @@
 import Hol2Lean.Candle.Monadic.Comparison
 import Hol2Lean.Candle.Monadic.Proof
+import Hol2Lean.Candle.Source
 import Tests.CandleSyntax
 
 namespace Hol2Lean.Candle.Monadic.Tests
@@ -90,7 +91,13 @@ run_cmd do
   let proved := Proof.proofList p |>.map Prod.fst
   for n in ["term_type", "type_of_thm", "type_of_has_type", "safe_mk_eq_thm"] do
     unless proved.contains n do throwError "expected a checked typing proof for {n}"
-  for n in [``Proof.reflResult, ``Proof.reflDerivable] do
+  let target ← ofExcept (Proof.reflExport.read T)
+  unless target == [("REFL_thm", Source.expected)] do
+    throwError "expected the original Candle REFL_thm sequent"
+  checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts target
+  for n in [``Proof.reflResult, ``Proof.reflDerivable, ``Proof.contextTheoryOk,
+            ``Proof.Facts.REFL_thm,
+            ``Proof.Facts.REFL_thm.holds] do
     discard <| Statements.checkedAxioms n
   checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts (all.filter fun (n,_) => proved.contains n)
   for (n,_) in all do
@@ -132,11 +139,31 @@ example (o) : h_REFL app (state o) =
     h_TERM h_init_ctxt (Synth.h_equation app app) :=
   reflResult typed (valid o)
 
+example (o : Nat → Prop) : h_THM h_init_ctxt (.Sequent [] (Synth.h_equation app app)) :=
+  let run := (reflResult typed (valid o)).1
+  (Proof.Facts.REFL_thm h_init_ctxt app (state o) _ _ ⟨typed, valid o, run⟩).2 _ rfl
+
 example (o) : h_type_of (Synth.h_equation app app) (state o) = (.success h_bool_ty, state o) :=
   let ht := (reflResult typed (valid o)).2
   let e := Proof.Facts.type_of_thm h_init_ctxt (state o) _ ⟨ht, valid o⟩
   let eq := (Proof.Facts.term_type h_init_ctxt _ ⟨Lib.Rtc.refl, ht⟩).1
   e.trans (congrArg (fun ty => (Exc.success ty, state o)) eq)
+
+/- Extend the state with an axiom and use REFL on the new formula. -/
+example (o : Nat → Prop) :
+    let p := Synth.h_equation app app
+    h_THM (.NewAxiom p :: h_init_ctxt) (.Sequent [] (Synth.h_equation p p)) :=
+  let p := Synth.h_equation app app
+  let c := Synth.H_update.NewAxiom p :: h_init_ctxt
+  let s := H_hol_refs.hol_refs (tys c) (tms c) [.Sequent [] p] c o
+  let hp := (reflResult typed (valid o)).2
+  let eq : h_THM h_init_ctxt (.Sequent [] p) :=
+    (reflDerivable typed (valid o) (reflResult typed (valid o)).1).2 _ rfl
+  let step := Synth.Syntax.updates_rules.1 h_init_ctxt p
+    ⟨(sequentTyped (j := (theoryOf h_init_ctxt, [])) (t := p) eq).2.1.bool, hp⟩
+  let hs : h_STATE c s := ⟨rfl, Lib.Rtc.head ⟨_,rfl,step⟩ .refl, rfl, rfl, rfl⟩
+  let ht := liftTerm step p hp
+  (Proof.Facts.REFL_thm c p s _ _ ⟨ht,hs,(reflResult ht hs).1⟩).2 _ rfl
 
 end Initial
 end Hol2Lean.Candle.Monadic.Tests

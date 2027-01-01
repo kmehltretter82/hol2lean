@@ -3,7 +3,7 @@
    theorem with no proof attached, so the logger states it as an axiom. *)
 Theory statements
 Ancestors
-  typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay
+  typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl
 Libs
   preamble
 
@@ -90,3 +90,6 @@ val _ = library "holKernelLibrary" [
 val _ = library "holKernelProofLibrary" [
   ("alist", ["ALOOKUP_def"]), ("ternaryComparisons", ["list_compare_def"]),
   ("holSyntaxExtra", ["FREES_def", "VARIANT'_def"])]
+
+(* prepare.py keeps the original REFL_thm in its own theory after the prefix. *)
+val _ = export "holKernelRefl" [("REFL_thm", DB.fetch "candleRefl" "REFL_thm")]

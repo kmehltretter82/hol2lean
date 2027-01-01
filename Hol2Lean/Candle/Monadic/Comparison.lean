@@ -1,19 +1,11 @@
 import Hol2Lean.Candle.Monadic.Alignment
+import Hol2Lean.Candle.Monadic.Transport
 
 /- Compare the generated operation with the handwritten one used by the
    OpenTheory replay. They work with independent states. Neither operation
    reads the state or changes it, even on malformed inputs. -/
 namespace Hol2Lean.Candle.Monadic
-open Synth (H_type H_term)
-
-def readType : H_type → HolType :=
-  Synth.typeFold HolType.tyvar (fun n _ args => .tyapp n args)
-
-def readTerm : H_term → Term
-  | .Var n a => .var n (readType a)
-  | .Const n a => .const n (readType a)
-  | .Comb f x => .comb (readTerm f) (readTerm x)
-  | .Abs v b => .abs (readTerm v) (readTerm b)
+open Synth (H_term)
 
 def readThm : H_thm → Thm
   | .Sequent l t => .sequent (l.map readTerm) (readTerm t)

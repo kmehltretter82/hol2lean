@@ -1,4 +1,4 @@
-import Hol2Lean.Candle.Monadic.Proof.Typing
+import Hol2Lean.Candle.Monadic.Proof.Context
 
 namespace Hol2Lean.Candle.Monadic.Proof
 open Lean Faithful Standard
@@ -36,13 +36,15 @@ run_cmd do
   let skip := (source.names.splitOn "\n").filter (fun n => !n.isEmpty && (proofs.lookup n).isNone)
   Statements.proveAll dependencies T libraryProofs
   Statements.proveAll source T proofs skip
+  Statements.proveAll reflExport T [("REFL_thm","exact fun h => reflDerivable h.1 h.2.1 h.2.2")]
   Statements.stateAll source T (internal ++ proofs.map Prod.fst)
   let S ← ofExcept ((← ofExcept Synth.plan).symbols.table `Hol2Lean.Candle.Synth.Table)
   let K ← ofExcept ((← ofExcept Monadic.plan).symbols.table `Hol2Lean.Candle.Monadic.Table)
   let here ← getCurrNamespace
   Alignment.audit T [
     ⟨"holKernelProofLibrary", dependencies, here, []⟩,
-    ⟨"holKernelProof", source, here, internal⟩]
+    ⟨"holKernelProof", source, here, internal⟩,
+    ⟨"holKernelRefl", reflExport, here, []⟩]
     (Mappings.generated p []) [S,K] (Mappings.inventory p)
 end Facts
 

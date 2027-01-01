@@ -1,7 +1,7 @@
 import Hol2Lean.Candle.Monadic.Alignment
 
-/- Generate the definitions and the table for the part of holKernelProof
-   before REFL_thm. The typing proofs use only these and previous theories. -/
+/- Generate definitions from the prefix of holKernelProof. Include the
+   separately exported REFL_thm in the same interpretation table. -/
 namespace Hol2Lean.Candle.Monadic.Proof
 open Lean Faithful Standard
 open Synth (H_type H_term H_update)
@@ -16,6 +16,11 @@ def dependencies : Statements.Export where
   article := include_str "../../../../experiments/statements/holKernelProofLibrary.art"
   names := include_str "../../../../experiments/statements/holKernelProofLibrary.names"
   schemes := include_str "../../../../experiments/statements/holKernelProofLibrary.tsv"
+
+def reflExport : Statements.Export where
+  article := include_str "../../../../experiments/statements/holKernelRefl.art"
+  names := include_str "../../../../experiments/statements/holKernelRefl.names"
+  schemes := include_str "../../../../experiments/statements/holKernelRefl.tsv"
 
 def listCompare (cmp : α → β → Ordering) : List α → List β → Ordering
   | [], [] => .eq
@@ -33,7 +38,7 @@ def plan : Check Definitions.Plan := do
     else if n.startsWith "HOL4.holSyntax." then (n,"Synth." ++ v)
     else if n.startsWith "HOL4.holKernel." then (n,"Monadic." ++ v)
     else (n,v)
-  let base := Statements.symbols [source, dependencies] s.operators (s.constants.map qualify ++ additional)
+  let base := Statements.symbols [source, dependencies, reflExport] s.operators (s.constants.map qualify ++ additional)
   Definitions.generate {
     theory := "HOL4.holKernelProof"
     base

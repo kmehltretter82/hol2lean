@@ -152,7 +152,7 @@ open Hol2Lean.Candle.Monadic
 
 The generator defines `TYPE`, `TERM`, `CONTEXT`, `THM`, `STATE`, `lift_tm`, `sequent_ok_syn` and `term_type`. The table reuses the generated syntax and kernel, distinguishing the syntax operation `INST` on types and terms from the kernel operation `INST` on theorems. The additional library article supplies the equations for association-list lookup, list comparison, free variables and fresh names. We reuse the generated `frees` and `variant` for the latter two after checking the corresponding equations from `holSyntaxExtra`. This makes `frees_thm` and `variant_eq` reflexive in this model.
 
-[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) proves **16 of the 65 facts** and certifies the translation of **48 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The proofs cover the eight defining equations, induction for `term_type`, the three results `vfree_in_eq`, `variant_eq` and `frees_thm`, and the four results below. The model's total of 20 proofs includes the four additional library equations.
+[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) proves **16 of the 65 facts** and certifies the translation of **48 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The proofs cover the eight defining equations, induction for `term_type`, the three results `vfree_in_eq`, `variant_eq` and `frees_thm`, and the four results below. The model's total of 21 proofs includes four additional library equations and the separately exported `REFL_thm`.
 
 [Typing.lean](../../Hol2Lean/Candle/Monadic/Proof/Typing.lean) first proves that all five kinds of updates preserve the original bindings for function types, Booleans and equality. Induction on the generated typing rules then relates the three ways to inspect a term's type.
 
@@ -163,16 +163,35 @@ The generator defines `TYPE`, `TERM`, `CONTEXT`, `THM`, `STATE`, `lift_tm`, `seq
 | `type_of_has_type` | A successful inspection of a valid input returns its assigned type. |
 | `safe_mk_eq_thm` | Given valid operands of the same type and a valid state, equality construction preserves the state, cannot fail and produces the expected valid term. |
 
-The derived theorem `reflResult` shows that generated `REFL` returns the empty-hypothesis sequent for `t = t`, leaves the state unchanged and produces a valid conclusion. The [consumer test](../../Tests/CandleMonadic.lean) applies it to `(λx. x) x` in the initial state with any oracle and checks the conclusion has Boolean type. To prove derivability in the generated theory, `reflDerivable` still takes `theory_ok` as a premise. Proving it from the generated context remains separate from the existing handwritten replay.
+## Certifying REFL_thm
+
+[The statement export](holKernelRefl.art) contains just the original `REFL_thm` from the separate `candleRefl` theory. Its sequent must match [the independent transcription](../../Hol2Lean/Candle/Source.lean) used for the proof replay. The statement translator proves it under the same table as the prefix, with `REFL` imported from the generated kernel.
+
+1. [Transport.lean](../../Hol2Lean/Candle/Monadic/Transport.lean) proves that converting a generated term to the handwritten syntax preserves and reflects typing. [Substitution.lean](../../Hol2Lean/Candle/Monadic/Proof/Substitution.lean) and [Inst.lean](../../Hol2Lean/Candle/Monadic/Proof/Inst.lean) prove agreement on well-formed terms, including renaming to avoid capture. These results let us reuse the handwritten typing lemmas.
+2. [Sequents.lean](../../Hol2Lean/Candle/Monadic/Proof/Sequents.lean) proves by induction on the ten generated inference rules that the hypotheses and conclusion are well-formed Boolean terms. This supplies the typing information needed for witnesses in definitions.
+3. [Extension.lean](../../Hol2Lean/Candle/Monadic/Proof/Extension.lean) checks the initial theory and shows that updates preserve existing declarations and axioms. [Definitions.lean](../../Hol2Lean/Candle/Monadic/Proof/Definitions.lean) handles constant specifications and type definitions, including the types of both new constants and both inverse laws.
+4. [Context.lean](../../Hol2Lean/Candle/Monadic/Proof/Context.lean) derives `theory_ok` from `CONTEXT`. Given `TERM`, `STATE` and a run of `REFL`, `reflDerivable` uses that result and the generated reflexivity rule to prove that the state is unchanged and any successful result satisfies `THM`.
+
+The [consumer test](../../Tests/CandleMonadic.lean) uses `reflResult` to identify the exact sequent returned for `(λx. x) x` in the initial state with any oracle. It applies the certified theorem to prove derivability and checks that the conclusion has Boolean type. A second example adds that equality as an axiom, updates the state and applies `REFL` to the formula in the extended theory. The generated proof is independent of the replay and the `REFL_sound` comparison.
+
+```lean
+import Hol2Lean.Candle.Monadic.Proof
+
+open Hol2Lean.Candle.Monadic.Proof
+#check contextTheoryOk
+#check Facts.REFL_thm
+#check Facts.REFL_thm.holds
+#print axioms Facts.REFL_thm.holds
+```
 
 ## Regenerating the articles
 
-`export.sh HOL_DIRECTORY CAKEML_DIRECTORY OUTPUT_DIRECTORY ARTICLE...` runs the export on built theories and copies the listed articles here. It takes about 20 seconds.
+`export.sh HOL_DIRECTORY CAKEML_DIRECTORY OUTPUT_DIRECTORY ARTICLE...` runs the export on built theories and copies the listed articles here.
 
-For the monadic kernel and its proof slice, use the ordinary HOL4 build with the [Candle experiment's source revisions](../candle/#reproduce-the-export). Use the same cutoff before `REFL_thm` as [prepare.py](../candle/prepare.py) and build the ancestors listed in [statementsScript.sml](statementsScript.sml). The export reported zero unexpected oracle tags for all four articles.
+For the monadic kernel and its proof slice, use the ordinary HOL4 build with the [Candle experiment's source revisions](../candle/#reproduce-the-export). Use the slice from [prepare.py](../candle/prepare.py), which ends `holKernelProof` before `REFL_thm` and places the original theorem and proof in `candleRefl`. Build the ancestors listed in [statementsScript.sml](statementsScript.sml). The export reported zero unexpected oracle tags for all five articles.
 
 ```sh
-experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY holKernel holKernelLibrary holKernelProof holKernelProofLibrary
+experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY holKernel holKernelLibrary holKernelProof holKernelProofLibrary holKernelRefl
 ```
 
 To regenerate just the termination article, use the [termination exporter](terminationScript.sml) with the OpenTheory kernel of the patched HOL4. The local export used the Candle experiment's HOL4 base `b92a6db59ff2b41870fb3481adec0323bdb8803f` with the [save](https://github.com/kmehltretter82/HOL/commit/31eb53dad24f52ed317fecd68956330bd81e6153) and [nested recursion](https://github.com/kmehltretter82/HOL/commit/2603eb59b743312dbdecb91711bbcd0aef0473b1) changes backported. The local backport predates the last check for leftover support constants. Enable `HOLFlags.set_bflag (TotalDefn.save_termination, true)` in the slice's preamble before building `holSyntax`. The exporter requires 126 ordinary facts and nine termination theorems and rejects oracle tags.
