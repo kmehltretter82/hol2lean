@@ -335,18 +335,34 @@ These are new Lean proofs of selected HOL4 statements. Full expression evaluatio
 
 ## Reference expressions
 
-[The evaluator](../../Hol2Lean/CakeML/Evaluation.lean) runs a fragment of CakeML. Its expressions are literals, variables, functions, `let` bindings and applications of `Opref`, `Opderef` and `Opassign`. A function expression builds a closure. Calling a closure requires a different operator, `Opapp`, outside this fragment. The evaluation state retains the reference store, foreign state, clock and both stamp counters. Dynamic evaluation and pointer equality oracles are outside this model.
+[The evaluator](../../Hol2Lean/CakeML/Evaluation.lean) runs a fragment of CakeML. Its expressions are literals, variables, functions, `let` bindings, recursive function groups and applications of `Opref`, `Opderef`, `Opassign` and `Opapp`. The evaluation state retains the reference store, foreign state, clock and both stamp counters. Dynamic evaluation and pointer equality oracles are outside this model.
 
-[The HOL4 script](referenceFragmentScript.sml) derives two statements from the pinned source proofs. The original CakeML sources are unchanged. Lean proves both statements again, using the [concrete expression and operator typing rules](../../Hol2Lean/CakeML/Expressions.lean). The [certificates](../../Hol2Lean/CakeML/ReferenceSound.lean) check the HOL4 conclusions under this restricted interpretation.
+[The HOL4 script](referenceFragmentScript.sml) derives two statements about the reference operations from the pinned source proofs. The original CakeML sources are unchanged. Lean proves both statements again, using the [concrete expression and operator typing rules](../../Hol2Lean/CakeML/Expressions.lean). The [certificates](../../Hol2Lean/CakeML/ReferenceSound.lean) check the HOL4 conclusions under this restricted interpretation.
 
 | Certificate | Scope and conclusion |
 | --- | --- |
 | `ref_op_sound` | [Operator soundness](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L700-L718) for the three reference operations. The statement retains the original reversed operand order and result cases. |
 | `ref_evaluate_sound` | [Expression-list soundness](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1764-L1785) at zero type binders, starting in an empty local context with monomorphic visible environment entries. Given typed inputs, matching environments and the constructor and store invariants, the output has an extended store typing, preserves both stamp counters, excludes a type-error abort and types every returned value. |
 
-[The Lean proof](../../Hol2Lean/CakeML/EvalSound.lean) also shows that evaluation returns successfully and preserves the foreign state and clock. This stronger result uses the syntax restriction. The exported HOL4 expression theorem still allows other errors. The Lean proof only needs `ctMap_ok`, while the exported contracts retain `good_ctMap`. An [eight-entry constructor table](../../Hol2Lean/CakeML/InitialConstructors.lean) witnesses this stronger condition.
+[The Lean proof](../../Hol2Lean/CakeML/EvalSound.lean) also shows that the foreign state is preserved. `callFreeSound` adds that expressions without calls return successfully at the same clock. Both results use the syntax restriction. The exported HOL4 expression theorem still allows other errors. The Lean proof only needs `ctMap_ok`, while the exported contracts retain `good_ctMap`. An [eight-entry constructor table](../../Hol2Lean/CakeML/InitialConstructors.lean) witnesses this stronger condition.
 
-The agreement check instantiates the earlier store typing table at `Ref.staticModel` and checks every shared mapping by definitional equality. The coverage report records that instance. `type_e`, `type_es` and `evaluate` have checked laws in this table. [Expansion.lean](../../Hol2Lean/CakeML/Expansion.lean) proves both binder weakening laws using stability of variable lookup and induction on typing. The general theorems remain available for other models.
+The agreement check instantiates the earlier store typing table at `Ref.staticModel` and the function typing table at `Ref.expressions`. It checks every shared mapping by definitional equality. The coverage report records both instances. `type_e`, `type_es` and `evaluate` have checked laws in this table. [Expansion.lean](../../Hol2Lean/CakeML/Expansion.lean) proves both binder weakening laws using stability of variable lookup and induction on typing. The general theorems remain available for other models.
+
+### Function calls and polymorphism
+
+[A second script](callFragmentScript.sml) takes its soundness statements directly from CakeML's theories. It adds equations for `Opapp`, `Letrec` and the clock.
+
+| Certificate | Scope and conclusion |
+| --- | --- |
+| `opapp_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L441-L453). A well-typed function value and argument give a body that is typable in a matching environment. |
+| `value_instantiation` | [`type_subst`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSysPropsScript.sml#L2422), the theorem that a value with open type variables also has every well-formed instance of its type. |
+| `expression_type_sound` | The [first conjunct of `exp_type_sound`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1764-L1786) with its environment, binder count, result and clock left general. |
+
+The syntax and operators are still those of the fragment, so this is not yet CakeML's full expression theorem. The second conjunct is about `evaluate_match` and needs patterns. The HOL4 statement allows a value, an exception, a timeout or a foreign abort, and excludes type errors. In this fragment Lean proves that only a value or a timeout can occur.
+
+A call evaluates its operands from right to left, checks the closure, then tests the clock. At zero it times out and keeps the effects of the operands. Otherwise it consumes one tick and enters the body. The Lean evaluator recurses on the clock behind a guard. [Clock.lean](../../Hol2Lean/CakeML/Clock.lean) proves that the clock never increases, also for ill-typed programs, so the guard is never reached and the HOL4 equations hold.
+
+Environment entries may be polymorphic. As in CakeML's type system, only syntactic values may be generalized. [Instantiation.lean](../../Hol2Lean/CakeML/Instantiation.lean) proves substitution for expression typing, and [ValueSubstitution.lean](../../Hol2Lean/CakeML/ValueSubstitution.lean) extends it to all 14 value typing rules.
 
 ### Running the fragment
 
@@ -363,7 +379,7 @@ let val r = ref 1 in
 end
 ```
 
-The [runtime operations](../../Hol2Lean/CakeML/Runtime.lean) use decidable equality on names and inspect the old cell before writing. Lean proves they agree with the general lookup and assignment functions. The [mapping audit](../../Hol2Lean/CakeML/References.lean) checks 61 statements in ten articles, including negative cases for malformed operands.
+The [runtime operations](../../Hol2Lean/CakeML/Runtime.lean) use decidable equality on names and inspect the old cell before writing. Lean proves they agree with the general lookup and assignment functions. The [mapping audit](../../Hol2Lean/CakeML/References.lean) checks 77 statements in 14 articles, including negative cases for malformed operands.
 
 ## Regenerating the articles
 
@@ -383,7 +399,8 @@ experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY sto
   valueLibrary cakeNamespace cakeLiteral cakeTypeEnv cakeSemEnv cakeValue cakeValueTyping environmentSets \
   cakeFunctions cakeFunctionLookup cakeCanonical \
   refBindings refSyntax refTyping refResults refPrimitives refEvaluation \
-  refConstructors refSoundness refArithmetic refReject
+  refConstructors refSoundness refArithmetic refReject \
+  callSyntax callRuntime callEvaluation callSoundness
 ```
 
 The complete theory has its own script. It copies a slice built by `prepare.py`, restores the upstream proof script, runs Holmake and writes to a new directory. [The manifest](kernel.json) pins both revisions and the script's hash.

@@ -144,24 +144,32 @@ run_cmd do
       ``ref_evaluate_sound.holds,``ref_op_sound.holds] do
     discard <| Statements.checkedAxioms n
 
--- A well-typed but different interpretation of type_e must fail agreement.
+-- Well-typed but different interpretations must fail agreement, both for
+-- expression typing and for the function typing provider.
 private def rejectsAll : Static := {staticModel with typeE := fun _ _ _ _ => False}
+private def rejectsBodies : Expressions := {expressions with typeE := fun _ _ _ _ => False}
 
 open Lean in
 run_cmd do
   let T ← ofExcept Article.checkedTable
-  let U ← ofExcept Source.checkedTable
-  let slot (table : Statements.Table) := table.constants.findIdx? fun t =>
-    Statements.nameOf t == "HOL4.typeSystem.type_e"
-  let some i := slot T | throwError "missing expression typing"
-  let some j := slot U | throwError "missing typing parameter"
-  let saved ← get
-  let err ← try
-    Alignment.agree T i U j (some ``rejectsAll)
-    pure ""
-  catch e => e.toMessageData.toString
-  set saved
-  unless err.contains "type mismatch" do throwError "unexpected result for a changed type_e: {err}"
+  let slot (table : Statements.Table) (n : String) : Elab.Command.CommandElabM Nat := do
+    let some i := table.constants.findIdx? fun t => Statements.nameOf t == n
+      | throwError "missing {n} in {table.space}"
+    return i
+  for (U,n,good,bad) in [
+      (← ofExcept Source.checkedTable,"HOL4.typeSystem.type_e",``staticModel,``rejectsAll),
+      (← ofExcept Forms.checkedTable,"HOL4.typeSystem.type_funs",``expressions,``rejectsBodies)] do
+    let i ← slot T n
+    let j ← slot U n
+    let saved ← get
+    Alignment.agree T i U j (some good)
+    set saved
+    let err ← try
+      Alignment.agree T i U j (some bad)
+      pure ""
+    catch e => e.toMessageData.toString
+    set saved
+    unless err.contains "type mismatch" do throwError "unexpected result for a changed {n}: {err}"
 
 open Lean in
 run_cmd do

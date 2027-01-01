@@ -108,19 +108,21 @@ The [CakeML store pilot](experiments/statements/#cakeml-store-extension) added a
 
 ### CakeML typing and stores
 
-The [reference fragment](experiments/statements/#reference-expressions) adds 61 facts to the previous 182. The 166-module Leap build passed with warnings treated as errors. All 13 earlier model reports and the Candle operation counts matched the saved baseline. The independent standard Lean comparison above predates the CakeML work.
+The [reference fragment](experiments/statements/#reference-expressions) now has 77 facts. Function calls, recursion and polymorphism added 16 of them in four articles. The 172-module Leap build passed with warnings treated as errors. The other 13 model reports, the ten earlier articles of this model and the Candle operation counts matched the saved baseline. The independent standard Lean comparison above predates the CakeML work.
 
 | Coverage in Leap | Models | Mappings | Proved | Excluded | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Reference expressions | 1 | 136 | 61 | 0 | 0 |
-| CakeML including the pilot | 7 | 502 | 243 | 0 | 0 |
-| Whole statement suite | 14 | 1,461 | 1,247 | 30 | 0 |
+| Reference expressions | 1 | 159 | 77 | 0 | 0 |
+| CakeML including the pilot | 7 | 525 | 259 | 0 | 0 |
+| Whole statement suite | 14 | 1,484 | 1,263 | 30 | 0 |
 
-Counts cover the selected articles. The 32 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean), [store tests](Tests/CakeML.lean) and [evaluator tests](Tests/CakeMLReferences.lean) are separate from these counts.
+Counts cover the selected articles. The 36 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean), [store tests](Tests/CakeML.lean) and [evaluator tests](Tests/CakeMLReferences.lean) are separate from these counts.
 
-Assignment and allocation quantify over both static typing judgments. The earlier canonical-values table supplies function typing and leaves expression typing as a parameter. The reference table now supplies both judgments and [proves both binder weakening laws](Hol2Lean/CakeML/Expansion.lean).
+Assignment and allocation quantify over both static typing judgments. The earlier canonical-values table supplies function typing and leaves expression typing as a parameter. The reference table now supplies both judgments and [proves both binder weakening laws](Hol2Lean/CakeML/Expansion.lean). Its audit compares shared symbols with the two earlier tables at one fixed instance each. A changed expression or function typing judgment is rejected.
 
-The [reference evaluator](Hol2Lean/CakeML/Evaluation.lean) returned 7 after a write and read, and 1 in the program that distinguishes argument order. Lean also checked both exact results and applied the exported expression soundness contract to them. The progress proof uses a matching environment with monomorphic entries and zero type binders. General function calls, other operators, declarations and whole-program soundness remain open.
+The [reference evaluator](Hol2Lean/CakeML/Evaluation.lean) returned 7 after a write and read, and 1 in the program that distinguishes argument order. Lean also checked both exact results and applied the exported expression soundness contract to them. The [tests](Tests/CakeMLReferences.lean) also run captured variables, mutual recursion at two clock budgets and a diverging loop that times out.
+
+`expression_type_sound` is the first conjunct of HOL4's `exp_type_sound` with its variables, binder counts and clock left general. Lean proves it for the fragment above. The second conjunct, about `evaluate_match`, is absent because the fragment has no patterns. Constructors, exceptions, the other operators, declarations and whole-program soundness remain open.
 
 ## Candle kernel
 

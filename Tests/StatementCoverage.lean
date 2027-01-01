@@ -61,10 +61,27 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
     let inst ← IO.ofExcept (model.getObjValAs? String "modelInstance")
     unless inst == "Hol2Lean.CakeML.Ref.staticModel" && !(model.getObjVal? "modelParameter").isOk do
       throw <| IO.userError "the expression fragment must supply its own closed static model"
-    for n in ["HOL4.typeSystem.type_e", "HOL4.typeSystem.type_es", "HOL4.evaluate.evaluate"] do
+    -- Function typing is a second family. Its provider must be instantiated
+    -- at the same concrete judgment, once for all shared constants.
+    let provided ← (← fields model "providerInstances").mapM fun (n,p) => do
+      return (n, ← IO.ofExcept p.getStr?)
+    unless provided == [("Hol2Lean.CakeML.Expressions","Hol2Lean.CakeML.Ref.expressions")] do
+      throw <| IO.userError s!"unexpected provider instances {provided}"
+    for (n,kind,laws) in [
+        ("HOL4.typeSystem.type_e","specification",["ref_type_app","call_type_letrec"]),
+        ("HOL4.typeSystem.type_es","specification",["ref_type_es"]),
+        ("HOL4.typeSystem.type_op","specification",["ref_type_op","call_type_op"]),
+        ("HOL4.typeSystem.is_value","specification",["call_is_value"]),
+        ("HOL4.evaluate.evaluate","specification",["ref_evaluate_app","call_evaluate","call_letrec"]),
+        ("HOL4.evaluate.dec_clock","equation",["dec_clock_def"]),
+        ("HOL4.semanticPrimitives.do_opapp","equation",["do_opapp_def"]),
+        ("HOL4.semanticPrimitives.build_rec_env","equation",["build_rec_env_def"])] do
       let some m := mappings.lookup n | throw <| IO.userError s!"missing reference mapping for {n}"
-      unless (m.getObjValAs? String "kind").toOption == some "specification" do
-        throw <| IO.userError s!"expected checked defining laws for {n}"
+      let used ← IO.ofExcept (m.getObjValAs? (List String) "laws")
+      unless (m.getObjValAs? String "kind").toOption == some kind && laws.all used.contains do
+        throw <| IO.userError s!"expected checked defining laws {laws} for {n}"
+  else if (model.getObjVal? "providerInstances").isOk then
+    throw <| IO.userError s!"unexpected provider instances for {key}"
   let generated ← IO.ofExcept (model.getObjVal? "generated" >>= (·.getObjValAs? (List String) "constants"))
   unless generated.Nodup && generated.all (fun n => (mappings.lookup n).isSome) do
     throw <| IO.userError s!"invalid generated inventory for {key}"

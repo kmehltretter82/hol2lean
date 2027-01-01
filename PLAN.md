@@ -192,13 +192,25 @@ foreign calls, and declarations.
 A concrete expression judgment and evaluator cover literals, variables, closures,
 `let` and the allocation, dereference and assignment operators. The two
 [weakening laws](Hol2Lean/CakeML/Expansion.lean) are proved for this model.
-The soundness result starts with zero type binders and monomorphic environment
-entries. The full operator and expression theorems remain open.
 
-Next, handle function calls. Connect `do_opapp` to closure typing, introduce
-the clock check and prove the timeout and successful return branches for
-`Opapp`. Extending the result to polymorphic environments will also require
-preservation under type instantiation.
+**[Function calls and polymorphism](experiments/statements/#function-calls-and-polymorphism) passed.**
+The evaluator handles `Opapp` and `Letrec`, consumes the clock on each call and
+times out at zero. Lean certified `opapp_type_sound`, type instantiation for
+values, and the expression conjunct of `exp_type_sound` for this fragment.
+Environments may contain polymorphic entries, and the value restriction governs
+generalization.
+
+Next, extend the fragment toward the full expression language, in this order:
+
+1. Constructors and tuples, including the constructor environment.
+2. Booleans, `If` and `Log`.
+3. `Raise`, which adds the exception branch to the result.
+4. Patterns, guards, `Mat` and `Handle`, which bring in the `evaluate_match`
+   conjunct.
+5. Annotations, `Open`, `Assert` and the remaining operators.
+
+Estimate the cost of whole-program soundness once both conjuncts cover enough
+of the language.
 
 ### How to evaluate each milestone
 
