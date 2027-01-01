@@ -6,15 +6,16 @@ import Hol2Lean.Candle.TypeSubst
    caused it. Only that binder is renamed before retrying its body. -/
 namespace Hol2Lean.Candle.Standard
 
-inductive InstResult where
-  | clash (w : Term)
-  | result (u : Term)
+inductive Result (α : Type u) where
+  | clash (w : α)
+  | result (u : α)
 
 /-- RESULT is only specified on successful outcomes in holSyntaxLib.
     Below we prove that INST on valid inputs always selects that case. -/
-def InstResult.value : InstResult → Term
-  | .result u => u
-  | .clash _ => default
+def Result.value : Result α → α
+  | .result u | .clash u => u
+
+abbrev InstResult := Result Term
 
 def after (i : TySub) (x : MLString) (a : HolType) := Term.var x (typeSubst i a)
 
@@ -27,18 +28,18 @@ def Matches (i : TySub) (e : Bindings) (x : MLString) (a : HolType) :=
 instance (i e x a) : Decidable (Matches i e x a) :=
   decEq (lookup (after i x a) (.var x a) e) (.var x a)
 
-private def instVar (i : TySub) (e : Bindings) (x a) :=
-  if Matches i e x a then InstResult.result (after i x a) else .clash (after i x a)
+def instVar (i : TySub) (e : Bindings) (x a) :=
+  if Matches i e x a then Result.result (after i x a) else .clash (after i x a)
 
-private def instApp : InstResult → InstResult → InstResult
+def instApp : InstResult → InstResult → InstResult
   | .clash w, _ | .result _, .clash w => .clash w
   | .result f, .result x => .result (.comb f x)
 
-private def wrap (v : Term) : InstResult → InstResult
+def wrap (v : Term) : InstResult → InstResult
   | .result t => .result (.abs v t)
   | .clash w => .clash w
 
-private def instAbs (i : TySub) (x : MLString) (a : HolType) (first : InstResult)
+def instAbs (i : TySub) (x : MLString) (a : HolType) (first : InstResult)
     (root : Unit → InstResult) (retry : MLString → InstResult) : InstResult :=
   match first with
   | .result t => .result (.abs (after i x a) t)
@@ -55,7 +56,7 @@ def instCore (i : TySub) (e : Bindings) : Term → InstResult
   | .abs v t =>
     let x := (destVar v).1
     let a := (destVar v).2
-    instAbs i x a (instCore i (push i e x a) t) (fun _ => instCore i [] t)
+    instAbs i x a (instCore i ((v, after i x a) :: e) t) (fun _ => instCore i [] t)
       (fun y => instCore i (push i e y a) (rename x y a t))
 termination_by t => depth t
 decreasing_by

@@ -1,0 +1,89 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.alist.alist_to_fmap	'a 'b 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 2:HOL4.finite_map.fmap 2:->
+HOL4.arithmetic.+	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.BIT1	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.BIT2	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.ZERO	0:HOL4.num.num
+HOL4.basicSize.pair_size	'a 0:HOL4.num.num 2:-> 'b 0:HOL4.num.num 2:-> 'a 'b 2:HOL4.pair.prod 0:HOL4.num.num 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.DATATYPE	'a 0:bool 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.LET	'a 'b 2:-> 'a 'b 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.combin.I	'a 'a 2:->
+HOL4.combin.K	'a 'b 'a 2:-> 2:->
+HOL4.combin.o	'c 'b 2:-> 'a 'c 2:-> 'a 'b 2:-> 2:-> 2:->
+HOL4.finite_map.FDOM	'a 'b 2:HOL4.finite_map.fmap 'a 0:bool 2:-> 2:->
+HOL4.finite_map.FEMPTY	'a 'b 2:HOL4.finite_map.fmap
+HOL4.finite_map.FLOOKUP	'a 'b 2:HOL4.finite_map.fmap 'a 'b 1:HOL4.option.option 2:-> 2:->
+HOL4.finite_map.FRANGE	'a 'b 2:HOL4.finite_map.fmap 'b 0:bool 2:-> 2:->
+HOL4.finite_map.FUPDATE	'a 'b 2:HOL4.finite_map.fmap 'a 'b 2:HOL4.pair.prod 'a 'b 2:HOL4.finite_map.fmap 2:-> 2:->
+HOL4.holSyntaxLib.ALPHAVARS	'a 'a 2:HOL4.pair.prod 1:HOL4.list.list 'a 'a 2:HOL4.pair.prod 0:bool 2:-> 2:->
+HOL4.holSyntaxLib.CLASH	'a 1:HOL4.holSyntaxLib.result 'a 2:->
+HOL4.holSyntaxLib.Clash	'a 'a 1:HOL4.holSyntaxLib.result 2:->
+HOL4.holSyntaxLib.INORDER_INSERT	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.string.char 1:HOL4.list.list 1:HOL4.list.list 0:HOL4.string.char 1:HOL4.list.list 1:HOL4.list.list 2:-> 2:->
+HOL4.holSyntaxLib.IS_CLASH	'a 1:HOL4.holSyntaxLib.result 0:bool 2:->
+HOL4.holSyntaxLib.IS_RESULT	'a 1:HOL4.holSyntaxLib.result 0:bool 2:->
+HOL4.holSyntaxLib.LIST_INSERT	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.holSyntaxLib.LIST_UNION	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.holSyntaxLib.RESULT	'a 1:HOL4.holSyntaxLib.result 'a 2:->
+HOL4.holSyntaxLib.REV_ASSOCD	'b 'a 'b 2:HOL4.pair.prod 1:HOL4.list.list 'a 'a 2:-> 2:-> 2:->
+HOL4.holSyntaxLib.Result	'a 'a 1:HOL4.holSyntaxLib.result 2:->
+HOL4.holSyntaxLib.STRING_SORT	0:HOL4.string.char 1:HOL4.list.list 1:HOL4.list.list 0:HOL4.string.char 1:HOL4.list.list 1:HOL4.list.list 2:->
+HOL4.list.ALL_DISTINCT	'a 1:HOL4.list.list 0:bool 2:->
+HOL4.list.APPEND	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.EXISTS	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.FILTER	'a 0:bool 2:-> 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.FLAT	'a 1:HOL4.list.list 1:HOL4.list.list 'a 1:HOL4.list.list 2:->
+HOL4.list.FOLDR	'a 'b 'b 2:-> 2:-> 'b 'a 1:HOL4.list.list 'b 2:-> 2:-> 2:->
+HOL4.list.GENLIST	0:HOL4.num.num 'a 2:-> 0:HOL4.num.num 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.list.LLEX	'a 'a 0:bool 2:-> 2:-> 'a 1:HOL4.list.list 'a 1:HOL4.list.list 0:bool 2:-> 2:-> 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.SNOC	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.list_CASE	'a 1:HOL4.list.list 'b 'a 'a 1:HOL4.list.list 'b 2:-> 2:-> 'b 2:-> 2:-> 2:->
+HOL4.list.list_size	'a 0:HOL4.num.num 2:-> 'a 1:HOL4.list.list 0:HOL4.num.num 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.min.@	'a 0:bool 2:-> 'a 2:->
+HOL4.mlstring.explode	0:HOL4.mlstring.mlstring 0:HOL4.string.char 1:HOL4.list.list 2:->
+HOL4.mlstring.implode	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.mlstring.mlstring 2:->
+HOL4.mlstring.mlstring_lt	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.mlstring_size	0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.num.SUC	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.LEX	'a 'a 0:bool 2:-> 2:-> 'b 'b 0:bool 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'a 'b 2:HOL4.pair.prod 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.pair.SND	'a 'b 2:HOL4.pair.prod 'b 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.pred_set.EMPTY	'a 0:bool 2:->
+HOL4.pred_set.FINITE	'a 0:bool 2:-> 0:bool 2:->
+HOL4.pred_set.GSPEC	'b 'a 0:bool 2:HOL4.pair.prod 2:-> 'a 0:bool 2:-> 2:->
+HOL4.pred_set.INSERT	'a 'a 0:bool 2:-> 'a 0:bool 2:-> 2:-> 2:->
+HOL4.prim_rec.<	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.relation.RTC	'a 'a 0:bool 2:-> 2:-> 'a 'a 0:bool 2:-> 2:-> 2:->
+HOL4.relation.inv_image	'b 'b 0:bool 2:-> 2:-> 'a 'b 2:-> 'a 'a 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.sorting.SORTED	'a 'a 0:bool 2:-> 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.string.CHR	0:HOL4.num.num 0:HOL4.string.char 2:->
+HOL4.string.ORD	0:HOL4.string.char 0:HOL4.num.num 2:->
+HOL4.string.char_lt	0:HOL4.string.char 0:HOL4.string.char 0:bool 2:-> 2:->
+HOL4.string.char_size	0:HOL4.string.char 0:HOL4.num.num 2:->
+HOL4.string.string_lt	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.string.char 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.ternaryComparisons.EQUAL	0:HOL4.ternaryComparisons.ordering
+HOL4.ternaryComparisons.GREATER	0:HOL4.ternaryComparisons.ordering
+HOL4.ternaryComparisons.LESS	0:HOL4.ternaryComparisons.ordering
+HOL4.toto.TO_of_LinearOrder	'a 'a 0:bool 2:-> 2:-> 'a 'a 0:HOL4.ternaryComparisons.ordering 2:-> 2:-> 2:->
+Unwanted.id	0:HOL4.num.num 0:HOL4.num.num 2:->

@@ -109,8 +109,8 @@ end Misrendered
 run_cmd do
   let T ← ofExcept (Library.table.table space)
   let check := fun facts others => Lean.ofExcept (Statements.checkDefined T facts others ["=", "HOL4.min.==>"])
-  check [Library.library, Library.definitions] Library.constructors
-  rejects "definitions left out" "no definition of HOL4.parmoveDefs" (check [Library.library] Library.constructors)
+  check [Library.library, Library.definitions] Lib.constructors
+  rejects "definitions left out" "no definition of HOL4.parmoveDefs" (check [Library.library] Lib.constructors)
   rejects "library left out" "no definition of HOL4" (check [Library.definitions] [])
 
 end Hol2Lean.Parmove.Inputs.Controls

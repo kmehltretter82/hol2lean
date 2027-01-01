@@ -32,23 +32,46 @@ fun export name thms =
       Int.toString (List.length bad), Time.toString (Timer.checkRealTimer time)] ^ "\n")
   end
 
-(* What HOL4 states about the library constants that parmove uses. Its
-   definitions of MAP, set, UPDATE_LIST, num, option and pair go through internal
-   encodings. For these we take the equations that HOL4 derives from them. *)
-val library = [
-  ("bool", ["T_DEF","F_DEF","FORALL_DEF","EXISTS_DEF","AND_DEF","OR_DEF","NOT_DEF","COND_DEF",
-    "IN_DEF","LET_DEF","BOOL_CASES_AX","ETA_AX","SELECT_AX"]),
-  ("combin", ["UPDATE_def","o_DEF","I_THM"]),
-  ("num", ["NOT_SUC","INV_SUC","INDUCTION"]),
-  ("pair", ["FST","SND","PAIR","CLOSED_PAIR_EQ","UNCURRY","pair_CASE_def"]),
-  ("option", ["NOT_NONE_SOME","SOME_11","option_induction","IS_SOME_DEF"]),
-  ("list", ["NOT_NIL_CONS","list_11","list_INDUCT","list_case_def","APPEND","MAP","EVERY_DEF","NULL_DEF",
-    "REVERSE_DEF","SNOC","FRONT_DEF","LAST_DEF","LIST_TO_SET_DEF","ALL_DISTINCT","ZIP_def","splitAtPki_def"]),
+(* What HOL4 states about library constants. Some of its definitions, such as
+   those of MAP, set, num, option, pair and finite maps, go through internal
+   encodings. For these we take the facts that HOL4 derives from them. *)
+fun library name facts = export name
+  (List.concat (map (fn (thy,l) => map (fn n => (thy ^ "_" ^ n, DB.fetch thy n)) l) facts))
+
+val logic = ["T_DEF","F_DEF","FORALL_DEF","EXISTS_DEF","AND_DEF","OR_DEF","NOT_DEF","COND_DEF",
+  "IN_DEF","LET_DEF","BOOL_CASES_AX","ETA_AX","SELECT_AX"]
+val num = ("num", ["NOT_SUC","INV_SUC","INDUCTION"])
+val pair = ["FST","SND","PAIR","CLOSED_PAIR_EQ","UNCURRY","pair_CASE_def"]
+val option = ["NOT_NONE_SOME","SOME_11","option_induction"]
+val list = ["NOT_NIL_CONS","list_11","list_INDUCT","list_case_def","APPEND","MAP","EVERY_DEF",
+  "LIST_TO_SET_DEF","ALL_DISTINCT","SNOC"]
+
+val _ = library "parmoveLibrary" [
+  ("bool", logic), ("combin", ["UPDATE_def","o_DEF","I_THM"]), num, ("pair", pair),
+  ("option", option @ ["IS_SOME_DEF"]),
+  ("list", list @ ["NULL_DEF","REVERSE_DEF","FRONT_DEF","LAST_DEF","ZIP_def","splitAtPki_def"]),
   ("misc", ["UPDATE_LIST_THM"])]
 
-val _ = export "parmoveLibrary"
-  (List.concat (map (fn (thy,l) => map (fn n => (thy ^ "_" ^ n, DB.fetch thy n)) l) library))
+(* Later exports do not change the numbering of earlier ones. *)
+val _ = List.app (fn thy => export thy (DB.thms thy)) ["parmoveDefs", "parmoveReplay"]
+
+val _ = library "holSyntaxLibrary" [
+  ("bool", logic @ ["DATATYPE_TAG_DEF"]), ("combin", ["o_DEF","I_THM","K_THM"]), num,
+  ("prim_rec", ["LESS_THM","NOT_LESS_0"]), ("arithmetic", ["ADD","BIT1","BIT2","NUMERAL_DEF","ALT_ZERO"]),
+  ("pair", pair @ ["LEX_DEF"]), ("basicSize", ["pair_size_def"]), ("option", option),
+  ("list", list @ ["EXISTS_DEF","FILTER","FLAT","FOLDR","GENLIST","LENGTH","LLEX_def","list_size_def"]),
+  ("pred_set", ["GSPECIFICATION","EMPTY_DEF","INSERT_DEF","FINITE_DEF"]),
+  ("relation", ["RTC_RULES","RTC_INDUCT","inv_image_def"]), ("sorting", ["SORTED_DEF"]),
+  ("string", ["CHR_ORD","ORD_CHR","char_lt_def","string_lt_def","char_size_def"]),
+  ("ternaryComparisons", ["ordering_distinct","ordering_nchotomy"]), ("toto", ["TO_of_LinearOrder"]),
+  ("finite_map", ["FLOOKUP_EMPTY","FLOOKUP_UPDATE","FLOOKUP_EXT","fmap_INDUCT","FDOM_FEMPTY","FDOM_FUPDATE",
+    "FRANGE_FLOOKUP"]), ("alist", ["alist_to_fmap_thm"]),
+  ("mlstring", ["explode_implode","implode_explode","mlstring_lt_inv_image","mlstring_size_def"]),
+  ("holSyntaxLib", ["result_11","result_distinct","result_induction","RESULT_def","CLASH_def","IS_RESULT_def",
+    "IS_CLASH_def","REV_ASSOCD_def","ALPHAVARS_def","LIST_INSERT_def","LIST_UNION_def","INORDER_INSERT_def",
+    "STRING_SORT_def"])]
+val _ = export "holSyntax" (DB.thms "holSyntax")
+
 val _ = List.app (fn thy => export thy (DB.thms thy))
   ["ast", "semanticPrimitives", "evaluate", "semantics", "evaluateProps", "typeSystem", "typeSound",
-   "holSyntax", "holSyntaxExtra", "holKernel", "holKernelProof", "parmoveDefs",
-   "parmoveReplay"]
+   "holSyntaxExtra", "holKernel", "holKernelProof"]

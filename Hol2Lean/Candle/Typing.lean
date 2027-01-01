@@ -38,7 +38,7 @@ theorem inspectType {t a} (h : HasType t a) :
       congrArg (fun r => stExBind (fun _ => r) (fun b => stExReturn (funTy a b)) s)
         (ih.2.2 s)⟩
 
-private def firstBinding : List (α × β) → α → β → Prop
+def firstBinding : List (α × β) → α → β → Prop
   | [], _, _ => False
   | (x,y) :: rest, k, v => (k = x ∧ v = y) ∨ (k ≠ x ∧ firstBinding rest k v)
 

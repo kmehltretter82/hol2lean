@@ -40,6 +40,10 @@ private def builtins : List Hol2Lean.Term :=
    .const "HOL4.list.NIL" l, .const "HOL4.list.CONS" (.fn a (.fn l l)),
    .const "HOL4.list.APPEND" (.fn l (.fn l l)), .const "HOL4.list.REVERSE" (.fn l l)]
 
+private def nameOf : Hol2Lean.Term → String
+  | .const n _ | .declared n .. => n
+  | _ => ""
+
 structure Table where
   /-- Namespace of the generated declarations. -/
   space : Name
@@ -50,11 +54,7 @@ def Symbols.table (s : Symbols) (space : Name) : Check Table := do
   let used := (s.schemes.splitOn "\n").map fun l => (l.splitOn "\t").headD ""
   let interp ← HOL4.interpretation s.schemes s.operators (s.constants.filter (used.contains ·.1))
   let declared := interp.constants.filter (·.2.2 != "uninterpreted")
-  return {space, interp, constants := builtins ++ declared.map fun (n, t, _) => .declared n t t}
-
-private def nameOf : Hol2Lean.Term → String
-  | .const n _ | .declared n .. => n
-  | _ => ""
+  return {space, interp, constants := builtins.filter (used.contains <| nameOf ·) ++ declared.map fun (n, t, _) => .declared n t t}
 
 private def find (T : Table) (n : String) : Check (Nat × Ty) :=
   match T.constants.findIdx? (nameOf · == n) with
@@ -195,11 +195,11 @@ private def zero (i : ConstantInfo) (e : Expr) : Expr :=
   e.instantiateLevelParams i.levelParams (i.levelParams.map fun _ => .zero)
 
 /-- Prove every statement in the export, or fail. `proofs` gives tactics by
-    HOL4 name. The statement always comes from the article. -/
+    HOL4 name and may cover more than the export. The statement always comes from the article. -/
 def proveAll (x : Export) (T : Table) (proofs : List (String × String)) (skip : List String := []) :
     CommandElabM Unit := do
   let all ← ofExcept (x.read T)
-  for n in proofs.map Prod.fst ++ skip do
+  for n in skip do
     unless all.any (·.1 == n) do throwError "no exported statement named {n}"
   for (n, s) in all do
     if skip.contains n then continue

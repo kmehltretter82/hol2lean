@@ -36,7 +36,7 @@ namespace Standard
 def compareName (x y : MLString) : Ordering :=
   compare (x.bytes.map UInt8.toNat) (y.bytes.map UInt8.toNat)
 
-private def next : Ordering → Ordering → Ordering
+def next : Ordering → Ordering → Ordering
   | .eq, c => c
   | c, _ => c
 
@@ -87,7 +87,7 @@ theorem Raconv.types : ∀ {e s t}, Raconv e s t → sameTypes e → typeof s = 
     let eq := congr (congrArg funTy h) body
     eq
 
-private def compareVar (s t : Term) (c : Ordering) : Bindings → Ordering
+def compareVar (s t : Term) (c : Ordering) : Bindings → Ordering
   | [] => c
   | (x,y) :: env =>
     if s = x then if t = y then .eq else .lt
@@ -119,7 +119,7 @@ theorem Every.cons {P x xs} (h : Every P xs) (hx : P x) : Every P (x::xs) :=
 
 /-- Candle's TERM_UNION, with evidence that every result is drawn from
     its inputs. This does not require sortedness or an order axiom. -/
-private def merge (xs ys : List Term) :
+def merge (xs ys : List Term) :
     {zs : List Term // ∀ P, Every P xs → Every P ys → Every P zs} :=
   match xs, ys with
   | [], bs => ⟨bs, fun _ _ h => h⟩
@@ -142,7 +142,7 @@ def union (xs ys : List Term) := (merge xs ys).val
 theorem unionEvery {P xs ys} (l : Every P xs) (r : Every P ys) : Every P (union xs ys) :=
   (merge xs ys).property P l r
 
-private def removeOne (x : Term) (xs : List Term) :
+def removeOne (x : Term) (xs : List Term) :
     {ys : List Term // ∀ P, Every P xs → Every P ys} :=
   match xs with
   | [] => ⟨[], fun _ h => h⟩

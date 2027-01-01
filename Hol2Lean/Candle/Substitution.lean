@@ -44,7 +44,7 @@ private def decFree (v : Term) : (t : Term) → Decidable (freeIn v t)
 
 instance (v t : Term) : Decidable (freeIn v t) := decFree v t
 
-private def maxName : Term → Nat
+def maxName : Term → Nat
   | .var n _ => n.bytes.length
   | .const .. => 0
   | .comb f x => max (maxName f) (maxName x)
@@ -59,9 +59,9 @@ private theorem nameBound (n : MLString) (a : HolType) :
     (fun hx => Nat.le_trans (nameBound n a x hx) (Nat.le_max_right _ _))
   | .abs _ t, h => nameBound n a t h.2
 
-private def prime (n : MLString) : MLString := .implode (n.bytes ++ [39])
+def prime (n : MLString) : MLString := .implode (n.bytes ++ [39])
 
-private def seek (t : Term) (a : HolType) : Nat → MLString → MLString
+def seek (t : Term) (a : HolType) : Nat → MLString → MLString
   | 0, n => n
   | k+1, n => if freeIn (.var n a) t then seek t a k (prime n) else n
 
@@ -135,7 +135,7 @@ def destVar : Term → MLString × HolType
   | .var n a => (n,a)
   | _ => default
 
-private def underBinder (v t : Term) (f : Bindings → Term) (i : Bindings) :=
+def underBinder (v t : Term) (f : Bindings → Term) (i : Bindings) :=
   let u := f i
   if captures v t i then
     let (n,a) := destVar v

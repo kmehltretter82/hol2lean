@@ -39,7 +39,7 @@ One symbol table covers the definitions, the main theorem and the library consta
 
 | Module in `Hol2Lean/Parmove` | HOL4 facts proved and certified |
 | --- | --- |
-| `Library.lean` | 46 about library constants, including the three axioms of `bool` that matter here |
+| `Library.lean` | 46 about library constants, including the three axioms of `bool` that matter here. Their Lean meanings and proofs are in [Lib.lean](../../Hol2Lean/Lib.lean), shared with Candle |
 | `Faithful.lean` | 21 of the 23 stored about the `parmove` definitions |
 | `Statement.lean` | `parmove_correct`, from the direct Lean proof |
 
@@ -51,7 +51,33 @@ The build fails if a fact has no proof, uses `sorry` or an unexpected axiom, or 
 
 Run `leap build --wfail +Hol2Lean.Parmove.Statement +Tests.Statements`.
 
+## Result for Candle's syntax
+
+`holSyntax` defines Candle's types, terms, substitution, inference rules and theory contexts. The Lean versions were written by hand for the replay of `REFL_thm`. They are now checked against HOL4.
+
+| Module in `Hol2Lean/Candle/Faithful` | Content |
+| --- | --- |
+| `Table.lean`, `Syntax.lean` | Finite maps, and wrappers where HOL4 takes its arguments in another form, and the symbol table |
+| `Library.lean` | 97 HOL4 facts about library constants, proved and certified |
+| `Lemmas.lean` | Relations between the Lean definitions and HOL4's forms |
+| `Statement.lean` | 120 of the 126 facts stored in `holSyntax`, proved and certified |
+
+The six skipped facts are internal encodings: three of the datatype `update` and three of recursive functions. [Datatype.lean](../../Hol2Lean/Datatype.lean) proves the standard facts for the datatypes `term` and `update`. The type `type` is nested in lists, so its induction and recursion principles have their own proofs.
+
+The comparison found one error in the Lean definitions. For `Abs v t`, HOL4's `INST_CORE` puts the binder `v` in the environment. The Lean version rebuilt a variable from the name and type of `v`. The two differ only if the binder is not a variable, which no well-formed term allows. `REFL_thm` did not reveal it.
+
+[The controls](../../Tests/CandleSyntax.lean) keep that version and prove that HOL4's equation is false for it. They do the same for an order on names that compares lengths first, and for a free-variable test that ignores binders.
+
+Run `leap build --wfail +Hol2Lean.Candle.Faithful.Statement +Tests.CandleSyntax`.
+
+## Regenerating the articles
+
+`export.sh HOL_DIRECTORY CAKEML_DIRECTORY OUTPUT_DIRECTORY ARTICLE...` runs the export on built theories and copies the listed articles here. It takes about 20 seconds.
+
 ## Limits
+
+- `REFL_thm` also uses definitions from `holKernel` and `holKernelProof`, such as the kernel state and its invariant. Those Lean versions have not been checked this way.
+- A new theory still needs Lean definitions for its constants and proofs of their equations.
 
 - Still trusted: HOL4, the export script, the reader from article bytes to terms, `Meaning.lean`, and Lean.
 - Certificates cover types in `Type`. The emitted theorems are also stated for larger universes.

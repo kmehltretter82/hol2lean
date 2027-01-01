@@ -2,7 +2,7 @@ import Hol2Lean.Candle.Instantiation
 
 namespace Hol2Lean.Candle.Standard
 
-private def insert (x : MLString) (xs : List MLString) :=
+def insert (x : MLString) (xs : List MLString) :=
   if x ∈ xs then xs else x :: xs
 
 def namesUnion (xs ys : List MLString) := xs.foldr insert ys
@@ -45,11 +45,11 @@ theorem distinct : ∀ t, (tvars t).Nodup
   | .var _ a | .const _ a => distinctType a
   | .comb _ t | .abs _ t => distinctUnion _ (distinct t) _
 
-private def less (x y : MLString) := compareName x y == .lt
+def less (x y : MLString) := compareName x y == .lt
 
 -- INORDER_INSERT and STRING_SORT from holSyntaxLib. Equal names are
 -- omitted from both filters, so the length lemma needs distinctness.
-private def inOrder (x : MLString) (xs : List MLString) :=
+def inOrder (x : MLString) (xs : List MLString) :=
   xs.filter (fun y => less y x) ++ x :: xs.filter (less x)
 
 def sortNames (xs : List MLString) := xs.foldr inOrder []
