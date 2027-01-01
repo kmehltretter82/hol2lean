@@ -29,3 +29,7 @@ The checker also writes the required and exported sequents as two temporary arti
 The reference checker exited successfully and warned that 1,085 dictionary entries remained at end of file. The article machine discards the dictionary on termination. The report contains ten raw `axiom` commands and ten distinct assumptions, so every such command is accounted for. The article uses `HOL4.list.list` as an external type operator and executes zero type definitions. [Article format](https://www.gilith.com/opentheory/article.html)
 
 Two negative controls were run. Replacing the first `eqMp` command (line 85) with `thm` made the reference checker reject the stack. Running the check on the three exported statements encoded as assumptions (`opentheory info --theorems -o shortcut.art listPilot.art`) failed with three exported sequents occurring among the requirements.
+
+## Lean comparison
+
+Run `python3 scripts/check.py` from the repository root for the offline tests or add `--full` to recreate the HOL4 fixture and run the reference checks above. The [inventory](inventory.json) records the source line and interpreted type of each import and export, all proof edges, and each export's transitive Lean axioms. The [results guide](../../../RESULTS.md) explains the edge format and scope of verification.

@@ -1,0 +1,143 @@
+import Init
+
+namespace Hol2Lean
+
+abbrev Check := Except String
+
+inductive Ty where
+  | param (name : String)
+  | bool
+  | fn (dom ran : Ty)
+  | list (elem : Ty)
+  deriving DecidableEq, Inhabited
+
+def Ty.ofOp : String → List Ty → Check Ty
+  | "bool", [] => .ok .bool
+  | "->", [a,b] => .ok (.fn a b)
+  | "HOL4.list.list", [a] => .ok (.list a)
+  | op, args => .error s!"expected supported type operator and arity, got {op}/{args.length}"
+
+def Ty.vars : Ty → List String
+  | .param n => [n]
+  | .bool => []
+  | .fn a b => (a.vars ++ b.vars).eraseDups
+  | .list a => a.vars
+
+structure Var where
+  name : String
+  ty : Ty
+  deriving DecidableEq, Inhabited
+
+/-- Locally nameless terms. Bound indices count outwards from zero.
+    The VM only stacks locally closed terms, including substitution images. -/
+inductive Term where
+  | free (v : Var)
+  | bound (index : Nat) (ty : Ty)
+  | const (name : String) (ty : Ty)
+  | app (f x : Term)
+  | lam (dom : Ty) (body : Term)
+  deriving DecidableEq, Inhabited
+
+namespace Term
+
+def ty : Term → Ty
+  | .free v => v.ty
+  | .bound _ a | .const _ a => a
+  | .lam a t => .fn a t.ty
+  | .app f _ => match f.ty with
+    | .fn _ b => b
+    | _ => panic! "ill-typed application"
+
+/-- Check all primitive constant instances at the point of construction. -/
+def constant (n : String) (t : Ty) : Check Term := do
+  let ok := match n, t with
+    | "=", .fn a (.fn b .bool) => a == b
+    | "HOL4.bool.T", .bool => true
+    | "HOL4.bool.!", .fn (.fn _ .bool) .bool => true
+    | "HOL4.bool./\\\\", .fn .bool (.fn .bool .bool)
+    | "HOL4.min.==>", .fn .bool (.fn .bool .bool) => true
+    | "HOL4.list.NIL", .list _ => true
+    | "HOL4.list.CONS", .fn a (.fn (.list b) (.list c)) => a == b && b == c
+    | "HOL4.list.REVERSE", .fn (.list a) (.list b) => a == b
+    | "HOL4.list.APPEND", .fn (.list a) (.fn (.list b) (.list c)) => a == b && b == c
+    | _, _ => false
+  unless ok do throw s!"expected interpreted constant with matching type, got {n}"
+  return .const n t
+
+def apply (f x : Term) : Check Term := do
+  let .fn a _ := f.ty | throw "expected a function"
+  unless a == x.ty do throw "expected argument of function domain type"
+  return .app f x
+
+def freeVars : Term → List Var
+  | .free v => [v]
+  | .app f x => (f.freeVars ++ x.freeVars).eraseDups
+  | .lam _ b => b.freeVars
+  | _ => []
+
+def params : Term → List String
+  | .free v => v.ty.vars
+  | .bound _ a | .const _ a => a.vars
+  | .app f x => (f.params ++ x.params).eraseDups
+  | .lam a b => (a.vars ++ b.params).eraseDups
+
+def close (v : Var) (depth : Nat) : Term → Term
+  | .free w => if v == w then .bound depth v.ty else .free w
+  | .app f x => .app (close v depth f) (close v depth x)
+  | .lam a b => .lam a (close v (depth+1) b)
+  | t => t
+
+def abstractVar (v : Var) (t : Term) := lam v.ty (close v 0 t)
+
+/-- Only used to open the outermost binder with a locally closed argument. -/
+def openAt (x : Term) (depth : Nat) : Term → Term
+  | .bound i a => if i == depth then x else .bound i a
+  | .app f y => .app (openAt x depth f) (openAt x depth y)
+  | .lam a b => .lam a (openAt x (depth+1) b)
+  | t => t
+
+def eq (x y : Term) : Term :=
+  .app (.app (.const "=" (.fn x.ty (.fn x.ty .bool))) x) y
+
+def sides : Term → Check (Term × Term)
+  | .app (.app (.const "=" _) x) y => return (x,y)
+  | _ => throw "expected an equality theorem"
+
+end Term
+
+structure Subst where
+  types : List (String × Ty) := []
+  terms : List (Var × Term) := []
+
+def Subst.ty (s : Subst) : Ty → Ty
+  | .param n => (s.types.lookup n).getD (.param n)
+  | .fn a b => .fn (s.ty a) (s.ty b)
+  | .list a => .list (s.ty a)
+  | .bool => .bool
+
+/-- Look up a free variable *after* type instantiation. Images are simultaneous. -/
+def Subst.term (s : Subst) : Term → Term
+  | .free v =>
+    let w := { v with ty := s.ty v.ty }
+    (s.terms.lookup w).getD (.free w)
+  | .bound i a => .bound i (s.ty a)
+  | .const n a => .const n (s.ty a)
+  | .app f x => .app (s.term f) (s.term x)
+  | .lam a b => .lam (s.ty a) (s.term b)
+
+structure Seq where
+  hyps : List Term
+  goal : Term
+  deriving DecidableEq, Inhabited
+
+def Seq.mkChecked (hs : List Term) (g : Term) : Check Seq := do
+  unless (g :: hs).all (·.ty == .bool) do throw "expected boolean sequent"
+  return ⟨hs.eraseDups,g⟩
+
+def Seq.same (a b : Seq) : Bool :=
+  a.goal == b.goal && a.hyps.all b.hyps.contains && b.hyps.all a.hyps.contains
+
+def Seq.params (s : Seq) := ((s.goal :: s.hyps).flatMap Term.params).eraseDups
+def Seq.vars (s : Seq) := ((s.goal :: s.hyps).flatMap Term.freeVars).eraseDups
+
+end Hol2Lean

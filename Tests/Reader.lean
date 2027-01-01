@@ -1,0 +1,71 @@
+import Hol2Lean.Generate
+
+open Hol2Lean
+
+private def reject {α : Type} (x : Check α) (why : String) : Check Unit := do
+  match x with
+  | .error msg => unless msg.contains why do throw s!"expected '{why}', got '{msg}'"
+  | .ok _ => throw s!"unexpected success, expected '{why}'"
+
+private def checkReader : Check Unit := do
+  let base := include_str "refl.art"
+  let m ← readArticle base
+  unless m.nodes.size == 1 && m.exports.size == 1 && m.stack.isEmpty do
+    throw "bad reflexivity replay"
+  let start := "6\nversion\n"
+  reject (readArticle (start ++ "# comment\nbogus")) "line 4 (bogus): unknown command"
+  reject (readArticle (start ++ "-7\nref")) "line 4 (ref): expected dictionary key -7"
+  reject (readArticle (start ++ "nil\nrefl")) "line 4 (refl): expected term"
+  reject (readArticle (start ++ "\"bad\\q\"")) "expected quoted"
+  reject (readArticle (start ++ "01")) "expected canonical decimal"
+  let x := start ++ "\"x\"\n\"bool\"\ntypeOp\nnil\nopType\nvar\n0\ndef\nvarTerm\n1\ndef\n"
+  let hyp := x ++ "assume\n"
+  reject (readArticle (hyp ++ "nil\n1\nref\nthm")) "expected matching hypotheses and conclusion"
+  let valid ← readArticle (hyp ++ "1\nref\nnil\ncons\n1\nref\nthm")
+  unless valid.exports[0]!.proof.seq.hyps.length == 1 do throw "lost hypothesis"
+  -- Keep the equality used by assume under the variable consumed by absThm.
+  let abs := (base.replace "var\n" "var\n4\ndef\n").replace "refl\nnil\n" "refl\n4\nref\n"
+  reject (readArticle (abs.replace "thm" "assume\nabsThm")) "expected binder not free"
+  let bad := (include_str "../experiments/list-export/hol4/listPilot.art").replace
+    "13\nref\neqMp\n\"HOL4.bool." "13\nref\nthm\n\"HOL4.bool."
+  reject (readArticle bad) "line 85 (thm): expected term"
+  let renamed := (include_str "shortcut.art").replace "\"l" "\"renamed"
+  let shortcut ← readArticle (start ++ renamed)
+  unless shortcut.exports.size == 3 do throw "bad shortcut fixture"
+  reject shortcut.resolve "target presented as import"
+  let v : Var := ⟨"x",.param "A"⟩
+  let w : Var := ⟨"x",.bool⟩
+  let σ : Subst := ⟨[("A",.bool)], [(w,.free w)]⟩
+  let input := (Term.free w).abstractVar v
+  unless σ.term input == .lam .bool (.free w) do throw "type substitution captured a free variable"
+  let τ : Subst := {σ with terms := [(w,.const "HOL4.bool.T" .bool)]}
+  let pair := ((Term.free v).eq (.free w)).abstractVar v
+  unless τ.term pair == .lam .bool ((Term.bound 0 .bool).eq (.const "HOL4.bool.T" .bool)) &&
+      τ.term (.free v) == .const "HOL4.bool.T" .bool do throw "substitution order or capture"
+  let f := givenFact 0 ⟨[],(.free w)⟩
+  reject ((Rule.sym f).check 1) "expected an equality theorem"
+  reject (Reference.resolve f.seq) "missing interpretation"
+
+#eval IO.ofExcept checkReader
+
+namespace Hol2Lean.Small
+run_cmd do
+  let m ← Lean.ofExcept (readArticle (include_str "refl.art"))
+  let n := m.nodes[0]!
+  let src ← Lean.ofExcept (Render.node n)
+  Lean.Elab.Command.elabCommand (← Lean.ofExcept
+    (Lean.Parser.runParserCategory (← Lean.getEnv) `command src))
+example (p : Prop) : p = p := n16 p
+end Hol2Lean.Small
+
+-- Regression for loss of a source assumption at the declaration boundary.
+namespace Hol2Lean.WithHypothesis
+run_cmd do
+  let src := "6\nversion\n\"x\"\n\"bool\"\ntypeOp\nnil\nopType\nvar\nvarTerm\n0\ndef\nassume\n0\nref\nnil\ncons\n0\nref\nthm\n"
+  let m ← Lean.ofExcept (readArticle src)
+  let n := m.nodes[0]!
+  let decl ← Lean.ofExcept (Render.node n)
+  Lean.Elab.Command.elabCommand (← Lean.ofExcept
+    (Lean.Parser.runParserCategory (← Lean.getEnv) `command decl))
+example : ∀ p : Prop, p → p := n12
+end Hol2Lean.WithHypothesis

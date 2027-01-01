@@ -1,0 +1,11 @@
+name = "Hol2Lean"
+defaultTargets = ["+Hol2Lean"]
+
+[[lean_lib]]
+name = "Hol2Lean"
+
+[[lean_lib]]
+name = "Tests"
+
+[[lean_lib]]
+name = "experiments"

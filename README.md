@@ -1,21 +1,56 @@
 # hol2lean
 
-The goal is to import higher-order logic (HOL) proofs into Lean 4, starting with OpenTheory articles. A Lean user should be able to apply an imported theorem and trace its statement, proof and assumptions back to the source development.
+hol2lean reads a proof recorded by HOL4 in an OpenTheory article and produces theorems that Lean can check and use on ordinary lists. The pilot translates three list proofs. It requires the ten starting facts to have Lean proofs and preserves shared steps across the three results.
+
+## Try it
+
+With the offline Leap 4.36 launcher installed at `~/.local/bin/leap` and Python 3, run this from the repository root.
+
+```sh
+python3 scripts/check.py
+```
+
+This checks the [recorded article](experiments/list-export/hol4/listPilot.art), builds the reader and proofs, checks the independent signatures, audits dependencies, and runs the positive and negative tests. The command uses only `leap build` and `leap lean` for Lean work. The local launcher sets offline mode and disables stock artifacts on builds. The project needs only Init and Lean.
+
+For example, after building, import the three public declarations. Each takes the element type explicitly and requires a nonempty domain, as in HOL.
+
+```lean
+import Hol2Lean
+
+open Hol2Lean
+
+example {α : Type u} [Nonempty α] (xs ys zs : List α) :
+    ((xs ++ ys) ++ (zs ++ [])).reverse = (zs.reverse ++ ys.reverse) ++ xs.reverse := by
+  rw [APPEND_NIL α zs, REVERSE_APPEND α (xs ++ ys) zs,
+      REVERSE_APPEND α xs ys, APPEND_ASSOC α zs.reverse ys.reverse xs.reverse]
+```
+
+[This consumer](Tests/Consumer.lean) is part of the test suite. For the full reproduction, install Git, GNU Make, Perl, Poly/ML with `poly` and `polyc`, and a C/C++ toolchain. The following command also fetches and builds the pinned HOL4 and OpenTheory sources, regenerates the article, compares the reference report, runs both reference rejection tests and measures package coverage.
+
+```sh
+python3 scripts/check.py --full
+```
+
+Use `--coverage` for the package test without rebuilding HOL4. Add `--scale` for a separate 10,001-step synthetic proof. Runs save the printable Lean derivation in `.replay/Generated.lean`, the graph in `.replay/inventory.json` and the audit, versions and measurements in `.replay/results.json`.
+
+[Results and trust boundaries](RESULTS.md) · [Reviewed inventory](experiments/list-export/check/inventory.json) · [Implementation plan](PLAN.md)
 
 ## Export experiment
 
 On 21 November 2026, current HOL Light checked all three list statements, but its default kernel lacked the proof-reading functions used by the pinned exporter. Current HOL4 rebuilt the three proof bodies with its OpenTheory logging kernel and wrote a 32,631-byte version 6 article. A clean build reproduced it byte for byte. [HOL Light probe](experiments/list-export/hol-light/) · [HOL4 reproduction command](experiments/list-export/hol4/) · [Raw article](experiments/list-export/hol4/listPilot.art)
 
-The reference checker executed 651 inferences and exported the three expected sequents in their source orientations. All ten external assumptions are listed in its report. Seven concern logic, one gives list induction, and two give the recursion equations for reverse and append. The three exports are disjoint from these assumptions. Lean replay is pending. The next implementation step is to read this article and match its three exports and ten imports against the reference result. [Reference check and inventory](experiments/list-export/check/)
+The reference checker executed 651 inferences and exported the three expected sequents in their source orientations. All ten external assumptions are listed in its report. Seven concern logic, one gives list induction, and two give the recursion equations for reverse and append. The three exports are disjoint from these assumptions. The Lean reader matches every import and export against a separate [source transcription](Hol2Lean/Reference.lean). [Reference check and inventory](experiments/list-export/check/)
 
 ## First milestone — replay three list theorems from a current prover
+
+The original acceptance criteria follow. The pilot used the HOL4 fallback. See [the results](RESULTS.md) for what passed and what is still conditional.
 
 Start with HOL Light's `APPEND_NIL`, `APPEND_ASSOC` and `REVERSE_APPEND`. The source proof of `REVERSE_APPEND` uses the other two, so this fixture exercises reuse within a replayed development. [HOL Light list theory](https://github.com/jrh13/hol-light/blob/1a0c0e6b182cd9e271946ba8d78f7942619f4acb/lists.ml#L157-L169)
 
 Use ordinary Lean `List α`, `++` and `List.reverse` in the first release. Interpret the source list type and operations directly with their Lean counterparts and prove that they satisfy the source definitions. Retain `[Nonempty α]` for each polymorphic HOL type variable. The recorded source statements and independent Lean signatures fix the hypotheses, binders and equality orientations before replay, including `xs ++ (ys ++ zs) = (xs ++ ys) ++ zs`. [Source statements](experiments/list-export/statements.txt) · [Lean signatures](experiments/list-export/Signatures.lean)
 
 1. **Establish that export works.** Pin a current upstream HOL Light revision and an exporter revision. Record the three source statements before running the exporter. Rebuild their proofs with proof logging enabled, collect the article and its dependencies, and check them with the reference OpenTheory tool. Save the commands, revisions and artifact hashes. The documented HOL Light exporter uses a proof-logging snapshot, so compatibility with the pinned prover is the first experiment. If it fails, record the failing step and try the same list identities in current HOL4. [OpenTheory export instructions](https://www.gilith.com/opentheory/faq.html)
-2. **Build the smallest reader that covers the fixture.** Pin Lean in a Lake project. Start with a hand-checkable article proving reflexivity, then inventory the real articles' versions, commands, imported assumptions and exported sequents. Implement the required stack and dictionary operations with source-line diagnostics. Compare the reader's imports and exports with the reference tool. An unknown command or unresolved reference must fail the run. [Article file format](https://www.gilith.com/opentheory/article.html)
+2. **Build the smallest reader that covers the fixture.** Pin Lean 4.36 in a Leap workspace. Start with a hand-checkable article proving reflexivity, then inventory the real articles' versions, commands, imported assumptions and exported sequents. Implement the required stack and dictionary operations with source-line diagnostics. Compare the reader's imports and exports with the reference tool. An unknown command or unresolved reference must fail the run. [Article file format](https://www.gilith.com/opentheory/article.html)
 3. **Replay the proofs.** Discharge every external source assumption with a kernel-checked Lean proof of its exact interpretation. Keep all three target sequents out of the pre-established import table, including renamed equivalents. Produce each target declaration by replaying its exported derivation. Later steps may use earlier theorems replayed in the same development. Reject a corrupted inference and a missing dependency.
 4. **Enforce the axiom policy.** For each imported theorem, audit the transitive axiom dependencies reported by Lean. Fail the run if any name falls outside the fixed set `{propext, Classical.choice, Quot.sound}`. This rejects custom axioms, placeholders (`sorryAx`) and axioms introduced by native evaluation, including ones inherited from a dependency. Retain each theorem's audit in the results. [Lean axiom dependencies](https://lean-lang.org/doc/reference/latest/Axioms/)
 5. **Demonstrate reuse.** In a separate Lean module, prove `((xs ++ ys) ++ (zs ++ [])).reverse = (zs.reverse ++ ys.reverse) ++ xs.reverse` by explicit rewrites with the three imported declarations. For each negative test, build a module that withholds one imported name but still contains the other two. Require that module to build and the consumer to fail at its reference to the withheld name.
