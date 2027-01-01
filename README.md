@@ -2,6 +2,10 @@
 
 hol2lean replays OpenTheory articles in Lean. It checks every inference, links each external sequent to an earlier export or a proved interpretation, and records the axiom dependencies of each declaration. The offline checks cover ten Boolean definitions, extensionality and three HOL4 list theorems. The larger suite checks 171 exports across 11 standard articles.
 
+## Where the project is going
+
+The [Candle roadmap](PLAN.md#current-roadmap-for-candle) targets a Lean proof that every theorem returned by a sequence of supported kernel calls is derivable in the resulting theory. The first demonstration will combine five operations and discharge an assumption. The longer-term goals are to connect that result to HOL semantics and test how much of the translator carries over to CakeML's type system.
+
 ## Try it
 
 With the offline Leap 4.36 launcher installed at `~/.local/bin/leap` and Python 3, run this from the repository root.

@@ -1,57 +1,195 @@
-# From a HOL4 article to reusable Lean theorems
+# From HOL4 to reusable Lean theorems
 
-**Implementation plan · 1 January 2027**
+**Project plan · 1 January 2027**
 
-The [checked-in article](experiments/list-export/hol4/listPilot.art) now replays offline.
-[Results and trust boundaries](RESULTS.md) records the measurements and scope of the soundness theorem.
-The sections below retain the original goals and acceptance criteria. The [standard library replay](experiments/opentheory/) now covers Boolean definitions, functions,
-natural number theorems, list append and addition. Conservative type definitions
-with `defineTypeOp` remain a separate task for proof replay.
+**Goal.** Use Lean to check a proof built by Candle's generated kernel, from
+the first declaration to the final sequent. Prove a theorem about **every**
+supported sequence of calls. Then show what that theorem means in a model
+of HOL, with the assumptions on the model explicit.
+
+The project also needs to answer a practical question. Can another development
+reuse the translator and its proofs at a lower cost than writing the proofs
+directly in Lean? Use CakeML's own type system to test that claim.
 
 ## Current roadmap for Candle
 
-The [statement experiment](experiments/statements/) generates definitions for
-`holSyntax` and `holKernel`. Following the [hol2dk review](experiments/statements/HOL2DK.md),
-the first two milestones now apply to every statement translation.
+- **First Candle release.** Certify 13 inference operations and six operations
+  that extend the theory. Prove that their guarantees compose.
+- **Research target.** Connect the resulting session theorem to HOL semantics.
+- **Reuse beyond Candle.** Begin the CakeML pilot after the first proof program
+  so it can guide the remaining generator work.
 
-1. **Implemented — [shared mapping checks](Hol2Lean/Alignment.lean).** Require
-   proved equations, constructor laws, or an explicit set of specification
-   theorems. Record primitives and arbitrary choices separately. Check imports
-   across theories. The controls reject swapped comparisons, a missing sort law
-   and an obligation with a translation certificate but no proof.
-2. **Implemented — [coverage report](Tests/StatementCoverage.lean).** Record
-   generated definitions, mapping evidence, proved and open statements, excluded
-   encodings and axiom dependencies in `.replay/statements.json`. Check the
-   partition against each exported name file. [Reproduction commands](experiments/statements/#checking-library-mappings-and-coverage).
-3. **In progress — [`holKernelProof`](Hol2Lean/Candle/Monadic/Proof.lean).**
-   The pre-`REFL_thm` slice has eight local constants. Of 131 imported names,
-   126 were already present in the generated syntax and kernel tables. The
-   four additional mappings cover `ALOOKUP`, `list_compare`, `FREES` and
-   `VARIANT'`. Only the internal `term_type_def_primitive` needs `WFREC`.
-   [Typing.lean](Hol2Lean/Candle/Monadic/Proof/Typing.lean) proves `term_type`,
-   `type_of_thm`, `type_of_has_type` and `safe_mk_eq_thm` and shows that
-   generated `REFL` returns the expected sequent with the state unchanged.
-   [Context.lean](Hol2Lean/Candle/Monadic/Proof/Context.lean) proves
-   `theory_ok` for the initial context and every valid extension, covering
-   all five update rules. This discharges the premise of `reflDerivable`.
-   Lean now certifies the [original `REFL_thm`](experiments/statements/holKernelRefl.names)
-   against the generated kernel.
-4. **Implemented — [theorem inputs](Hol2Lean/Candle/Monadic/Proof/Trans.lean).**
-   Certify `TRANS_thm` and seven supporting facts. The proof derives
-   transitivity from `REFL`, `MK_COMB` and `EQ_MP`. It reuses the first
-   equality's head, as the generated kernel does. The upstream proof also
-   invokes `mk_eq_thm`, which remains among the 41 open prefix statements.
-   The [tests](Tests/CandleMonadic.lean) check the order of two distinct
-   hypotheses and distinguish renamed binders from different free variables.
-5. **Next — reuse the derived rules.** Check `SYM_thm` using the symmetry
-   proof from [Equations.lean](Hol2Lean/Candle/Monadic/Proof/Equations.lean).
-   For `PROVE_HYP_thm`, prove `term_remove_eq_TERM_REMOVE` and check how
-   an assumption is discharged. Keep the replay slice fixed. For the later
-   monadic type definition operations, revisit `sort_type_vars_in_term`
-   and both sort laws.
-6. **Measure replay costs before optimizing.** Benchmark simplification, pruning
-   and file splitting on articles with proof bodies. Preserve the final sequents
-   and audit dependencies after each transformation.
+The [generated kernel](experiments/statements/#generating-candles-monadic-kernel)
+now handles two different kinds of correctness proof. [`REFL`](Hol2Lean/Candle/Monadic/Proof/Context.lean)
+starts with a term. [`TRANS`](Hol2Lean/Candle/Monadic/Proof/Trans.lean) consumes
+two theorems, matches their middle terms up to renaming and merges their
+hypotheses. Both proofs use the same generated state and derivability
+relation. This is the reason to try a whole proof program next.
+
+### Baseline at `eec649f`
+
+| What Lean checks | Current result | Target |
+| --- | --- | --- |
+| [Generated syntax and kernel](experiments/statements/) | 120 of 126 `holSyntax` facts and 210 of 224 `holKernel` facts proved | Preserve these proofs and the 20 documented internal exclusions |
+| [Prefix of `holKernelProof`](experiments/statements/holKernelProof.names) | 23 proved, 41 open, one internal encoding excluded | Prove all 64 public facts |
+| [Inference operations][rules] | 2 of 13 correctness theorems certified | All 13, with a successful use of each |
+| [Theory-changing operations][updates] | 0 of 6 operation contracts certified | All six, with failure and success tests |
+| Proof programs | Individual calls tested | A general preservation theorem and a separate Lean consumer |
+
+The [coverage report](Tests/StatementCoverage.lean) counts **29 proofs** for
+the `holKernelProof` table. These comprise the 23 prefix proofs, four library
+equations and two operation theorems. The 41 open statements belong to the
+prefix alone. The six operations implement five kinds of context update.
+[Preservation of theory validity](Hol2Lean/Candle/Monadic/Proof/Extension.lean)
+already covers those five kinds. Proving that an operation actually performs
+a valid update is the next layer of work.
+
+### 1. Run a proof through five operations
+
+Certify `SYM_thm`, `PROVE_HYP_thm` and `ASSUME_thm`. Reuse
+[derived symmetry](Hol2Lean/Candle/Monadic/Proof/Equations.lean) and prove
+`term_remove_eq_TERM_REMOVE` alongside [hypothesis union](Hol2Lean/Candle/Monadic/Proof/Hypotheses.lean).
+Add a consumer that threads the state through six calls to five distinct
+operations. Use the actual returned theorems as inputs to subsequent calls.
+
+For distinct variables `x` and `y` of the same type, let `p` be `x = x`
+and `q` be `x = y`. The consumer should check this trace.
+
+| Call | Expected result |
+| --- | --- |
+| `a ← ASSUME p` and `b ← ASSUME q` | `[p] ⊢ p` and `[q] ⊢ q` |
+| `c ← TRANS a b` | `x = y` under the kernel's ordered union of both hypotheses |
+| `d ← SYM c` | `y = x` under the same hypotheses |
+| `e ← REFL x` | `[] ⊢ p` |
+| `PROVE_HYP d e` | `[q] ⊢ y = x` |
+
+**Pass when** Lean proves the exact successful result, the unchanged state
+including its oracle, and derivability using the exported contracts. Check
+that omitting the last call leaves `p` in the hypotheses. A mismatched
+middle term must fail without changing the state. These tests rule out an
+implementation that satisfies a success implication by always failing.
+
+### 2. Cover the inference interface and finish the prefix
+
+| Batch | Further operation theorems | What the tests must distinguish |
+| --- | --- | --- |
+| Application and binding | `MK_COMB`, `ABS`, `BETA` | Compatible types, a binder free in a hypothesis and the kernel's restricted beta rule |
+| Propositions and hypotheses | `EQ_MP`, `DEDUCT_ANTISYM_RULE`, `ALPHA_THM` | Discharge, repeated assumptions and alpha-equivalent conclusions |
+| Instantiation | `INST`, `INST_TYPE` | Capture avoidance, shadowing and the retry after a type-induced name clash |
+
+For each row, export the original `*_thm` statements and certify them in
+[the shared table](Hol2Lean/Candle/Monadic/Proof/Model.lean). Replace repeated
+per-theorem export setup with a manifest of theorem names, local lemmas and
+source revisions. Keep the existing replay fixture byte-for-byte reproducible.
+Retain the stronger success guarantee of `INST_TYPE_thm` for valid inputs.
+
+Close the 41 prefix statements in related groups. Start with destructors
+and constructors, including `mk_eq_thm`, then tackle substitution and
+instantiation. Before claiming full theory coverage, export the **entire**
+pinned [`holKernelProof`][full] theory and independently inventory the
+remaining public facts, including the exception lemmas. Reconcile overlapping
+exports by theory, name and sequent. Publish any remaining gaps separately.
+
+### 3. Prove preservation for complete sessions
+
+Certify `new_type`, `new_constant`, `new_axiom`, `new_specification`,
+`new_basic_definition` and `new_basic_type_definition`. Check the exact
+source postcondition for each. Successful calls must establish `STATE` in
+the extended context, preserve earlier theorems and justify each returned
+theorem. Failed updates must restore the input state. Include a duplicate
+name, a bad witness and a successful type definition with both inverse laws.
+
+Define a small language of calls that can reference earlier results. Start
+from a valid state and an empty theorem store. Check the term, type and
+substitution preconditions of each call. Reject unknown references
+and prevent callers from inserting a raw sequent as an established theorem.
+Prove by induction on traces that every stored theorem is derivable in the
+current context. On failure, identify the failing call and retain the state
+after the last successful call.
+
+**Release test.** From a clean checkout, one offline command checks the
+recorded exports with Leap and builds a separate consumer. It defines a
+constant, uses it in a proof, extends the theory again and reuses the
+earlier theorem. Check the exact final sequent, residual hypotheses, context
+and oracle. Run a second trace with an explicit axiom and report which
+assumption it introduced.
+
+### 4. Connect derivability to HOL semantics
+
+[HOL4's `proves_sound`][sound] is the central research target. Translate
+the required definitions from `setSpec`, `holSemantics` and their dependencies.
+Start with the semantic rules for reflexivity and equality elimination,
+then cover all ten rules of `holSyntax.proves`. Keep `is_set_theory mem` as
+an explicit hypothesis throughout.
+
+Compose this result with the trace theorem. A returned sequent should hold
+in every model of the final theory under its hypotheses. Separately prove
+[model extension][extension] for traces introducing no new axioms. Given an
+initial model, obtain a final model agreeing on the original signature.
+A trace that admits an arbitrary axiom cannot make that guarantee.
+
+The first semantic demonstration should interpret the five-operation proof
+from milestone 1 under its remaining hypothesis `x = y`.
+Later, connect the monadic state to [CakeML kernel initialization][init]
+and check the generated CakeML code for one operation.
+Claims about an executable or a compiler require their own refinement proofs.
+
+### 5. Test reuse outside Candle
+
+A local run of the [HOL4 exporter](experiments/statements/statementsScript.sml)
+produced 1,125 named statements across `ast`, `semanticPrimitives`, `evaluate`,
+`evaluateProps`, `semantics`, `typeSystem` and `typeSound`. This is a source
+inventory. The first work is to reproduce it, identify the dependencies of
+[`semantics_type_sound`][typesound] and report unsupported constructs.
+The eventual target is the original conditional theorem that a well-typed
+program satisfying the source invariant cannot produce `Fail`.
+
+Use [two store extension laws][store] to develop the finite-map mappings.
+Reserve `store_type_extension_weakS` as a test of reuse. Freeze the mappings
+after proving `store_type_extension_refl` and `store_type_extension_trans`.
+Compare the effort to certify the third statement with a direct proof of
+the same reviewed Lean proposition. Report new mappings, target-specific
+lines, failed checks, elapsed time and peak memory. Account for the initial
+library work separately.
+
+The [parmove comparison](experiments/parmove/) favored a direct proof.
+If the third theorem still needs substantial manual reconstruction of
+definitions, address that bottleneck before scaling up. Otherwise, proceed
+to `store_assign_type_sound` and the expression and declaration theorems.
+
+### How to evaluate each milestone
+
+- Run the [offline checks](experiments/statements/#checking-library-mappings-and-coverage).
+  Extend the report with operation coverage and the exact theorem dependencies
+  of each consumer. Keep statements with only `.means` separate from proofs
+  with `.holds`. Reject unexpected axioms, placeholders and imported targets.
+- Preserve the [mapping checks](Hol2Lean/Alignment.lean) from the
+  [hol2dk review](experiments/statements/HOL2DK.md). Check imported meanings
+  across tables and require proofs for every law of a specification.
+- Report original proof replay separately from fresh Lean proofs of HOL4
+  statements. Benchmark pruning and splitting on the existing [Candle
+  replay](experiments/candle/) using identical final sequents and audited
+  dependencies. Report cold and warm runs separately.
+
+[full]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/monadic/holKernelProofScript.sml
+[rules]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/monadic/holKernelProofScript.sml#L1945-L2451
+[updates]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/monadic/holKernelProofScript.sml#L2584-L3247
+[sound]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/semantics/holSoundnessScript.sml#L313
+[extension]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/semantics/holExtensionScript.sml#L827
+[init]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/candle/standard/ml_kernel/ml_hol_initScript.sml#L14
+[store]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L513-L544
+[typesound]: https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L3292
+
+---
+
+## Original OpenTheory pilot
+
+The [recorded article](experiments/list-export/hol4/listPilot.art) now replays
+offline. [Results and trust boundaries](RESULTS.md) records the measurements
+and scope of the soundness theorem. The [standard library replay](experiments/opentheory/)
+covers Boolean definitions, functions, natural number theorems, list append
+and addition. Conservative type definitions with `defineTypeOp` remain a
+separate task for proof replay. The original acceptance criteria follow.
 
 ## What the pilot tells us
 
