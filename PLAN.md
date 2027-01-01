@@ -28,10 +28,14 @@ the first two milestones now apply to every statement translation.
    126 were already present in the generated syntax and kernel tables. The
    four additional mappings cover `ALOOKUP`, `list_compare`, `FREES` and
    `VARIANT'`. Only the internal `term_type_def_primitive` needs `WFREC`.
-   Next, prove `term_type`, `type_of_thm` and `safe_mk_eq_thm` against the
-   generated state invariant. Connect the result to `REFL_thm` and extend
-   the export past the replay slice. For type definitions, account for the
-   local lemma `sort_type_vars_in_term`, which uses both sort laws.
+   [Typing.lean](Hol2Lean/Candle/Monadic/Proof/Typing.lean) proves `term_type`,
+   `type_of_thm`, `type_of_has_type` and `safe_mk_eq_thm` and shows that
+   generated `REFL` returns the expected sequent with the state unchanged.
+   Next, establish `theory_ok` for the initial generated theory and prove
+   preservation across the five context updates. This will discharge the
+   extra premise of `reflDerivable`. Extend the export to certify `REFL_thm`
+   in this model. For type definitions, account for the local lemma
+   `sort_type_vars_in_term`, which uses both sort laws.
 4. **Measure replay costs before optimizing.** Benchmark simplification, pruning
    and file splitting on articles with proof bodies. Preserve the final sequents
    and audit dependencies after each transformation.

@@ -88,6 +88,10 @@ run_cmd do
   let all ← ofExcept (Proof.source.read T)
   unless all.length == 65 && p.defs.length == 8 do throwError "changed holKernelProof slice"
   let proved := Proof.proofList p |>.map Prod.fst
+  for n in ["term_type", "type_of_thm", "type_of_has_type", "safe_mk_eq_thm"] do
+    unless proved.contains n do throwError "expected a checked typing proof for {n}"
+  for n in [``Proof.reflResult, ``Proof.reflDerivable] do
+    discard <| Statements.checkedAxioms n
   checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts (all.filter fun (n,_) => proved.contains n)
   for (n,_) in all do
     if Proof.internal.contains n || proved.contains n then continue
@@ -95,4 +99,44 @@ run_cmd do
     let .defnInfo _ ← getConstInfo d | throwError "expected an open statement for {n}"
     if (← getEnv).contains (d ++ `holds) then throwError "unexpected proof of {n}"
 
+/- Exercise the generated invariant on (λx. x) x and the resulting
+   equality, with an arbitrary oracle in the initial kernel state. -/
+namespace Initial
+open Proof
+open Synth (h_init_ctxt)
+
+noncomputable def state (oracle : Nat → Prop) : H_hol_refs :=
+  .hol_refs (tys h_init_ctxt) (tms h_init_ctxt) [] h_init_ctxt oracle
+
+theorem valid (oracle) : h_STATE h_init_ctxt (state oracle) :=
+  ⟨rfl, Lib.Rtc.refl, rfl, rfl, rfl⟩
+
+private def a := H_type.Tyvar (lit "A")
+private def x := H_term.Var (lit "x") a
+private def app := H_term.Comb (.Abs x x) x
+
+private theorem typed : h_TERM h_init_ctxt app :=
+  let ty : h_TYPE h_init_ctxt a := (Synth.Syntax.type_ok_def.1 _ _).mpr trivial
+  let vx : h_TERM h_init_ctxt x := ty
+  let var := Synth.Syntax.has_type_rules.1 (lit "x") a
+  let abs := Synth.Syntax.has_type_rules.2.2.2 a (lit "x") a x var
+  ⟨⟨_, _, rfl, ty, vx⟩, vx, a, Synth.Syntax.has_type_rules.2.2.1 a a _ _ ⟨abs, var⟩⟩
+
+example (o) : h_type_of app (state o) = (.success a, state o) :=
+  let e := Proof.Facts.type_of_thm h_init_ctxt (state o) app ⟨typed, valid o⟩
+  let eq := (Proof.Facts.term_type h_init_ctxt app ⟨Lib.Rtc.refl,typed⟩).1
+  e.trans (congrArg (fun ty => (Exc.success ty, state o)) eq)
+
+example (o) : h_REFL app (state o) =
+    (.success (.Sequent [] (Synth.h_equation app app)), state o) ∧
+    h_TERM h_init_ctxt (Synth.h_equation app app) :=
+  reflResult typed (valid o)
+
+example (o) : h_type_of (Synth.h_equation app app) (state o) = (.success h_bool_ty, state o) :=
+  let ht := (reflResult typed (valid o)).2
+  let e := Proof.Facts.type_of_thm h_init_ctxt (state o) _ ⟨ht, valid o⟩
+  let eq := (Proof.Facts.term_type h_init_ctxt _ ⟨Lib.Rtc.refl, ht⟩).1
+  e.trans (congrArg (fun ty => (Exc.success ty, state o)) eq)
+
+end Initial
 end Hol2Lean.Candle.Monadic.Tests

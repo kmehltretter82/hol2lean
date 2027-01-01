@@ -44,7 +44,7 @@ For [Candle's monadic kernel](experiments/statements/#generating-candles-monadic
 ~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
 ```
 
-The [first part of `holKernelProof`](experiments/statements/#starting-holkernelproof) adds eight generated definitions, including the state invariant. Lean proves 12 of the 65 stored facts. Another 52 have checked translations and await proofs. One internal encoding is excluded.
+The [first part of `holKernelProof`](experiments/statements/#starting-holkernelproof) adds eight generated definitions, including the state invariant. Lean proves 16 of the 65 stored facts, including the typing and equality-construction results used by `REFL`. Another 48 have checked translations and await proofs. One internal encoding is excluded.
 
 The [shared mapping check](Hol2Lean/Alignment.lean) connects each imported operation to its checked Lean definition. The second command writes [the coverage report](experiments/statements/#checking-library-mappings-and-coverage) to `.replay/statements.json`, with the supporting laws for each mapping, proof dependencies, open statements and excluded encodings.
 

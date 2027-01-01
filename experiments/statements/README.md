@@ -148,11 +148,22 @@ open Hol2Lean.Candle.Monadic
 
 ## Starting holKernelProof
 
-[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) reads [the 65 facts](holKernelProof.names) stored in the Candle replay slice. The [preparation script](../candle/prepare.py) stops this theory just before `REFL_thm`, which is replayed separately. This slice is a prefix of the upstream theory.
+[Model.lean](../../Hol2Lean/Candle/Monadic/Proof/Model.lean) reads [the 65 facts](holKernelProof.names) stored in the Candle replay slice. The [preparation script](../candle/prepare.py) stops this theory just before `REFL_thm`, which is replayed separately. This slice is a prefix of the upstream theory.
 
 The generator defines `TYPE`, `TERM`, `CONTEXT`, `THM`, `STATE`, `lift_tm`, `sequent_ok_syn` and `term_type`. The table reuses the generated syntax and kernel, distinguishing the syntax operation `INST` on types and terms from the kernel operation `INST` on theorems. The additional library article supplies the equations for association-list lookup, list comparison, free variables and fresh names. We reuse the generated `frees` and `variant` for the latter two after checking the corresponding equations from `holSyntaxExtra`. This makes `frees_thm` and `variant_eq` reflexive in this model.
 
-Of the 65 facts, Lean proves **12** and certifies the translation of **52 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The 12 proofs cover all eight defining equations, the induction principle for `term_type`, and the three results `vfree_in_eq`, `variant_eq` and `frees_thm`. The report lists each open claim under `models.holKernelProof.articles`. For example, `type_of_thm.means` certifies its translation, and `type_of_thm` is a proposition awaiting proof. The model's total of 16 proofs includes the four library equations.
+[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) proves **16 of the 65 facts** and certifies the translation of **48 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The proofs cover the eight defining equations, induction for `term_type`, the three results `vfree_in_eq`, `variant_eq` and `frees_thm`, and the four results below. The model's total of 20 proofs includes the four additional library equations.
+
+[Typing.lean](../../Hol2Lean/Candle/Monadic/Proof/Typing.lean) first proves that all five kinds of updates preserve the original bindings for function types, Booleans and equality. Induction on the generated typing rules then relates the three ways to inspect a term's type.
+
+| Certified HOL4 fact | Result in the generated model |
+| --- | --- |
+| `term_type` | On a valid term in a valid context, the total inspector agrees with `typeof` and returns a valid type. |
+| `type_of_thm` | Monadic inspection succeeds with that type and leaves the state unchanged. |
+| `type_of_has_type` | A successful inspection of a valid input returns its assigned type. |
+| `safe_mk_eq_thm` | Given valid operands of the same type and a valid state, equality construction preserves the state, cannot fail and produces the expected valid term. |
+
+The derived theorem `reflResult` shows that generated `REFL` returns the empty-hypothesis sequent for `t = t`, leaves the state unchanged and produces a valid conclusion. The [consumer test](../../Tests/CandleMonadic.lean) applies it to `(λx. x) x` in the initial state with any oracle and checks the conclusion has Boolean type. To prove derivability in the generated theory, `reflDerivable` still takes `theory_ok` as a premise. Proving it from the generated context remains separate from the existing handwritten replay.
 
 ## Regenerating the articles
 

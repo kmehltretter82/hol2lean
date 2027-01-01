@@ -1,55 +1,8 @@
-import Hol2Lean.Candle.Monadic.Alignment
+import Hol2Lean.Candle.Monadic.Proof.Typing
 
-/- The Candle replay slice ends immediately before REFL_thm. Keep every
-   as-yet unproved statement as a proposition with a translation certificate. -/
 namespace Hol2Lean.Candle.Monadic.Proof
 open Lean Faithful Standard
 open Synth (H_type H_term H_update h_type_size add_eq)
-export Lib (cond optionCase lookup)
-
-def source : Statements.Export where
-  article := include_str "../../../experiments/statements/holKernelProof.art"
-  names := include_str "../../../experiments/statements/holKernelProof.names"
-  schemes := include_str "../../../experiments/statements/holKernelProof.tsv"
-
-def dependencies : Statements.Export where
-  article := include_str "../../../experiments/statements/holKernelProofLibrary.art"
-  names := include_str "../../../experiments/statements/holKernelProofLibrary.names"
-  schemes := include_str "../../../experiments/statements/holKernelProofLibrary.tsv"
-
-def listCompare (cmp : α → β → Ordering) : List α → List β → Ordering
-  | [], [] => .eq
-  | [], _ :: _ => .lt
-  | _ :: _, [] => .gt
-  | x :: xs, y :: ys => orderCase (cmp x y) .lt (listCompare cmp xs ys) .gt
-
-def plan : Check Definitions.Plan := do
-  let s := (← Monadic.plan).symbols
-  let additional := [("HOL4.ternaryComparisons.list_compare","listCompare"), ("HOL4.holSyntaxExtra.FREES","h_frees"),
-    ("HOL4.holSyntaxExtra.VARIANT'","h_variant")]
-  -- The kernel also defines INST. Preserve the declaring namespace.
-  let qualify : String × String → String × String := fun (n,v) =>
-    if v == "uninterpreted" then (n,v)
-    else if n.startsWith "HOL4.holSyntax." then (n,"Synth." ++ v)
-    else if n.startsWith "HOL4.holKernel." then (n,"Monadic." ++ v)
-    else (n,v)
-  let base := Statements.symbols [source, dependencies] s.operators (s.constants.map qualify ++ additional)
-  Definitions.generate {
-    theory := "HOL4.holKernelProof"
-    base
-    datatypes := []
-    importedCases := (← Monadic.config).importedCases } source
-
-set_option linter.all false in
-set_option Elab.async false in
-run_cmd do
-  let p ← ofExcept plan
-  Definitions.emit p.defs
-
-namespace Table
-set_option linter.all false in
-run_cmd Statements.defineTable (← ofExcept plan).symbols
-end Table
 
 theorem freeInAll (v t : H_term) : h_vfree_in v t = Synth.h_VFREE_IN v t := by
   induction t <;> simp_all [h_vfree_in, Synth.h_VFREE_IN, termEq, eq_comm]
@@ -64,7 +17,11 @@ def libraryProofs : List (String × String) := [
 
 def proofList (p : Definitions.Plan) :=
   (p.defs.map fun d => (d.fact,d.proof)) ++ inductionGroup ["term_type"] "h_my_term_size x" 1 ++
-    [("vfree_in_eq","exact funext fun v => funext (freeInAll v)"),
+    [("term_type","exact termTypeOk"),
+     ("type_of_thm","exact typeOfOk _v0 _v1"),
+     ("type_of_has_type","exact typeOfHasType _v0"),
+     ("safe_mk_eq_thm","exact safeMkEqOk _v0 _v1 _v2 _v3 _v4 _v5"),
+     ("vfree_in_eq","exact funext fun v => funext (freeInAll v)"),
      ("variant_eq","rfl"), ("frees_thm","exact fun _ => rfl")]
 
 def internal := ["term_type_def_primitive"]
