@@ -62,9 +62,6 @@ theorem Base.lookup (h : Base g d) (i : Name) :
     cases i <;> simpa [lookupVar,lookupE,localLookup,z.1,addContext] using ih ⟨h.globalOK,h.localOK,z.2⟩
   exact ⟨by cases i <;> rfl,h.globalOK.1⟩
 
-theorem freeLit (l : Literal) : checkFree 0 [] (literalType l) := by
-  cases l <;> simp [literalType,Tint,Tchar,Tstring,Tword8,Tword64,Tdouble,checkFree]
-
 def Matches (c : Ctors) (m : StoreTypes) (env : Env) (g : TypeEnv) (d : Context) :=
   nsAll2 (typeCtor c) env.c g.c ∧
   nsAll2 (fun _ v p => Has p.1 c m v p.2) env.v (addContext d g.v)
@@ -93,6 +90,14 @@ theorem Base.opt (h : Base g d) (x) (free : checkFree 0 [] t) : Base g (optBind 
 @[simp] theorem numVars (bs : Bindings) (d : Context) :
     numTvs (bindVars 0 bs d) = numTvs d := by
   induction bs <;> simp_all [bindVars,numTvs]
+
+theorem Base.binds (h : Base g d) {k} {bs : Bindings} (free : ∀ b ∈ bs, checkFree k [] b.2) :
+    Base g (bindVars k bs d) := by
+  induction bs
+  case nil => exact h
+  case cons b bs ih =>
+    have rest := ih (fun b hb => free b (.tail _ hb))
+    exact ⟨rest.globalOK,⟨freeMono (Nat.le_add_right _ _) _ (free b (.head _)),rest.localOK⟩,rest.zero⟩
 
 theorem Base.vars (h : Base g d) {fs : Funs expressions.Expr} {bs Δ}
     (funcs : Functions expressions g Δ fs bs) (z : numTvs Δ = 0) : Base g (bindVars 0 bs d) := by

@@ -512,4 +512,134 @@ run_cmd do
     let proof := (← getConstInfo consumer).value! (allowOpaque := true)
     unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
 
+
+-- Patterns, guards, handlers and annotations.
+private def y := lit "y"
+private def int (n : Int) : Expr := .lit (.int n)
+private def pint (n : Int) : Pat := .lit (.int n)
+private def ptuple (ps : List Pat) : Pat := .con none ps
+private def pfail : Pat := .con (some (.short failName)) []
+private def triple := Expr.con none [int 7,int 1,int 3]
+
+-- Rows are tried in order. A match without a suitable row raises Bind.
+#guard look (.mat seven [(pint 1,none,one),(.var x,none,useName x)]) == (.int 7,0)
+#guard look (.mat seven [(pint 1,none,one)]) == (.raised,0)
+-- Both sides of an or-pattern bind the same names, in any order.
+private def eitherOrder := Pat.or (ptuple [pint 1,.var x,.var y]) (ptuple [pint 7,.var y,.var x])
+#guard look (.mat triple [(eitherOrder,none,useName x)]) == (.int 3,0)
+#guard look (.mat triple [(eitherOrder,none,useName y)]) == (.int 1,0)
+#guard look (.mat one [(.or (.var x) (pint 1),none,one)]) == (.wrong,0)
+-- Patterns reach through references and name the matched value.
+#guard look (.mat refOne [(.ref (.as (pint 1) x),none,useName x)]) == (.int 1,1)
+-- Every row is checked first, even one after a row that matches.
+#guard look (.mat one [(.any,none,one),(ptuple [],none,one)]) == (.wrong,0)
+#guard look (.mat (pair one one) [(ptuple [.var x,.var x],none,one)]) == (.wrong,0)
+-- A failed guard keeps its effects. Later rows see the updated store.
+private def updates := Expr.letE (some r) refOne (.mat localRef [
+  (.ref (.var x),some (.letE none writeSeven (.con (some (.short (lit "False"))) [])),useName x),
+  (.ref (.var x),none,useName x)])
+private def falsity : Val := .con (some (.typeStamp (lit "False") 0 0)) []
+private def refuse := Expr.letE none writeSeven (useName y)
+private def guardRows : Rows := [(.ref (.var x),some refuse,useName x),(.ref (.var x),none,useName x)]
+#guard look updates == (.wrong,1) -- False is not in scope here.
+#guard match evaluate machine {dataValues with v := nsBind y falsity dataValues.v}
+    [.letE (some r) refOne (.mat localRef guardRows)] with
+  | (s,.val [.lit (.int 7)]) => s.refs.length == 1
+  | _ => false
+#guard look (.mat one [(.any,some truth,one),(.any,none,seven)]) == (.int 1,0)
+#guard look (.mat one [(.any,some one,one)]) == (.wrong,0)
+-- A handler sees exceptions only, and passes on those that it does not match.
+#guard look (.handle fail [(pfail,none,seven)]) == (.int 7,0)
+#guard look (.handle one [(pfail,none,seven)]) == (.int 1,0)
+#guard look (.handle (.raise one) [(pint 7,none,seven)]) == (.other,0)
+#guard look (.handle (.letE none refOne fail) [(pfail,none,seven)]) == (.int 7,1)
+#guard look (.handle effect [(.any,none,seven)]) (clock := 0) == (.other,1)
+-- Annotations and locations do not change the result.
+#guard look (.typed (.located one (.span (1,2) (3,4))) (.app [] (.short (lit "int")))) == (.int 1,0)
+
+-- Words have no run-time comparison, but their patterns have the HOL4 meaning.
+example (e : Names (Nat × Stamp)) (s : Memory Val) (w : Byte) :
+    pmatch e s (.lit (.word8 w)) (.lit (.word8 w)) [] = .hit [] := by
+  simp [matchLit,Lib.cond]
+
+example {n g t bs} : ¬TypedPat n g (.or (.var x) .any) t bs := by
+  intro h
+  cases h with
+  | or p q nd same =>
+    cases p
+    cases q
+    exact absurd same.length_eq (by simp)
+
+example {n g w t bs} : ¬TypedPat n g (.lit (.float64 w)) t bs := by
+  intro h
+  cases h with
+  | lit h => exact h
+
+private def rescued := Expr.handle guarded [(pfail,none,seven)]
+
+private theorem typedRescued : Typed dataTypes .empty rescued Tint :=
+  .handle typedGuarded (by simp) (.cons (bs := []) (by simp [pfail,patNames,patsNames])
+    (.con (names := []) (args := []) (fields := []) (by simp) rfl .nil
+      (by simp [dataTypes,lookupBind,names.2.1,names.2.2])) nofun .lit .nil)
+
+private theorem rescuedRun : evaluate machine dataValues [rescued] =
+    (polyResult.1,.val [.lit (.int 7)]) := by
+  have failed : evalOne guarded machine dataValues = (polyResult.1,.err (.raise exnValue)) := by
+    have run := guardedRun
+    rw [single] at run
+    rcases h : evalOne guarded machine dataValues with ⟨s,v|err⟩ <;> rw [h] at run <;>
+      simp only [listResult,Prod.mk.injEq,reduceCtorEq,and_false] at run
+    obtain ⟨rfl,eq⟩ := run
+    rw [Result.err.inj eq]
+  rw [single,rescued,evalHandle,failed]
+  simp [raiseOr,canMatch,pfail,exnValue,dataValues,pmatch,pmatchList,sameType,Match.sane,nsBind,resolve,search,
+    rowsPlain,patNames,patsNames,seven,evalLit,names.2.1.symm,names.2.2.symm,nsEmpty,values,listResult]
+
+private theorem handlerPreserved :
+    ∃ m, StoreOK initialCtors polyResult.1.refs m ∧ Has 0 initialCtors m (.lit (.int 7)) Tint := by
+  obtain ⟨m,hs,_,_,_,hv⟩ :=
+    (exp_type_sound Unit initialCtors).1 machine dataValues [rescued] (.val [.lit (.int 7)])
+      polyResult.1 dataTypes .empty [Tint] 0 fempty
+      ⟨rescuedRun,dataValid,trivial,initialGood,rfl,dataMatched,initialStore,fun no => (no rfl).elim,
+        .cons typedRescued .nil⟩
+  exact ⟨m,hs,(show listRel (Has 0 initialCtors m) [.lit (.int 7)] [Tint] from hv).1⟩
+
+-- A pattern variable bound to a polymorphic value can be used at an instance.
+private def polyRows : Rows := [(.var x,none,useName x)]
+private def nilValue : Val := .con (some (.typeStamp (lit "[]") 1 0)) []
+
+private theorem polyRowsTyped :
+    typePes 1 1 dataTypes .empty polyRows (Tlist (.db 0)) (Tlist Tint) := by
+  refine List.forall_mem_cons.mpr ⟨?_,nofun⟩
+  refine ⟨[(x,Tlist (.db 0))],by simp [patNames],.var (by simp [Tlist,checkFree]),nofun,?_⟩
+  have entry : lookupVar (.short x) (bindVars 1 [(x,Tlist (.db 0))] .empty) dataTypes =
+      some (1,Tlist (.db 0)) := by
+    simp [bindVars,lookupVar,lookupE,localLookup,shiftClosed 1 0 (Tlist (.db 0))
+      (by simp [Tlist,checkFree]),Lib.optionCase]
+  simpa [Tlist,Tint,Ref.instantiate,Lib.el,Lib.hd,useName] using
+    (Typed.var (args := [Tint]) rfl (by simp [Tint,checkFree]) entry)
+
+private theorem rowsPreserved : ∃ m, Has 1 initialCtors m nilValue (Tlist Tint) := by
+  have run : evaluateMatch machine dataValues nilValue polyRows exnValue = (machine,.val [nilValue]) := by
+    simp [evaluateMatch,polyRows,rowsPlain,patNames,pmatch,useName,evalVar,extend,fromList,nsAppend,
+      dataValues,values,nsEmpty,resolve,search,listResult]
+  have hv : Has 1 initialCtors fempty nilValue (Tlist (.db 0)) :=
+    roll (.con (names := [lit "'a"]) (fields := []) ⟨by simp [checkFree],rfl,trivial,initialGood.2.2.2.1⟩)
+  have hx : Has 0 initialCtors fempty exnValue Texn := bindException initialGood
+  obtain ⟨m,_,_,_,_,typed⟩ :=
+    (exp_type_sound Unit initialCtors).2 machine dataValues nilValue polyRows exnValue (.val [nilValue])
+      machine dataTypes .empty (Tlist (.db 0)) (Tlist Tint) 1 fempty
+      ⟨run,dataValid,trivial,initialGood,rfl,dataMatched,initialStore,hv,hx,polyRowsTyped⟩
+  exact ⟨m,typed⟩
+
+open Lean in
+run_cmd do
+  for n in [``handlerPreserved,``rowsPreserved,``pat_type_sound.holds,``exp_type_sound.holds,
+      ``pmatch_def.holds,``type_p_ind.holds] do
+    discard <| Statements.checkedAxioms n
+  for (consumer,law) in [(``handlerPreserved,``exp_type_sound), (``rowsPreserved,``exp_type_sound),
+      (``exp_type_sound,``evaluateMatchSound), (``pat_type_sound,``TypedPat.sound)] do
+    let proof := (← getConstInfo consumer).value! (allowOpaque := true)
+    unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
+
 end Hol2Lean.CakeML.Ref.Tests

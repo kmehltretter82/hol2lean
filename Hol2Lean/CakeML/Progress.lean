@@ -1,5 +1,5 @@
 import Hol2Lean.CakeML.Calls
-import Hol2Lean.CakeML.Booleans
+import Hol2Lean.CakeML.PatternSound
 import Hol2Lean.CakeML.ValueSubstitution
 
 namespace Hol2Lean.CakeML.Ref
@@ -33,6 +33,9 @@ def quiet : Expr → Prop
   | .ifE a b e => quiet a ∧ quiet b ∧ quiet e
   | .letE _ e body => quiet e ∧ quiet body
   | .letrec _ body => quiet body
+  -- A quiet body never raises, so its handler does not run.
+  | .handle e _ | .typed e _ | .located e _ => quiet e
+  | .mat .. => False
   | _ => True
 
 /-- A timeout or an exception preserves all effects up to that point. All
@@ -107,6 +110,24 @@ theorem Checked.andThen {q p r : Prop} {R : StoreTypes → A → Prop} {Q : Stor
   case timeout f refs ext typed run no =>
     subst run
     exact .timeout f refs ext typed rfl (fun a => no (first a))
+
+/-- Run a checked computation and handle the exception it may raise. -/
+theorem Checked.rescue {q : Prop} {R : StoreTypes → A → Prop} {out : State α × Result A Val}
+    {next : State α → Val → State α × Result A Val}
+    (h : Checked c m s q R out) (less : out.1.clock ≤ s.clock)
+    (tail : ∀ f (refs : Memory Val) k v, StoreOK c refs f → storeTypeExtension m f → k ≤ s.clock →
+      Has 0 c f v Texn → Checked c f {s with refs,clock := k} False R (next {s with refs,clock := k} v)) :
+    Checked c m s q R (raiseOr out next) := by
+  cases h
+  case success f refs k v ext typed run hv time =>
+    subst run
+    exact .success f refs k v ext typed rfl hv time
+  case raised f refs k v ext typed run hv no =>
+    subst run
+    exact (tail f refs k v typed ext less hv).chain ext (fun a => (no a).elim) no
+  case timeout f refs ext typed run no =>
+    subst run
+    exact .timeout f refs ext typed rfl no
 
 /-- Finish without touching the state. -/
 theorem Checked.pure {q : Prop} {R : StoreTypes → A → Prop} {v} (hs : StoreOK c s.refs m) (hv : R m v) :

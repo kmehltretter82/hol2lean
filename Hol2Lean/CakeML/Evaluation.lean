@@ -1,4 +1,4 @@
-import Hol2Lean.CakeML.Runtime
+import Hol2Lean.CakeML.Matching
 
 namespace Hol2Lean.CakeML.Ref
 open Candle (MLString)
@@ -140,7 +140,20 @@ def andThen (out : State α × Result A Val) (next : State α → A → State α
   | (s,.err e) => (s,.err e)
   | (s,.val v) => next s v
 
-/-- Structural recursion evaluates arguments, lets and sequences.
+def raiseOr (out : State α × Result A Val) (next : State α → Val → State α × Result A Val) :
+    State α × Result A Val :=
+  match out with
+  | (s,.err (.raise v)) => next s v
+  | (s,.err (.abort a)) => (s,.err (.abort a))
+  | (s,.val v) => (s,.val v)
+
+/-- The exception raised when no row of a match applies. -/
+def bindExn : Val := .con (some (.exnStamp 0)) []
+
+def extend (b : Binds Val) (env : Env) : Env := {env with v := nsAppend (fromList b) env.v}
+
+mutual
+/-- Structural recursion evaluates arguments, lets, rows and sequences.
     Only entry to a function body needs recursion on the clock. -/
 def layer (recur : Recur α) : Recur α
   | .lit l => fun s _ => (s,.val (.lit l))
@@ -177,7 +190,40 @@ def layer (recur : Recur α) : Recur α
     match sequence (args.map (layer recur)).reverse s env with
     | (s',.err e) => (s',.err e)
     | (s',.val vs) => dispatch recur op s' vs
+  | .mat e rows => fun s env => andThen (layer recur e s env) fun t v =>
+    if canMatch env.c t.refs (rows.map Prod.fst) v then
+      layerRows recur rows v bindExn t env
+    else (t,.err (.abort .typeError))
+  | .handle e rows => fun s env => raiseOr (layer recur e s env) fun t v =>
+    if canMatch env.c t.refs (rows.map Prod.fst) v then layerRows recur rows v v t env
+    else (t,.err (.abort .typeError))
+  | .typed e _ | .located e _ => layer recur e
 
+/-- Try the rows in order. The last argument before the state is the
+    exception to raise when no row applies. -/
+def layerRows (recur : Recur α) : Rows → Val → Val → Runner α Val
+  | [], _, x => fun s _ => (s,.err (.raise x))
+  | (p,none,body)::rows, v, x => fun s env =>
+    if (patNames p).Nodup then
+      match pmatch env.c s.refs p v [] with
+      | .miss => layerRows recur rows v x s env
+      | .wrong => (s,.err (.abort .typeError))
+      | .hit b => layer recur body s (extend b env)
+    else (s,.err (.abort .typeError))
+  | (p,some guard,body)::rows, v, x => fun s env =>
+    if (patNames p).Nodup then
+      match pmatch env.c s.refs p v [] with
+      | .miss => layerRows recur rows v x s env
+      | .wrong => (s,.err (.abort .typeError))
+      | .hit b => andThen (layer recur guard s (extend b env)) fun t w =>
+        match asBool w with
+        | some true => layer recur body t (extend b env)
+        | some false =>
+          if canMatch env.c t.refs (rows.map Prod.fst) v then layerRows recur rows v x t env
+          else (t,.err (.abort .typeError))
+        | none => (t,.err (.abort .typeError))
+    else (s,.err (.abort .typeError))
+end
 
 def evalOne (e : Expr) (s : State α) (env : Env) : State α × Result Val Val :=
   layer (fun b t ρ =>
@@ -186,5 +232,12 @@ termination_by s.clock
 
 def evaluate (s : State α) (env : Env) (es : List Expr) :=
   sequence (es.map evalOne) s env
+
+def evalRows (rows : Rows) (v x : Val) (s : State α) (env : Env) := layerRows evalOne rows v x s env
+
+def evaluateMatch (s : State α) (env : Env) (v : Val) (rows : Rows) (x : Val) :
+    State α × Result (List Val) Val :=
+  match evalRows rows v x s env with
+  | (t,r) => (t,listResult r)
 
 end Hol2Lean.CakeML.Ref

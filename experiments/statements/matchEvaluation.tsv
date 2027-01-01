@@ -1,0 +1,41 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.Handle	0:HOL4.ast.exp 0:HOL4.ast.pat 0:HOL4.ast.exp 1:HOL4.option.option 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Lannot	0:HOL4.ast.exp 0:HOL4.ast.locs 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Mat	0:HOL4.ast.exp 0:HOL4.ast.pat 0:HOL4.ast.exp 1:HOL4.option.option 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Tannot	0:HOL4.ast.exp 0:HOL4.ast.ast_t 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.pat_bindings	0:HOL4.ast.pat 0:HOL4.mlstring.mlstring 1:HOL4.list.list 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.T	0:bool
+HOL4.combin.K	'a 'b 'a 2:-> 2:->
+HOL4.evaluate.evaluate	'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.ast.exp 1:HOL4.list.list 'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 2:-> 2:-> 2:->
+HOL4.evaluate.evaluate_match	'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.semanticPrimitives.v 0:HOL4.ast.pat 0:HOL4.ast.exp 1:HOL4.option.option 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.list.ALL_DISTINCT	'a 1:HOL4.list.list 0:bool 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.HD	'a 1:HOL4.list.list 'a 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.namespace.alist_to_ns	'b 'c 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 'c 3:HOL4.namespace.namespace 2:->
+HOL4.namespace.nsAppend	'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 'a 'b 'c 3:HOL4.namespace.namespace 2:-> 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.semanticPrimitives.Boolv	0:bool 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.Rabort	0:HOL4.semanticPrimitives.abort 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rerr	'b 1:HOL4.semanticPrimitives.error_result 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.Rraise	'a 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rtype_error	0:HOL4.semanticPrimitives.abort
+HOL4.semanticPrimitives.Rval	'a 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.bind_exn_v	0:HOL4.semanticPrimitives.v
+HOL4.semanticPrimitives.can_pmatch_all	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.ast.pat 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.error_result_CASE	'a 1:HOL4.semanticPrimitives.error_result 'a 'b 2:-> 0:HOL4.semanticPrimitives.abort 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.match_result_CASE	'a 1:HOL4.semanticPrimitives.match_result 'b 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.pmatch	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.ast.pat 0:HOL4.semanticPrimitives.v 0:HOL4.mlstring.mlstring 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 1:HOL4.semanticPrimitives.match_result 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.c	'v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.v	'v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.v_fupd	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'w 3:HOL4.namespace.namespace 2:-> 'v 1:HOL4.semanticPrimitives.sem_env 'w 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.refs	'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 2:->
+HOL4.semanticPrimitives.result_CASE	'a 'b 2:HOL4.semanticPrimitives.result 'a 'c 2:-> 'b 1:HOL4.semanticPrimitives.error_result 'c 2:-> 'c 2:-> 2:-> 2:->

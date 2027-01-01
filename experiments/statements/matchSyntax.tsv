@@ -1,0 +1,19 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.App	0:HOL4.ast.op 0:HOL4.ast.exp 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Con	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 1:HOL4.option.option 0:HOL4.ast.exp 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Fun	0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Handle	0:HOL4.ast.exp 0:HOL4.ast.pat 0:HOL4.ast.exp 1:HOL4.option.option 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Ident	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 0:HOL4.ast.exp 2:->
+HOL4.ast.If	0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:-> 2:->
+HOL4.ast.Lannot	0:HOL4.ast.exp 0:HOL4.ast.locs 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Let	0:HOL4.mlstring.mlstring 1:HOL4.option.option 0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:-> 2:->
+HOL4.ast.Letrec	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Lit	0:HOL4.ast.lit 0:HOL4.ast.exp 2:->
+HOL4.ast.Log	0:HOL4.ast.lop 0:HOL4.ast.exp 0:HOL4.ast.exp 0:HOL4.ast.exp 2:-> 2:-> 2:->
+HOL4.ast.Mat	0:HOL4.ast.exp 0:HOL4.ast.pat 0:HOL4.ast.exp 1:HOL4.option.option 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ast.exp 2:-> 2:->
+HOL4.ast.Raise	0:HOL4.ast.exp 0:HOL4.ast.exp 2:->
+HOL4.ast.Tannot	0:HOL4.ast.exp 0:HOL4.ast.ast_t 0:HOL4.ast.exp 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.typeSystem.is_value	0:HOL4.ast.exp 0:bool 2:->

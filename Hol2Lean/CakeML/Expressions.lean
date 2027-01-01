@@ -1,13 +1,11 @@
-import Hol2Lean.CakeML.Functions
+import Hol2Lean.CakeML.Patterns
 
-/- CakeML references, higher-order functions, constructors, conditionals and
-   exceptions. Variables use the general instantiation rule, including
+/- CakeML references, higher-order functions, constructors, conditionals,
+   exceptions and pattern matching. Variables use the general instantiation rule, including
    de Bruijn shifting through local binders. -/
 namespace Hol2Lean.CakeML.Ref
 open Candle (MLString)
 open Classical
-
-abbrev Name := Ident MLString MLString
 
 inductive Op where
   | alloc | read | write | call
@@ -16,6 +14,12 @@ inductive Op where
 inductive LogOp where
   | both | either
   deriving Inhabited, DecidableEq
+
+-- Source locations have no meaning in the semantics.
+inductive Locs where
+  | none
+  | span (first last : Int × Int)
+  deriving Inhabited
 
 inductive Expr where
   | lit (l : Literal)
@@ -28,11 +32,14 @@ inductive Expr where
   | ifE (test yes no : Expr)
   | letE (x : Option MLString) (bound body : Expr)
   | letrec (fs : List (MLString × MLString × Expr)) (body : Expr)
+  -- Each row has a pattern, an optional guard and a body.
+  | mat (e : Expr) (rows : List (Pat × Option Expr × Expr))
+  | handle (e : Expr) (rows : List (Pat × Option Expr × Expr))
+  | typed (e : Expr) (t : AstTy)
+  | located (e : Expr) (l : Locs)
   deriving Inhabited
 
-def literalType : Literal → Ty
-  | .int _ => Tint | .char _ => Tchar | .str _ => Tstring
-  | .word8 _ => Tword8 | .word64 _ => Tword64 | .float64 _ => Tdouble
+abbrev Rows := List (Pat × Option Expr × Expr)
 
 def typeOp : Op → List Ty → Ty → Prop
   | .call, ts, t => ∃ a, ts = [Tfn a t,a]
@@ -84,6 +91,16 @@ mutual
     | letE : Typed g d e a → Typed g (optBind x 0 a d) body b → Typed g d (.letE x e body) b
     | letrec : TypedFuns g (bindVars 0 bs d) fs bs → Typed g (bindVars 0 bs d) body b →
         Typed g d (.letrec fs body) b
+    | mat : Typed g d e a → rows ≠ [] → TypedRows g d rows a t → Typed g d (.mat e rows) t
+    | handle : Typed g d e t → rows ≠ [] → TypedRows g d rows Texn t → Typed g d (.handle e rows) t
+    | typed : astFree [] a → astNames g.t a → Typed g d e (astType g.t a) →
+        Typed g d (.typed e a) (astType g.t a)
+    | located : Typed g d e t → Typed g d (.located e l) t
+  inductive TypedRows (g : TypeEnv) : Context → Rows → Ty → Ty → Prop where
+    | nil : TypedRows g d [] a t
+    | cons : (patNames p).Nodup → TypedPat (numTvs d) g p a bs →
+        (∀ x, q = some x → Typed g (bindVars 0 bs d) x Tbool) → Typed g (bindVars 0 bs d) e t →
+        TypedRows g d rows a t → TypedRows g d ((p,q,e) :: rows) a t
   inductive TypedFuns (g : TypeEnv) : Context → Funs Expr → Bindings → Prop where
     | nil : TypedFuns g d [] []
     | cons : checkFree (numTvs d) [] (Tfn a b) →
@@ -93,6 +110,24 @@ mutual
     | nil : TypedList g d [] []
     | cons : Typed g d e t → TypedList g d es ts → TypedList g d (e :: es) (t :: ts)
 end
+
+/-- CakeML's judgment for a whole table of rows. Patterns are typed below n
+    type binders, and the variables they bind are generalized over k. -/
+def typePes (n k : Nat) (g : TypeEnv) (d : Context) (rows : Rows) (a t : Ty) : Prop :=
+  ∀ row ∈ rows, ∃ bs, (patNames row.1).Nodup ∧ TypedPat n g row.1 a bs ∧
+    (∀ x, row.2.1 = some x → Typed g (bindVars k bs d) x Tbool) ∧ Typed g (bindVars k bs d) row.2.2 t
+
+theorem typedRowsIff {g d rows a t} : TypedRows g d rows a t ↔ typePes (numTvs d) 0 g d rows a t := by
+  induction rows with
+  | nil => exact ⟨fun _ => nofun,fun _ => .nil⟩
+  | cons row rows ih =>
+    constructor
+    · intro h
+      cases h with
+      | cons nd p guard e rest => exact List.forall_mem_cons.mpr ⟨⟨_,nd,p,guard,e⟩,ih.mp rest⟩
+    · intro h
+      obtain ⟨⟨_,nd,p,guard,e⟩,rest⟩ := List.forall_mem_cons.mp h
+      exact .cons nd p guard e (ih.mpr rest)
 
 def expressions : Expressions := ⟨Expr,inferInstance,Typed⟩
 def staticModel : Static := expressions.toStatic
@@ -113,6 +148,7 @@ theorem typedFunsIff {g d} {fs : Funs expressions.Expr} {bs} :
 def isValue : Expr → Prop
   | .lit _ | .var _ | .fn .. => True
   | .con _ es => ∀ e ∈ es, isValue e
+  | .typed e _ | .located e _ => isValue e
   | _ => False
 
 end Hol2Lean.CakeML.Ref

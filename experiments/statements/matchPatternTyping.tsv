@@ -1,0 +1,64 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.alist.alist_to_fmap	'a 'b 2:HOL4.pair.prod 1:HOL4.list.list 'a 'b 2:HOL4.finite_map.fmap 2:->
+HOL4.ast.Atapp	0:HOL4.ast.ast_t 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 0:HOL4.ast.ast_t 2:-> 2:->
+HOL4.ast.Atfun	0:HOL4.ast.ast_t 0:HOL4.ast.ast_t 0:HOL4.ast.ast_t 2:-> 2:->
+HOL4.ast.Attup	0:HOL4.ast.ast_t 1:HOL4.list.list 0:HOL4.ast.ast_t 2:->
+HOL4.ast.Atvar	0:HOL4.mlstring.mlstring 0:HOL4.ast.ast_t 2:->
+HOL4.ast.Char	0:HOL4.string.char 0:HOL4.ast.lit 2:->
+HOL4.ast.IntLit	0:HOL4.integer.int 0:HOL4.ast.lit 2:->
+HOL4.ast.Pany	0:HOL4.ast.pat
+HOL4.ast.Pas	0:HOL4.ast.pat 0:HOL4.mlstring.mlstring 0:HOL4.ast.pat 2:-> 2:->
+HOL4.ast.Pcon	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 1:HOL4.option.option 0:HOL4.ast.pat 1:HOL4.list.list 0:HOL4.ast.pat 2:-> 2:->
+HOL4.ast.Plit	0:HOL4.ast.lit 0:HOL4.ast.pat 2:->
+HOL4.ast.Por	0:HOL4.ast.pat 0:HOL4.ast.pat 0:HOL4.ast.pat 2:-> 2:->
+HOL4.ast.Pref	0:HOL4.ast.pat 0:HOL4.ast.pat 2:->
+HOL4.ast.Ptannot	0:HOL4.ast.pat 0:HOL4.ast.ast_t 0:HOL4.ast.pat 2:-> 2:->
+HOL4.ast.Pvar	0:HOL4.mlstring.mlstring 0:HOL4.ast.pat 2:->
+HOL4.ast.StrLit	0:HOL4.mlstring.mlstring 0:HOL4.ast.lit 2:->
+HOL4.ast.Word64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.Word8	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.LET	'a 'b 2:-> 'a 'b 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.list.ALL_DISTINCT	'a 1:HOL4.list.list 0:bool 2:->
+HOL4.list.APPEND	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.ZIP	'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:HOL4.pair.prod 'a 'b 2:HOL4.pair.prod 1:HOL4.list.list 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.namespace.nsLookup	'm 'n 'v 3:HOL4.namespace.namespace 'm 'n 2:HOL4.namespace.id 'v 1:HOL4.option.option 2:-> 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.sorting.PERM	'a 1:HOL4.list.list 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.typeSystem.Tapp	0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.typeSystem.t 2:-> 2:->
+HOL4.typeSystem.Tchar	0:HOL4.typeSystem.t
+HOL4.typeSystem.Tfn	0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 2:-> 2:->
+HOL4.typeSystem.Tint	0:HOL4.typeSystem.t
+HOL4.typeSystem.Tref	0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 2:->
+HOL4.typeSystem.Tstring	0:HOL4.typeSystem.t
+HOL4.typeSystem.Ttup	0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.typeSystem.t 2:->
+HOL4.typeSystem.Tvar	0:HOL4.mlstring.mlstring 0:HOL4.typeSystem.t 2:->
+HOL4.typeSystem.Tword64	0:HOL4.typeSystem.t
+HOL4.typeSystem.Tword8	0:HOL4.typeSystem.t
+HOL4.typeSystem.check_freevars	0:HOL4.num.num 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:->
+HOL4.typeSystem.check_freevars_ast	0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.ast.ast_t 0:bool 2:-> 2:->
+HOL4.typeSystem.check_type_names	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.ast.ast_t 0:bool 2:-> 2:->
+HOL4.typeSystem.recordtype\.type_env\.seldef\.c	0:HOL4.typeSystem.type_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:->
+HOL4.typeSystem.recordtype\.type_env\.seldef\.t	0:HOL4.typeSystem.type_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:->
+HOL4.typeSystem.type_name_subst	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 1:HOL4.list.list 0:HOL4.typeSystem.t 2:HOL4.pair.prod 3:HOL4.namespace.namespace 0:HOL4.ast.ast_t 0:HOL4.typeSystem.t 2:-> 2:->
+HOL4.typeSystem.type_p	0:HOL4.num.num 0:HOL4.typeSystem.type_env 0:HOL4.ast.pat 0:HOL4.typeSystem.t 0:HOL4.mlstring.mlstring 0:HOL4.typeSystem.t 2:HOL4.pair.prod 1:HOL4.list.list 0:bool 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.type_ps	0:HOL4.num.num 0:HOL4.typeSystem.type_env 0:HOL4.ast.pat 1:HOL4.list.list 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.typeSystem.t 2:HOL4.pair.prod 1:HOL4.list.list 0:bool 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.type_subst	0:HOL4.mlstring.mlstring 0:HOL4.typeSystem.t 2:HOL4.finite_map.fmap 0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 2:-> 2:->

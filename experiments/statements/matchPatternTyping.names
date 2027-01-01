@@ -1,0 +1,6 @@
+check_freevars_ast_def
+check_type_names_def
+type_name_subst_def
+type_p_rules
+type_p_ind
+type_p_cases

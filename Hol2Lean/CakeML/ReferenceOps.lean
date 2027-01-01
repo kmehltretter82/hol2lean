@@ -11,7 +11,7 @@ abbrev StoreOK := typeStore Has
 
 variable {c : Ctors} {m f : StoreTypes} {s : Memory Val} {v : Value expressions.Expr} {t : Ty}
 
-theorem location (hv : Has 0 c m v (Tref t)) (ok : ctOK c) :
+theorem location {n} (hv : Has n c m v (Tref t)) (ok : ctOK c) :
     ∃ k, v = .loc True k ∧ flookup m k = some (.ref t) := by
   cases canonical (X := expressions) hv ok (by simp only [Tref,Primitive]; decide)
   case ref h => exact ⟨_,rfl,h⟩

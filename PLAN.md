@@ -204,11 +204,15 @@ generalization.
 The same soundness statement now covers named constructors, tuples, `If`, `Log`
 and `Raise`, including the exception branch of the result.
 
+**[Patterns and handlers](experiments/statements/#patterns-and-handlers) passed.**
+Lean certified CakeML's pattern typing rules, its matcher, `pat_type_sound` and
+both conjuncts of `exp_type_sound`. The fragment now has the complete pattern
+language, guards, `Mat`, `Handle` and annotations.
+
 Next, extend the fragment toward the full expression language, in this order:
 
-1. Patterns, guards, `Mat` and `Handle`, which bring in the `evaluate_match`
-   conjunct.
-2. Annotations, `Open`, `Assert` and the remaining operators.
+1. `Open` and `Assert`, the two missing expression forms.
+2. The remaining operators.
 
 Estimate the cost of whole-program soundness once both conjuncts cover enough
 of the language.

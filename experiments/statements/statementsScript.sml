@@ -4,7 +4,7 @@
 Theory statements
 Ancestors
   typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
-  referenceFragment callFragment dataFragment
+  referenceFragment callFragment dataFragment matchFragment
 Libs
   preamble
 
@@ -205,3 +205,21 @@ val _ = data "dataTyping" ["data_type_raise","data_type_con","data_type_tuple","
 val _ = selected "semanticPrimitives" "dataRuntime"
   (dataFacts "exp_or_val" @ ["Boolv_def","do_con_check_def","build_conv_def","do_log_def","do_if_def"])
 val _ = data "dataEvaluation" ["data_evaluate_raise","data_evaluate_con","data_evaluate_log","data_evaluate_if"]
+
+val basicFacts = ["11","distinct","induction"]
+fun matches name facts = selected "matchFragment" name facts
+val _ = library "matchLibrary" [("bool",["RES_FORALL_DEF"]), ("option",["THE_DEF"]), ("sorting",["PERM_DEF"])]
+val _ = selected "ast" "matchPatterns"
+  (List.concat (map (fn t => map (fn f => t ^ "_" ^ f) basicFacts) ["ast_t","pat","locs"]) @ ["pat_bindings_def"])
+val _ = matches "matchSyntax" ["match_expr_injective","match_expr_distinct","match_is_value"]
+val _ = selected "typeSystem" "matchPatternTyping" ["check_freevars_ast_def","check_type_names_def",
+  "type_name_subst_def","type_p_rules","type_p_ind","type_p_cases"]
+val _ = export "matchTyping"
+  (("type_pes_def",DB.fetch "typeSysProps" "type_pes_def") ::
+   map (fn n => (n, DB.fetch "matchFragment" n)) ["match_type_mat","match_type_handle","match_type_annotation"])
+val _ = selected "semanticPrimitives" "matchRuntime"
+  (dataFacts "match_result" @ ["lit_same_type_def","same_ctor_def","reorder_bindings_def","pmatch_def",
+    "can_pmatch_all_def","bind_exn_v_def"])
+val _ = matches "matchEvaluation" ["match_evaluate_mat","match_evaluate_handle","match_evaluate_annotation",
+  "match_rows_nil","match_rows_cons"]
+val _ = selected "typeSound" "matchSoundness" ["pat_type_sound","exp_type_sound"]

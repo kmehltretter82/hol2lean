@@ -101,6 +101,93 @@ theorem safeRec {fs bs body t} (h : Base g d) (funcs : TypedFuns g (bindVars 0 b
   erw [ite_eq_left nd]
   exact tail s m _ le hs (recursiveMatch h he funcs.functions nd)
 
+theorem safeTyped {e a t} (body : Safe.{u} k n c g d e t) : Safe.{u} k n c g d (.typed e a) t := by
+  intro α s m env le hs he
+  rw [evalTyped,quiet]
+  exact body s m env le hs he
+
+theorem safeLocated {e l t} (body : Safe.{u} k n c g d e t) : Safe.{u} k n c g d (.located e l) t := by
+  intro α s m env le hs he
+  rw [evalLocated,quiet]
+  exact body s m env le hs he
+
+/-- Each pattern is typed below n type binders. Guards and bodies are
+    monomorphic and safe with the pattern's variables in scope. -/
+def RowsSafe.{u} (k n : Nat) (c : Ctors) (g : TypeEnv) (d : Context) (rows : Rows) (a t : Ty) : Prop :=
+  ∀ row ∈ rows, ∃ bs, (patNames row.1).Nodup ∧ TypedPat n g row.1 a bs ∧
+    (∀ x, row.2.1 = some x → Safe.{u} k 0 c g (bindVars n bs d) x Tbool) ∧
+    Safe.{u} k 0 c g (bindVars n bs d) row.2.2 t
+
+theorem RowsSafe.canMatch {rows a t} (rs : RowsSafe.{u} k n c g d rows a t) (ok : good c) {refs : Memory Val}
+    (hs : StoreOK c refs m) (he : Matches c m env g d) {v : Val} (hv : Has n c m v a) :
+    Ref.canMatch env.c refs (rows.map Prod.fst) v :=
+  canMatchSound (List.forall_mem_map.mpr fun row mem => (rs row mem).imp fun _ h => h.2.1) ok.1 he.1 hs hv
+
+/-- The result type is the same for every row. The exception x is raised
+    when no row applies. -/
+theorem rowsSound {α : Type u} {rows a t} (ok : good c) (rs : RowsSafe.{u} k n c g d rows a t)
+    {s : State α} {m : StoreTypes} {v x : Val} (le : s.clock ≤ k) (hs : StoreOK c s.refs m)
+    (he : Matches c m env g d) (hv : Has n c m v a) (hx : Has 0 c m x Texn) :
+    Checked c m s False (fun f w => Has 0 c f w t) (evalRows rows v x s env) := by
+  induction rows generalizing s m with
+  | nil =>
+    rw [rowsNil]
+    exact .raised m s.refs s.clock x (refl m) hs rfl hx id
+  | cons row rows ih =>
+    have rest : RowsSafe.{u} k n c g d rows a t := fun r hr => rs r (.tail _ hr)
+    obtain ⟨p,guard,body⟩ := row
+    obtain ⟨bs,nd,hp,test,tail⟩ := rs _ (.head _)
+    have fits := hp.sound ok.1 he.1 hs hv (b := []) (tb := []) trivial
+    rw [List.append_nil] at fits
+    cases guard with
+    | none =>
+      rw [rowsPlain,ite_eq_left nd]
+      rcases fits with miss | ⟨b,hit,hb⟩
+      · rw [miss]
+        exact ih rest le hs he hv hx
+      · rw [hit]
+        exact (tail s m _ le hs (he.binds hb)).chain (refl m) False.elim False.elim
+    | some guard =>
+      rw [rowsGuard,ite_eq_left nd]
+      rcases fits with miss | ⟨b,hit,hb⟩
+      · rw [miss]
+        exact ih rest le hs he hv hx
+      rw [hit]
+      refine (test guard rfl s m _ le hs (he.binds hb)).andThen (unfoldClock s guard _).2
+        False.elim (r := False) id ?_
+      intro f refs ticks (w : Val) typed ext less hw
+      obtain ⟨y,eq⟩ : ∃ y, asBool (E := Expr) w = some y := boolCanonical ok hw
+      have low := Nat.le_trans less le
+      dsimp only
+      generalize asBool w = result at eq ⊢
+      subst eq
+      cases y
+      · dsimp only
+        rw [ite_eq_left (rest.canMatch ok typed (he.weaken ext) (keep ext hv))]
+        exact ih rest low typed (he.weaken ext) (keep ext hv) (keep ext hx)
+      · exact (tail _ f _ low typed ((he.binds hb).weaken ext)).chain (refl f) False.elim False.elim
+
+theorem bindException (ok : good c) : Has n c m bindExn Texn :=
+  by refine roll (.con ⟨nofun,?_,?_,ok.2.2.1.1⟩) <;> trivial
+
+theorem safeMat {e rows a t} (ok : good c) (body : Safe.{u} k 0 c g d e a)
+    (rs : RowsSafe.{u} k 0 c g d rows a t) : Safe.{u} k 0 c g d (.mat e rows) t := by
+  intro α s m env le hs he
+  rw [evalMat,quiet]
+  refine (body s m env le hs he).andThen (unfoldClock s e env).2 False.elim (r := False) id ?_
+  intro f refs ticks v typed ext less hv
+  rw [ite_eq_left (rs.canMatch ok typed (he.weaken ext) hv)]
+  exact rowsSound ok rs (Nat.le_trans less le) typed (he.weaken ext) hv (bindException ok)
+
+theorem safeHandle {e rows t} (ok : good c) (body : Safe.{u} k 0 c g d e t)
+    (rs : RowsSafe.{u} k 0 c g d rows Texn t) : Safe.{u} k 0 c g d (.handle e rows) t := by
+  intro α s m env le hs he
+  rw [evalHandle,quiet]
+  refine (body s m env le hs he).rescue (unfoldClock s e env).2 ?_
+  intro f refs ticks v typed ext less hv
+  rw [ite_eq_left (rs.canMatch ok typed (he.weaken ext) hv)]
+  exact rowsSound ok rs (Nat.le_trans less le) typed (he.weaken ext) hv hv
+
 theorem literal (l : Literal) : Has n c m (.lit l) (literalType l) :=
   match l with
   | .int _ => roll .int
@@ -138,7 +225,10 @@ theorem safeValue {e t} (ok : ctOK c) (h : Base g d)
     safeCon (safeValues ok h es (by simpa only [isValue] using value))
       (buildsNamed (by simpa only [binderCount h] using free) len entry)
   | .tuple es => safeCon (safeValues ok h es (by simpa only [isValue] using value)) (buildsTuple _)
-  | .raise .. | .log .. | .ifE .. | .app .. | .letE .. | .letrec .. => by simp only [isValue] at value
+  | .typed _ _ e => safeTyped (safeValue ok h e (by simpa only [isValue] using value))
+  | .located e => safeLocated (safeValue ok h e (by simpa only [isValue] using value))
+  | .raise .. | .log .. | .ifE .. | .app .. | .letE .. | .letrec .. | .mat .. | .handle .. => by
+    simp only [isValue] at value
 
 theorem safeValues {es ts} (ok : ctOK c) (h : Base g d)
     (typed : TypedList g (bindTvar n d) es ts) (values : ∀ e ∈ es, isValue e) :
@@ -165,6 +255,19 @@ mutual
       safeLet (bound.safe ok ih h) (body.safe ok ih (h.opt _ (bound.closed h)))
     | .letrec fs body =>
       safeRec h fs (body.safe ok ih (h.vars fs.functions (by simp [h.zero])))
+    | .mat e _ rows => safeMat ok (e.safe ok ih h) (rows.safe ok ih h)
+    | .handle e _ rows => safeHandle ok (e.safe ok ih h) (rows.safe ok ih h)
+    | .typed _ _ e => safeTyped (e.safe ok ih h)
+    | .located e => safeLocated (e.safe ok ih h)
+
+  theorem TypedRows.safe {rows a t d} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
+      (h : Base g d) (typed : TypedRows g d rows a t) : RowsSafe.{u} k 0 c g d rows a t :=
+    match typed with
+    | .nil => nofun
+    | .cons (bs := bs) nd p guard e rows =>
+      have inner : Base g (bindVars 0 bs d) := h.binds (h.zero ▸ (p.free h.globalOK.2.2).2)
+      List.forall_mem_cons.mpr ⟨⟨bs,nd,h.zero ▸ p,fun x hx => (guard x hx).safe ok ih inner,
+        e.safe ok ih inner⟩,rows.safe ok ih h⟩
 
   theorem TypedList.safe {es ts d} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
       (h : Base g d) (typed : TypedList g d es ts) : listRel (Safe.{u} k 0 c g d) es ts :=
@@ -194,6 +297,17 @@ theorem evaluateSound {es ts} (ok : good c) (h : Base g d) (hs : StoreOK c s.ref
     (typed : TypedList g (bindTvar n d) es ts) :
     Checked c m s (∀ e ∈ es, quiet e) (fun f vs => listRel (Has n c f) vs ts) (evaluate s env es) :=
   sequenceSound (typed.polymorphic ok h values) (Nat.le_refl _) hs he
+
+/-- Soundness of matching for a polymorphic value. Rows are monomorphic, and a
+    result without free type binders is also a polymorphic one. -/
+theorem evaluateMatchSound {rows a t} {v x : Val} (ok : good c) (h : Base g d) (hs : StoreOK c s.refs m)
+    (he : Matches c m env g d) (hv : Has n c m v a) (hx : Has 0 c m x Texn)
+    (typed : typePes n n g d rows a t) :
+    Checked c m s False (fun f w => Has 0 c f w t) (evalRows rows v x s env) := by
+  refine rowsSound ok (fun row mem => ?_) (Nat.le_refl _) hs he hv hx
+  obtain ⟨bs,nd,p,guard,body⟩ := typed row mem
+  have inner := h.binds (p.free h.globalOK.2.2).2
+  exact ⟨bs,nd,p,fun x hx => soundAt ok _ inner (guard x hx),soundAt ok _ inner body⟩
 
 theorem callFreeSound {es ts} (ok : good c) (hg : okEnv g)
     (hs : StoreOK c s.refs m) (he : typeEnv Has c m env g)

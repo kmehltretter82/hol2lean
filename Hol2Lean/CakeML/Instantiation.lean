@@ -90,6 +90,10 @@ theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 
   | .tuple es => by simpa only [Ttup,checkFree] using es.closed h
   | .log .. => by simp [Tbool,checkFree]
   | .ifE _ yes _ => yes.closed h
+  | .mat _ ne rows => rows.closed h ne
+  | .handle e _ _ => e.closed h
+  | .typed free names _ => astClosed h.globalOK.2.2 _ free names
+  | .located e => e.closed h
   | .var (x := x) len free entry =>
     subFree (h.zero ▸ free) _ (len ▸ (h.lookup x).2 _ _ ((h.lookup x).1.symm.trans entry))
   | .app _ _ free => h.zero ▸ free
@@ -98,6 +102,12 @@ theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 
   | .fn free body => by
     have fa : checkFree 0 [] _ := h.zero ▸ free
     simp [Tfn,checkFree,fa,body.closed (h.bind _ fa)]
+
+theorem TypedRows.closed {d rows a t} (typed : TypedRows g d rows a t) (h : Base g d)
+    (ne : rows ≠ []) : checkFree 0 [] t :=
+  match typed with
+  | .nil => (ne rfl).elim
+  | .cons _ p _ e _ => e.closed (h.binds (h.zero ▸ (p.free h.globalOK.2.2).2))
 
 theorem TypedList.closed {d es ts} (typed : TypedList g d es ts) (h : Base g d) :
     ∀ t ∈ ts, checkFree 0 [] t :=
@@ -121,7 +131,7 @@ theorem lookupBindings (args : List Ty) (bs : Bindings) (x : MLString) :
   split <;> rfl
 
 structure Subst (args : List Ty) (g : TypeEnv) (d d' : Context) : Prop where
-  ctors : okCtors g.c
+  env : okEnv g
   len : numTvs d = args.length
   free : ∀ a ∈ args, checkFree (numTvs d') [] a
   lookup : ∀ x ys u, lookupVar x d g = some (List.length ys,u) →
@@ -132,7 +142,7 @@ variable {d' : Context}
 
 theorem substitution (h : Base g d) (free : ∀ a ∈ args, checkFree n [] a) :
     Subst args g (bindTvar args.length d) (bindTvar n d) := by
-  refine ⟨h.globalOK.2.1,?_,?_,?_⟩
+  refine ⟨h.globalOK,?_,?_,?_⟩
   case refine_3 =>
     intro x ys u entry
     rw [(bindMore h.localOK h.zero _).lookup,(h.lookup x).1] at entry
@@ -155,7 +165,7 @@ theorem lookupLocal (x : MLString) (i : Name) :
 
 theorem Subst.name (w : Subst args g d d') (x t) :
     Subst args g (.name x 0 t d) (.name x 0 (sub args t) d') := by
-  refine ⟨w.ctors,w.len,w.free,?_⟩
+  refine ⟨w.env,w.len,w.free,?_⟩
   intro i ys u
   simp only [lookupLocal]
   split
@@ -184,6 +194,36 @@ theorem Subst.var (w : Subst args g d d') {x ys u} (len : k = List.length ys)
   exact .var (List.length_map _).symm (List.forall_mem_map.mpr fun a ha => w.check (free a ha)) hv
 
 mutual
+  theorem TypedPat.substitute {p t bs} (h : TypedPat args.length g p t bs) (ok : okEnv g)
+      (free : ∀ a ∈ args, checkFree n [] a) : TypedPat n g p (sub args t) (subBindings args bs) :=
+    match h with
+    | .any f => .any (subFree free _ f)
+    | .var f => .var (subFree free _ f)
+    | .lit l => (subClosed _ (freeLit _)).symm ▸ TypedPat.lit l
+    | .con (names := names) (args := ys) f len ps entry => by
+      rw [subApp]
+      exact .con (List.forall_mem_map.mpr fun a ha => subFree free a (f a ha))
+        ((List.length_map _).trans len)
+        (subSpecialize names ys (ok.2.1 _ _ entry) ▸ ps.substitute ok free) entry
+    | .tuple ps => by simpa only [Ttup,subApp] using TypedPat.tuple (ps.substitute ok free)
+    | .ref p => by simpa [Tref,subApp] using TypedPat.ref (p.substitute ok free)
+    | .as p => by simpa [subBindings] using TypedPat.as (p.substitute ok free)
+    | .or p q nd same => .or (p.substitute ok free) (q.substitute ok free)
+        (by simpa [subBindings,Function.comp_def] using nd) (same.map _)
+    | .typed f names p => by
+      have closed := subClosed (args := args) _ (astClosed ok.2.2 _ f names)
+      rw [closed]
+      exact .typed f names (closed ▸ p.substitute ok free)
+  theorem TypedPats.substitute {ps ts bs} (h : TypedPats args.length g ps ts bs) (ok : okEnv g)
+      (free : ∀ a ∈ args, checkFree n [] a) :
+      TypedPats n g ps (ts.map (sub args)) (subBindings args bs) :=
+    match h with
+    | .nil => .nil
+    | .cons p ps => by
+      simpa [subBindings] using TypedPats.cons (p.substitute ok free) (ps.substitute ok free)
+end
+
+mutual
   theorem Typed.substitute {d d' e t} (h : Typed g d e t) (w : Subst args g d d') :
       Typed g d' e (sub args t) :=
     match h with
@@ -193,10 +233,17 @@ mutual
       rw [subApp]
       exact .con (List.forall_mem_map.mpr fun a ha => w.check (free a ha))
         (len.trans (List.length_map _).symm)
-        (subSpecialize names ys (w.ctors _ _ entry) ▸ es.substitute w) entry
+        (subSpecialize names ys (w.env.2.1 _ _ entry) ▸ es.substitute w) entry
     | .tuple es => by simpa only [Ttup,subApp] using Typed.tuple (es.substitute w)
     | .log a b => subBool.symm ▸ .log (subBool ▸ a.substitute w) (subBool ▸ b.substitute w)
     | .ifE a b e => .ifE (subBool ▸ a.substitute w) (b.substitute w) (e.substitute w)
+    | .mat e ne rows => .mat (e.substitute w) ne (rows.substitute w)
+    | .handle e ne rows => .handle (e.substitute w) ne (subExn ▸ rows.substitute w)
+    | .typed f names e => by
+      have closed := subClosed (args := args) _ (astClosed w.env.2.2 _ f names)
+      rw [closed]
+      exact .typed f names (closed ▸ e.substitute w)
+    | .located e => .located (e.substitute w)
     | .var len free entry => w.var len free entry
     | .app es op free => .app (es.substitute w) (subOp op) (w.check free)
     | .fn free body => by simpa only [subFn] using Typed.fn (w.check free) (body.substitute (w.name _ _))
@@ -208,6 +255,14 @@ mutual
     match h with
     | .nil => .nil
     | .cons e es => .cons (e.substitute w) (es.substitute w)
+
+  theorem TypedRows.substitute {d d' rows a t} (h : TypedRows g d rows a t) (w : Subst args g d d') :
+      TypedRows g d' rows (sub args a) (sub args t) :=
+    match h with
+    | .nil => .nil
+    | .cons nd p guard e rows =>
+      .cons nd ((w.len ▸ p).substitute w.env w.free) (fun x hx => subBool ▸ (guard x hx).substitute (w.vars _))
+        (e.substitute (w.vars _)) (rows.substitute w)
 
   theorem TypedFuns.substitute {d d' fs bs} (h : TypedFuns g d fs bs) (w : Subst args g d d') :
       TypedFuns g d' fs (subBindings args bs) :=

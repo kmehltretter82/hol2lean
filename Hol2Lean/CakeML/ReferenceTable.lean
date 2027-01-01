@@ -96,8 +96,52 @@ def dataEvaluation : Statements.Export where
   names := include_str "../../experiments/statements/dataEvaluation.names"
   schemes := include_str "../../experiments/statements/dataEvaluation.tsv"
 
+def matchLibrary : Statements.Export where
+  article := include_str "../../experiments/statements/matchLibrary.art"
+  names := include_str "../../experiments/statements/matchLibrary.names"
+  schemes := include_str "../../experiments/statements/matchLibrary.tsv"
+
+def matchPatterns : Statements.Export where
+  article := include_str "../../experiments/statements/matchPatterns.art"
+  names := include_str "../../experiments/statements/matchPatterns.names"
+  schemes := include_str "../../experiments/statements/matchPatterns.tsv"
+
+def matchSyntax : Statements.Export where
+  article := include_str "../../experiments/statements/matchSyntax.art"
+  names := include_str "../../experiments/statements/matchSyntax.names"
+  schemes := include_str "../../experiments/statements/matchSyntax.tsv"
+
+def matchPatternTyping : Statements.Export where
+  article := include_str "../../experiments/statements/matchPatternTyping.art"
+  names := include_str "../../experiments/statements/matchPatternTyping.names"
+  schemes := include_str "../../experiments/statements/matchPatternTyping.tsv"
+
+def matchTyping : Statements.Export where
+  article := include_str "../../experiments/statements/matchTyping.art"
+  names := include_str "../../experiments/statements/matchTyping.names"
+  schemes := include_str "../../experiments/statements/matchTyping.tsv"
+
+def matchRuntime : Statements.Export where
+  article := include_str "../../experiments/statements/matchRuntime.art"
+  names := include_str "../../experiments/statements/matchRuntime.names"
+  schemes := include_str "../../experiments/statements/matchRuntime.tsv"
+
+def matchEvaluation : Statements.Export where
+  article := include_str "../../experiments/statements/matchEvaluation.art"
+  names := include_str "../../experiments/statements/matchEvaluation.names"
+  schemes := include_str "../../experiments/statements/matchEvaluation.tsv"
+
+def matchSoundness : Statements.Export where
+  article := include_str "../../experiments/statements/matchSoundness.art"
+  names := include_str "../../experiments/statements/matchSoundness.names"
+  schemes := include_str "../../experiments/statements/matchSoundness.tsv"
+
 def setClock (f : Nat → Nat) (s : State α) := {s with clock := f s.clock}
 def setTypes (f : ValEnv → ValEnv) (g : TypeEnv) := {g with v := f g.v}
+def resForall (s p : A → Prop) : Prop := ∀ x, s x → p x
+def sameCtor (a b : Stamp) : Prop := a = b
+noncomputable def reorderAll {K : Type _} [Nonempty K] {V : Type _} [Nonempty V] (names : List K) (b : List (K × V)) : List (K × V) :=
+  names.map fun x => (x,the (Lib.lookup b x))
 
 def articles := [("refBindings",refBindings), ("refSyntax",refSyntax),
   ("refTyping",refTyping), ("refResults",refResults),
@@ -105,10 +149,14 @@ def articles := [("refBindings",refBindings), ("refSyntax",refSyntax),
   ("refConstructors",refConstructors), ("refSoundness",refSoundness),
   ("refArithmetic",refArithmetic), ("refReject",refReject),
   ("callSyntax",callSyntax), ("callRuntime",callRuntime), ("callEvaluation",callEvaluation), ("callSoundness",callSoundness),
-  ("dataSyntax",dataSyntax), ("dataTyping",dataTyping), ("dataRuntime",dataRuntime), ("dataEvaluation",dataEvaluation)]
+  ("dataSyntax",dataSyntax), ("dataTyping",dataTyping), ("dataRuntime",dataRuntime), ("dataEvaluation",dataEvaluation),
+  ("matchLibrary",matchLibrary), ("matchPatterns",matchPatterns), ("matchSyntax",matchSyntax), ("matchPatternTyping",matchPatternTyping),
+  ("matchTyping",matchTyping), ("matchRuntime",matchRuntime), ("matchEvaluation",matchEvaluation), ("matchSoundness",matchSoundness)]
 
 def operators := Environment.operators ++ [
   ("HOL4.ast.exp",0,"Ref.Expr"), ("HOL4.ast.op",0,"Op"), ("HOL4.ast.lop",0,"LogOp"),
+  ("HOL4.ast.pat",0,"Pat"), ("HOL4.ast.ast_t",0,"AstTy"), ("HOL4.ast.locs",0,"Locs"),
+  ("HOL4.semanticPrimitives.match_result",1,"Match"),
   ("HOL4.semanticPrimitives.exp_or_val",0,"(Branch Ref.Expr Val)"),
   ("HOL4.semanticPrimitives.v",0,"Val"),
   ("HOL4.typeSoundInvariants.store_t",0,"CellType"),
@@ -123,11 +171,20 @@ def vocabulary :=
   fromTheory "ast" [("Opapp","Op.call"), ("Letrec","Ref.Expr.letrec"), ("Opref","Op.alloc"), ("Opderef","Op.read"), ("Opassign","Op.write"),
     ("Lit","Ref.Expr.lit"), ("Ident","Ref.Expr.var"), ("Fun","Ref.Expr.fn"),
     ("Let","Ref.Expr.letE"), ("App","Ref.Expr.app"), ("Raise","Ref.Expr.raise"), ("Con","Ref.Expr.con"),
-    ("Log","Ref.Expr.log"), ("If","Ref.Expr.ifE"), ("Andalso","LogOp.both"), ("Orelse","LogOp.either")] ++
+    ("Log","Ref.Expr.log"), ("If","Ref.Expr.ifE"), ("Andalso","LogOp.both"), ("Orelse","LogOp.either"),
+    ("Mat","Ref.Expr.mat"), ("Handle","Ref.Expr.handle"), ("Tannot","Ref.Expr.typed"), ("Lannot","Ref.Expr.located"),
+    ("NoLocs","Locs.none"), ("Locs","Locs.span"),
+    ("Atvar","AstTy.var"), ("Atfun","AstTy.fn"), ("Attup","AstTy.tup"), ("Atapp","AstTy.app"),
+    ("Pany","Pat.any"), ("Pvar","Pat.var"), ("Plit","Pat.lit"), ("Pcon","Pat.con"), ("Pref","Pat.ref"),
+    ("Pas","Pat.as"), ("Por","Pat.or"), ("Ptannot","Pat.typed"),
+    ("pat_bindings","patNames"), ("pats_bindings","patsNames")] ++
+  [("HOL4.bool.RES_FORALL","resForall"), ("HOL4.option.THE","the!"), ("HOL4.typeSysProps.type_pes","typePes")] ++
   fromTheory "typeSystem" [("is_value","isValue"), ("recordtype\\.type_env\\.seldef\\.v_fupd","setTypes"),
     ("type_op","typeOp"), ("type_es","TypedList"),
     ("deBruijn_inc","shift"), ("deBruijn_subst","Ref.instantiate"), ("opt_bind_name","optBind"),
-    ("tveLookup","localLookup"), ("lookup_varE","lookupE"), ("lookup_var","lookupVar")] ++
+    ("tveLookup","localLookup"), ("lookup_varE","lookupE"), ("lookup_var","lookupVar"),
+    ("check_freevars_ast","astFree"), ("check_type_names","astNames"), ("type_name_subst","astType"),
+    ("type_p","TypedPat"), ("type_ps","TypedPats")] ++
   fromTheory "semanticPrimitives" ([
     ("find_recfun","findRec"), ("build_rec_env","buildRecEnv"), ("do_opapp","doOpApp"),
     ("Boolv","boolV Ref.Expr"), ("do_con_check","conCheck Stamp"), ("build_conv","buildConv Ref.Expr"),
@@ -138,13 +195,18 @@ def vocabulary :=
     ("bind_stamp","Stamp.exnStamp 0"), ("chr_stamp","Stamp.exnStamp 1"),
     ("div_stamp","Stamp.exnStamp 2"), ("subscript_stamp","Stamp.exnStamp 3"),
     ("bool_type_num","Nat.zero"), ("list_type_num","Nat.succ Nat.zero"), ("do_app","doApp"),
+    ("No_match","Match.miss"), ("Match_type_error","Match.wrong"), ("Match","Match.hit"),
+    ("match_result_CASE","matchCase"), ("lit_same_type","litSame"), ("same_ctor","sameCtor"),
+    ("reorder_bindings","reorderAll!"), ("pmatch","pmatch Ref.Expr"), ("pmatch_list","pmatchList Ref.Expr"),
+    ("can_pmatch_all","canMatch Ref.Expr"), ("bind_exn_v","bindExn"),
     ("recordtype\\.sem_env\\.seldef\\.v_fupd","setVars")] ++
     [("refs","State.refs"), ("ffi","State.ffi"), ("clock","State.clock"), ("clock_fupd","setClock"),
      ("refs_fupd","setRefs"), ("ffi_fupd","setFfi"), ("next_type_stamp","State.nextType"),
      ("next_exn_stamp","State.nextExn")].map fun (f,v) => ("recordtype\\.state\\.seldef\\." ++ f,v)) ++
   fromTheory "typeSoundInvariants" [("ctMap_has_exns","hasExceptions"), ("ctMap_has_lists","hasLists"),
     ("ctMap_has_bools","hasBooleans"), ("good_ctMap","good")] ++
-  fromTheory "evaluate" [("dec_clock","decClock"), ("evaluate","Ref.evaluate"), ("list_result","listResult")]
+  fromTheory "evaluate" [("dec_clock","decClock"), ("evaluate","Ref.evaluate"), ("list_result","listResult"),
+    ("evaluate_match","evaluateMatch")]
 
 def symbols := Statements.symbols (articles.map Prod.snd) operators vocabulary
 def checkedTable := Article.symbols.table `Hol2Lean.CakeML.Ref.Article.Table

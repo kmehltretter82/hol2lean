@@ -5,12 +5,6 @@ open Candle (MLString)
 
 variable {g : TypeEnv} {d d' : Context} {n m : Nat}
 
-theorem freeMono (h : n ≤ m) : ∀ t, checkFree n [] t → checkFree m [] t :=
-  tyInduct (P := fun t => checkFree n [] t → checkFree m [] t)
-    (fun _ => by simp [checkFree])
-    (fun _ => by simp only [checkFree]; exact (Nat.lt_of_lt_of_le · h))
-    (fun ts ih i => by simp only [checkFree]; exact fun free t mem => ih t mem (free t mem))
-
 theorem shiftClosed (k inc : Nat) : ∀ t, checkFree k [] t → shift k inc t = t :=
   tyInduct (P := fun t => checkFree k [] t → shift k inc t = t)
     (fun _ _ => by rw [shift])
@@ -49,12 +43,23 @@ mutual
     | .tuple es => .tuple (es.weaken w)
     | .log a b => .log (a.weaken w) (b.weaken w)
     | .ifE a b e => .ifE (a.weaken w) (b.weaken w) (e.weaken w)
+    | .mat e ne rows => .mat (e.weaken w) ne (rows.weaken w)
+    | .handle e ne rows => .handle (e.weaken w) ne (rows.weaken w)
+    | .typed free names e => .typed free names (e.weaken w)
+    | .located e => .located (e.weaken w)
     | .var len free entry =>
       .var len (fun a ha => freeMono w.more a (free a ha)) ((w.lookup _).trans entry)
     | .fn free body => .fn (freeMono w.more _ free) (body.weaken (w.name _ _ _))
     | .app args op free => .app (args.weaken w) op (freeMono w.more _ free)
     | .letrec fs body => .letrec (fs.weaken (w.vars _)) (body.weaken (w.vars _))
     | .letE bound body => .letE (bound.weaken w) (body.weaken (w.opt _ _ _))
+
+  theorem TypedRows.weaken {d d' rows a t} (h : TypedRows g d rows a t) (w : Extends d d') :
+      TypedRows g d' rows a t :=
+    match h with
+    | .nil => .nil
+    | .cons nd p guard e rows =>
+      .cons nd (p.mono w.more) (fun x hx => (guard x hx).weaken (w.vars _)) (e.weaken (w.vars _)) (rows.weaken w)
 
   theorem TypedFuns.weaken {d d' fs bs} (h : TypedFuns g d fs bs) (w : Extends d d') :
       TypedFuns g d' fs bs :=
