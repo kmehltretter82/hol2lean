@@ -18,6 +18,7 @@ OUT = ROOT / ".replay"
 FIX = ROOT / "experiments/list-export"
 ARTICLE = FIX / "hol4/listPilot.art"
 CHECK = FIX / "check"
+CANDLE = ROOT / "experiments/candle"
 PACKAGES = ROOT / "experiments/opentheory"
 ARTICLES = json.loads((PACKAGES / "articles.json").read_text())
 OT = OUT / "opentheory"
@@ -156,6 +157,73 @@ def reference(tool, work):
     run("reference shortcut", *checker, shortcut, rejection="3 exported sequents also occur")
 
 
+def candle_reference(tool, work, regenerate):
+    article = CANDLE / "candleRefl.art"
+    if regenerate:
+        run("Candle HOL4 export", CANDLE / "export.sh", work / "candle", quiet=True)
+        directory = work / "candle/slice/candle/standard/monadic"
+        for ext in (".art", ".tsv"):
+            path = article.with_suffix(ext)
+            require((directory / path.name).read_bytes() == path.read_bytes(),
+                    f"Candle export drift in {path.name}")
+    checker = [sys.executable, CHECK / "check_article.py", tool]
+    report, _ = run("Candle reference replay", *checker, article, quiet=True)
+    require(report == (CANDLE / "reference.txt").read_text(), "Candle reference report drift")
+    repo = [tool, "--root-dir", work / "candle-reference"]
+    run("empty Candle reference repository", *repo, "init", quiet=True)
+    needed, exported = work / "required.art", work / "candleShortcut.art"
+    run("Candle reference sequent sets", *repo, "--show-types", "info", "--manual-install",
+        "--show-assumptions", "--assumptions", "-o", needed, "--theorems", "-o", exported,
+        "article:" + str(article), quiet=True)
+    require(needed.read_bytes() == (CANDLE / needed.name).read_bytes(), "Candle inputs changed")
+    require(exported.read_bytes() == (ROOT / "Tests" / exported.name).read_bytes(),
+            "Candle export changed")
+    run("Candle reference shortcut", *checker, exported, rejection="1 exported sequents also occur")
+    damaged = work / "candle-damaged.art"
+    damaged.write_bytes(article.read_bytes().replace(b"\neqMp\n", b"\nthm\n", 1))
+    run("Candle broken stack", *checker, damaged, rejection=r"ObjectData.destThm")
+
+
+def candle():
+    require_hash(CANDLE / "candleRefl.art",
+                 "6a560ae95845129ee151a4ea6d8b011904200029a1628804c5e2700f2e77a879")
+    require_hash(CANDLE / "candleRefl.tsv",
+                 "d7c3d013692017ffe32fceccb961cffe6bc1090d677f8a103e56de3293ff00bd")
+    run("Candle replay, independent signature, consumer and negative controls",
+        LEAP, "build", "--wfail", "+Tests.Candle")
+    with tempfile.TemporaryDirectory(dir=ROOT / "Tests", prefix="CandleReport") as tmp:
+        driver = Path(tmp) / "Audit.lean"
+        driver.write_bytes((ROOT / "Tests/CandleAudit.lean").read_bytes())
+        file_check("Candle inference graph and axiom audit", driver.relative_to(ROOT))
+    data = json.loads((OUT / "candle.json").read_text())
+    nodes, imports = data.pop("nodes"), data.pop("imports")
+    require(data["tokens"] == data["export"] == 89179, "Candle command drift")
+    require(data["steps"] == len(nodes) == 8661 and len(imports) == 52, "Candle proof drift")
+    require(sorted(n["reference"] for n in imports) == list(range(1, 53)),
+            "Candle sequent inventory mismatch")
+    with (CANDLE / "dependencies.csv").open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    require(len(rows) == len(imports), "Candle dependency inventory size changed")
+    for row, item in zip(rows, sorted(imports, key=lambda x: x["reference"])):
+        require((int(row["reference"]), int(row["articleLine"]), row["leanProof"],
+                 int(row["preservesTheory"]), int(row["choice"]), row["leanAxioms"].split())
+                == (item["reference"], item["line"], item["proof"], item["preservesTheory"],
+                    item["choice"], sorted(item["axioms"])),
+                f"Candle dependency drift at reference {item['reference']}")
+    require(sum(n["choice"] for n in imports) == 6, "Candle classical input drift")
+    require(sum(n["preservesTheory"] for n in imports) == 3, "Candle premise drift")
+    require(data["choiceSteps"] == sum(n["choice"] for n in nodes) == 2069,
+            "Candle inference footprint drift")
+    expected = {"propext", "Quot.sound", "Classical.choice"}
+    require(set(data["axioms"]) == set(data["consumer"]) == expected, "Candle axiom drift")
+    require(set(data["direct"]) == set(data["extension"]) == {"propext", "Quot.sound"},
+            "Candle choice-free proof or extension law changed")
+    require(data["execution"] == ["propext"], "Candle execution proof changed")
+    data["imports"] = len(imports)
+    print(f"  {data}")
+    return data
+
+
 def coverage(tool, work, library):
     repo = [tool, "--root-dir", work / "packages"]
     run("empty package repository", *repo, "init", quiet=True)
@@ -253,6 +321,7 @@ def main():
     parser.add_argument("--coverage", action="store_true", help="test the pinned standard package")
     parser.add_argument("--library", action="store_true", help="replay 11 standard articles and survey the next five")
     parser.add_argument("--scale", action="store_true", help="also check a 10,001-node proof")
+    parser.add_argument("--candle", action="store_true", help="also replay Candle REFL_thm")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     version, _ = run("Leap version", LEAP, "--version")
@@ -265,6 +334,8 @@ def main():
         with tempfile.TemporaryDirectory(dir=OUT) as work:
             if args.full:
                 reference(tool, Path(work))
+            if args.candle:
+                candle_reference(tool, Path(work), args.full)
             coverage(tool, Path(work), args.library)
     run("proofs, signatures, consumer and negative controls", LEAP, "build", "--wfail",
         "+Hol2Lean", "+Tests.Signatures", "+Tests.Consumer", "+Tests.Reader",
@@ -293,6 +364,8 @@ def main():
         file_check("synthetic proof", "Tests/Scale.lean")
     result = dict(leap=version.strip(), openTheory=PIN, packages=packages, exports=exports,
                   consumer=proof_audit(audit, "consumer"), survey=survey, stages=measurements)
+    if args.candle:
+        result["candle"] = candle()
     (OUT / "results.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     print("All checks passed. See .replay/results.json")
 

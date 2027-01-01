@@ -33,7 +33,7 @@ private def audit (n : Name) (count : Nat) : CoreM Unit := do
   logInfo m!"{n} uses {steps} steps and axioms {axioms}"
 
 run_cmd do
-  for n in [``Hol2Lean.execute_sound, ``Hol2Lean.Rule.check, ``Hol2Lean.sound,
+  for n in [``Hol2Lean.execute_sound, ``Hol2Lean.CheckedArticle.sound, ``Hol2Lean.Rule.check, ``Hol2Lean.sound,
             ``Hol2Lean.Model.definition, ``Hol2Lean.Missing.n3, ``Hol2Lean.Bridge.correct,
             ``Hol2Lean.Bridge.sequent, ``Hol2Lean.Replay.appendNil.correspondence,
             ``Hol2Lean.Replay.appendAssoc.correspondence,

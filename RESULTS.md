@@ -6,7 +6,7 @@
 
 ## What passed
 
-The [standard library run](#standard-library-coverage) checked 171 exports from 11 articles. Lean reported no dependency on `Classical.choice` for 115 of them, including 15 with empty axiom lists. The counts below for the three HOL4 exports are separate.
+The [standard library run](#standard-library-coverage) checked 171 exports from 11 articles. Lean reported no dependency on `Classical.choice` for 115 of them, including 15 with empty axiom lists. The HOL4 list and Candle articles are counted separately.
 
 ### HOL4 lists
 
@@ -53,7 +53,7 @@ The [rule checker](Hol2Lean/Kernel.lean) constructs a `Fact.valid` proof at each
 
 There are three separate boundaries to keep in mind.
 
-1. **Bytes to commands.** The [checked decoder](Hol2Lean/Decoder.lean) retains proofs of the UTF-8 round trip, explicit v6 header, exact line numbering after removing comments and blank lines, canonical token spellings, and successful execution. `CheckedArticle.sound` transfers machine validity to such a record. The lexical checks specify a supported subset. Agreement with the entire external OpenTheory implementation remains unproved. The byte-level wrapper has additional Lean library dependencies including `Classical.choice`, separate from the decoded machine and replayed proofs.
+1. **Bytes to commands.** The [checked decoder](Hol2Lean/Decoder.lean) retains proofs of the UTF-8 round trip, explicit v6 header, exact line numbering after removing comments and blank lines, canonical token spellings, and successful execution. `CheckedArticle.sound` transfers machine validity to such a record. The lexical checks specify a supported subset. Agreement with the entire external OpenTheory implementation remains unproved. The conformance predicate compares the lines as UTF-8 bytes. `CheckedArticle.sound` passes the same two-axiom audit as the decoded machine. This audit covers the theorem and its statement, without asserting that all code used to read a file has this footprint.
 2. **Commands to sequents.** A defined constant carries its instantiated body. The model evaluates that body, so its equation follows by reflexivity. Freshness, closedness, consistency of repeated type parameters and absence of hidden type parameters are checked. `defineConstList` substitutes closed bodies and discharges only the corresponding equations. [Library.link](Hol2Lean/Package.lean) transports proofs across hypothesis permutations and replaces intermediate imports with their transitive source obligations. Conservative type definitions remain unsupported.
 3. **Sequents to Lean.** [Bridge.correct](Hol2Lean/Bridge.lean) proves evaluation commutes with erasing an intrinsically typed term, given a realization of the primitive operations at a model world. It covers binders, free variables, application and transparent definitions. The sequent lemma handles all hypotheses. For closed exports, the [certificate generator](Hol2Lean/Certify.lean) quotes the source tree separately and reads the actual kernel declaration type. The kernel checks that one typed term erases to that tree and denotes that type. Certificates use arbitrary small Lean types for the type parameters. The public proofs retain independent universes. This result is conditional on the realization laws and does not construct an entire model. The metaprogram that selects and quotes a source tree remains a boundary.
 
@@ -81,7 +81,7 @@ The [audit](Hol2Lean/Audit.lean) distinguishes source obligations, use of the `s
 
 The [data imports](Hol2Lean/Data.lean) prove induction, successor injectivity, and successor nonzeroness for Lean `Nat`, and list recursion for Lean `List`. This lets the importer check selected downstream articles without reconstructing the two HOL type definitions. The [list](Tests/Lists.lean) and [addition](Tests/Addition.lean) consumers derive agreement with Lean append and addition from the replayed recursion equations. Both consumers inherit the choice dependency of the standard articles. The separate HOL4 list proof uses neither consumer.
 
-The [survey](Tests/Survey.lean) tests five more articles. `axiom-infinity` uses the external type `ind`. Both `natural-def` and `list-def` need `defineTypeOp`. The first unresolved symbols in `list-append-thm` and `natural-add-thm` are `Set.set` and `Number.Natural.<=`, respectively. No exports from those five are counted. The next foundational task is to interpret `ind` and support conservative type definitions. No Candle or CakeML theorem has been imported.
+The [survey](Tests/Survey.lean) tests five more articles. `axiom-infinity` uses the external type `ind`. Both `natural-def` and `list-def` need `defineTypeOp`. The first unresolved symbols in `list-append-thm` and `natural-add-thm` are `Set.set` and `Number.Natural.<=`, respectively. No exports from those five are counted. The next foundational task is to interpret `ind` and support conservative type definitions. A separate HOL4 export for [Candle](experiments/candle/) is described below.
 
 ### Library measurements
 
@@ -95,6 +95,12 @@ The following elapsed times and peak resident sizes are per Leap child in one `p
 | Natural numbers | 24.01 | 627.6 |
 | List definitions | 6.62 | 496.5 |
 | Addition | 6.97 | 472.3 |
+
+## Candle kernel
+
+The [Candle article](experiments/candle/candleRefl.art) exports `holKernelProof.REFL_thm`. Its 89,179 commands yield 8,661 inferences. The [audit](Tests/CandleAudit.lean) checks that the downstream proof reaches every inference and validates the parent edges. It matches all [52 inputs](experiments/candle/dependencies.csv) against the reference checker's sequents. The article imports the definition of `REFL` and the inference rules separately. The reference check rejects overlap of requirements and exports. The Lean reader also rejects an input already relating `REFL` and `THM`.
+
+Six of the input proofs depend on `Classical.choice`, and the dependency reaches 2,069 inferences, including the export. An [independent proof](Hol2Lean/Candle/Direct.lean) of the same statement needs only `propext` and `Quot.sound`. This is a result about the kernel's reflexivity operation. See the [experiment](experiments/candle/) for the interpretation of theory extensions, reproduction steps and limits of this result.
 
 ## Historical HOL4 measurements
 

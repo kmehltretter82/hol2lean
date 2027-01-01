@@ -16,3 +16,8 @@ open Hol2Lean
   if (readBytes ⟨#[255]⟩).isOk then throw (IO.userError "accepted invalid UTF-8")
   let b ← IO.ofExcept (readBytes "# header\n6\n\nversion\n\"x\\.x\"\n".toUTF8)
   unless b.program.toList.map Command.line == [2,4,5] do throw (IO.userError "wrong source lines")
+  let c ← IO.ofExcept (readBytes "6\n# λ\nversion\n\"文\\.α\"".toUTF8)
+  unless c.program.toList.map Command.line == [1,3,4] do throw (IO.userError "UTF-8 line mismatch")
+  for bad in ["α\\q", "β\\", "文\""] do
+    let cmd : Command := ⟨3, "\"" ++ bad ++ "\"", .name bad⟩
+    if cmd.canonical then throw (IO.userError "accepted noncanonical name")

@@ -10,6 +10,7 @@ def Term.typed (ctx : List Ty) : Term → Bool
   | .lam a t => typed (a :: ctx) t
   | .app f x => typed ctx f && typed ctx x && (f.apply x).isOk
   | .const n a => (constant n a).isOk
+  | .declared _ scheme a => (scheme.instanceArgs a).isOk
   | .defined _ _ t => t.typed ctx
 
 def Seq.typed (s : Seq) : Bool :=
@@ -41,7 +42,7 @@ private def pushVal {D : Type 1} (x : D) (ρ : Nat → D) : Nat → D
 def Algebra.eval (A : Algebra) (w : A.World) (ρ : Nat → A.Value) : Term → A.Value
   | .free v => A.free w v
   | .bound i _ => ρ i
-  | .const n a => A.symbol w n a
+  | .const n a | .declared n _ a => A.symbol w n a
   | .defined _ _ t => A.eval w ρ t
   | .app f x => A.apply (A.eval w ρ f) (A.eval w ρ x)
   | .lam a t => A.lambda w a (fun x => A.eval w (pushVal x ρ) t)
@@ -57,7 +58,7 @@ private theorem Algebra.agree (A : Algebra) (w : A.World) :
     ∀ (t : Term) (ctx : List Ty) (ρ σ : Nat → A.Value), t.typed ctx →
       (∀ i, i < ctx.length → ρ i = σ i) → A.eval w ρ t = A.eval w σ t
   | .free _, _, _, _, _, _ => rfl
-  | .const _ _, _, _, _, _, _ => rfl
+  | .const _ _, _, _, _, _, _ | .declared .., _, _, _, _, _ => rfl
   | .defined _ _ t, ctx, ρ, σ, h, e => A.agree w t ctx ρ σ h e
   | .bound i _, _, _, _, h, e =>
     (List.getElem?_eq_some_iff.mp (eq_of_beq h)).elim fun hi _ => e i hi
@@ -80,7 +81,7 @@ private theorem Algebra.openEval (A : Algebra) (w : A.World) (x : Term) (hx : x.
       (∀ i, σ i = if i == k then A.val w x else ρ i) →
       A.eval w ρ (Term.openAt x k b) = A.eval w σ b
   | .free _, _, _, _, _ => rfl
-  | .const _ _, _, _, _, _ => rfl
+  | .const _ _, _, _, _, _ | .declared .., _, _, _, _ => rfl
   | .defined _ _ t, k, ρ, σ, h => A.openEval w x hx t k ρ σ h
   | .bound i a, k, ρ, _, h =>
     if e : i == k then
@@ -144,7 +145,8 @@ private theorem closeEval (M : Model) (w : M.World) (v : Var) (x : M.Value)
           .free u)).trans (right.trans (ite_eq_right e)).symm
   | .bound i _, _, _, _, h, _, eqs =>
     (List.getElem?_eq_some_iff.mp (eq_of_beq h)).elim fun hi _ => eqs i hi
-  | .const n a, _, _, _, _, _, _ => (M.updateSymbol w v x n a dx).symm
+  | .const n a, _, _, _, _, _, _ | .declared n _ a, _, _, _, _, _, _ =>
+    (M.updateSymbol w v x n a dx).symm
   | .defined _ _ t, ctx, ρ, σ, h, atX, eqs => M.closeEval w v x dx t ctx ρ σ h atX eqs
   | .app f u, ctx, ρ, σ, h, atX, eqs =>
     let ok := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1
@@ -160,7 +162,7 @@ private theorem closeFresh (v : Var) :
     ∀ (t : Term) (k : Nat), v ∉ t.freeVars → Term.close v k t = t
   | .free _, _, h => ite_eq_right (fun e => h (List.mem_singleton.mpr (eq_of_beq e)))
   | .bound _ _, _, _ => rfl
-  | .const _ _, _, _ => rfl
+  | .const _ _, _, _ | .declared .., _, _ => rfl
   | .defined i args t, k, h => congrArg (Term.defined i args) (closeFresh v t k h)
   | .app f x, k, h =>
     let l := closeFresh v f k (fun e => h (List.mem_eraseDups.mpr (List.mem_append_left _ e)))
@@ -211,7 +213,7 @@ private theorem reindexEval (M : Model) (w : M.World) (σ : Subst) (h : σ.typed
     (M.freeSubst w σ v h).trans (M.toAlgebra.closed w ρ (σ.term (.free v))
       (imageTyped σ h {v with ty := σ.ty v.ty})).symm
   | .bound _ _, _ => rfl
-  | .const n a, _ => M.symbolSubst w σ n a h
+  | .const n a, _ | .declared n _ a, _ => M.symbolSubst w σ n a h
   | .defined _ _ t, ρ => M.reindexEval w σ h t ρ
   | .app f x, ρ =>
     let res := congr (congrArg M.apply (M.reindexEval w σ h f ρ)) (M.reindexEval w σ h x ρ)

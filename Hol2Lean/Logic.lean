@@ -16,7 +16,15 @@ inductive Ty where
   | nat
   | fn (dom ran : Ty)
   | list (elem : Ty)
+  | named (name : String)
+  | binary (op : String) (left right : Ty)
   deriving DecidableEq, Inhabited
+
+/-- Additional source symbols are opt-in. The article cannot declare its own
+    interpretations. A constant has a single polymorphic type scheme. -/
+structure Vocabulary where
+  operators : List (String × Nat) := []
+  constants : List (String × Ty) := []
 
 def Ty.ofOp : String → List Ty → Check Ty
   | "bool", [] => .ok .bool
@@ -27,9 +35,16 @@ def Ty.ofOp : String → List Ty → Check Ty
 
 def Ty.vars : Ty → List String
   | .param n => [n]
-  | .bool | .nat => []
-  | .fn a b => (a.vars ++ b.vars).eraseDups
+  | .bool | .nat | .named _ => []
+  | .fn a b | .binary _ a b => (a.vars ++ b.vars).eraseDups
   | .list a => a.vars
+
+def Vocabulary.typeOfOp (v : Vocabulary) (name : String) (args : List Ty) : Check Ty :=
+  match v.operators.lookup name, args with
+  | none, _ => Ty.ofOp name args
+  | some 0, [] => return .named name
+  | some 2, [a,b] => return .binary name a b
+  | _, _ => throw s!"incorrect type operator arity: {name}/{args.length}"
 
 structure Var where
   name : String
@@ -42,6 +57,7 @@ inductive Term where
   | free (v : Var)
   | bound (index : Nat) (ty : Ty)
   | const (name : String) (ty : Ty)
+  | declared (name : String) (scheme ty : Ty)
   | defined (id : Nat) (args : List Ty) (rhs : Term)
   | app (f x : Term)
   | lam (dom : Ty) (body : Term)
@@ -51,7 +67,7 @@ namespace Term
 
 def ty : Term → Ty
   | .free v => v.ty
-  | .bound _ a | .const _ a => a
+  | .bound _ a | .const _ a | .declared _ _ a => a
   | .defined _ _ t => t.ty
   | .lam a t => .fn a t.ty
   | .app f _ => match f.ty with
@@ -89,7 +105,7 @@ def freeVars : Term → List Var
 
 def params : Term → List String
   | .free v => v.ty.vars
-  | .bound _ a | .const _ a => a.vars
+  | .bound _ a | .const _ a | .declared _ _ a => a.vars
   | .defined _ _ t => t.ty.vars
   | .app f x => (f.params ++ x.params).eraseDups
   | .lam a b => (a.vars ++ b.params).eraseDups
@@ -128,6 +144,8 @@ def Subst.ty (s : Subst) : Ty → Ty
   | .param n => (s.types.lookup n).getD (.param n)
   | .fn a b => .fn (s.ty a) (s.ty b)
   | .list a => .list (s.ty a)
+  | .named n => .named n
+  | .binary n a b => .binary n (s.ty a) (s.ty b)
   | .bool => .bool
   | .nat => .nat
 
@@ -138,6 +156,7 @@ def Subst.term (s : Subst) : Term → Term
     (s.terms.lookup w).getD (.free w)
   | .bound i a => .bound i (s.ty a)
   | .const n a => .const n (s.ty a)
+  | .declared n scheme a => .declared n scheme (s.ty a)
   | .defined i args t => .defined i (args.map s.ty) (s.term t)
   | .app f x => .app (s.term f) (s.term x)
   | .lam a b => .lam (s.ty a) (s.term b)
@@ -151,9 +170,19 @@ private def Ty.matchInstance : Ty → Ty → Subst → Check Subst
     return {σ with types := (n,a) :: σ.types}
   | .fn a b, .fn c d, σ => do b.matchInstance d (← a.matchInstance c σ)
   | .list a, .list b, σ => a.matchInstance b σ
+  | .named m, .named n, σ => do
+    unless m == n do throw "different type names"
+    return σ
+  | .binary m a b, .binary n c d, σ => do
+    unless m == n do throw "different type constructors"
+    b.matchInstance d (← a.matchInstance c σ)
   | .bool, .bool, σ => return σ
   | .nat, .nat, σ => return σ
   | _, _, _ => throw "expected instance of defined constant type"
+
+def Ty.instanceArgs (scheme actual : Ty) : Check (List Ty) := do
+  let σ ← scheme.matchInstance actual {}
+  return scheme.vars.map fun n => σ.ty (.param n)
 
 structure Definition where
   name : String

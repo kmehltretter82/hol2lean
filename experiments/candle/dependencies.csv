@@ -1,0 +1,53 @@
+reference,articleLine,input,leanProof,preservesTheory,choice,leanAxioms
+1,1381,Truth,Imports.i1,0,0,Quot.sound propext
+2,9190,Elimination of falsehood,fun _ => False.elim,0,0,Quot.sound propext
+3,10769,Definition of negation,rfl,0,0,Quot.sound propext
+4,60376,Universal quantification of a constant,Imports.i2 a0,0,0,Quot.sound propext
+5,1342,Definition of universal quantification,Imports.i4 a0,0,0,Quot.sound propext
+6,9834,Reflexive equality,Imports.i5 a0,0,0,Quot.sound propext
+7,25071,Contradiction from two premises,fun _ h hn => hn h,0,0,Quot.sound propext
+8,24255,Contradiction from a conjunction,fun _ h => h.2 h.1,0,0,Quot.sound propext
+9,24382,Double negation elimination,byContra,0,1,Classical.choice Quot.sound propext
+10,42534,holKernelProof.CONTEXT_def,fun _ => rfl,0,0,Quot.sound propext
+11,1204,Definition of implication,Imports.i6,0,0,Quot.sound propext
+12,38813,Boolean cases,boolCases,0,1,Classical.choice Quot.sound propext
+13,22768,First projection of a pair,fun _ _ => rfl,0,0,Quot.sound propext
+14,59947,Success and failure are distinct,excDistinct a0 a1,0,0,Quot.sound propext
+15,62519,ml_monadBase.st_ex_return_def,fun _ => rfl,0,0,Quot.sound propext
+16,61646,Pair case reduction,rfl,0,0,Quot.sound propext
+17,7204,Pair decomposition,pairCases a0 a1,0,0,Quot.sound propext
+18,3153,Symmetry of equality,eqSym a0,0,0,Quot.sound propext
+19,28049,Composition,fun _ _ => rfl,0,0,Quot.sound propext
+20,33029,Implication as q ∨ ¬p,impOrSwap,0,1,Classical.choice Quot.sound propext
+21,56111,Implication as ¬p ∨ q,impOr,0,1,Classical.choice Quot.sound propext
+22,25288,Disjunctive syllogism,disjSyllogism,0,0,Quot.sound propext
+23,1541,Definition of conjunction,Imports.i7,0,0,Quot.sound propext
+24,32834,Permutation of disjuncts,orPerm _v0 _v1 _v2,0,0,Quot.sound propext
+25,27578,S combinator,fun _ _ => rfl,0,0,Quot.sound propext
+26,6065,Definition of existential quantification,existsDef a0,0,0,Quot.sound propext
+27,4234,holKernel.REFL_def,fun _ => rfl,0,0,Quot.sound propext
+28,11594,Elimination of a quantified equality,allEq a0,0,0,Quot.sound propext
+29,65379,Exception cases,excCases a0 a1,0,0,Quot.sound propext
+30,39117,Definition of disjunction,orDef,0,0,Quot.sound propext
+31,3484,Currying an implication,andImp,0,0,Quot.sound propext
+32,25689,Classical split on a conditional equality,contrapositive,0,1,Classical.choice Quot.sound propext
+33,60141,Simplification of negation,negation,0,1,Classical.choice Quot.sound propext
+34,42216,holKernelProof.TERM_def,fun _ _ => rfl,0,0,Quot.sound propext
+35,43320,holKernelProof.term_type,termTypeOk _o _preserves,1,0,Quot.sound propext
+36,63029,Pair injectivity,pairEq a0 a1,0,0,Quot.sound propext
+37,5167,ml_monadBase.st_ex_bind_def,bindDef a0 a1 a2 a3,0,0,Quot.sound propext
+38,34018,holSyntaxExtra.init_theory_ok,initTheoryOk _o,0,0,Quot.sound propext
+39,3720,Congruence of implication,impCongr,0,0,Quot.sound propext
+40,10449,Exception constructor injectivity,excInjective a0 a1,0,0,Quot.sound propext
+41,62148,Exception case reduction,excCaseEq a0 a1 a2,0,0,Quot.sound propext
+42,23095,Simplification of propositional equality,eqClauses,0,0,Quot.sound propext
+43,23497,Simplification of conjunction,andClauses,0,0,Quot.sound propext
+44,12032,Simplification of implication,impClauses,0,0,Quot.sound propext
+45,16490,holKernelProof.THM_def,fun _ _ _ => rfl,0,0,Quot.sound propext
+46,48734,holKernelProof.STATE_def,fun _ _ => rfl,0,0,Quot.sound propext
+47,41886,holSyntax.codomain_def,fun _ _ => rfl,0,0,Quot.sound propext
+48,33209,holSyntaxExtra.extends_theory_ok,_preserves,1,0,Quot.sound propext
+49,41217,holSyntax.typeof_def,typeofDef,0,0,Quot.sound propext
+50,18977,holSyntax.equation_def,fun _ _ => rfl,0,0,Quot.sound propext
+51,67298,holKernelProof.safe_mk_eq_thm,safeMkEqOk _o _preserves _v0 _v1 _v2 _v3 _v4 _v5,1,0,Quot.sound propext
+52,21455,holSyntax.proves_rules,provesRules _o,0,0,Quot.sound propext

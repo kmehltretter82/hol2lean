@@ -33,6 +33,7 @@ private def index (t : Ty) : List Ty → Nat → Check Expr
 -- This compiler and the pretty printer may both be wrong. The kernel checks
 -- the erasure against the original tree and the value against the actual type.
 private def reify (Γ : List Ty) : Hol2Lean.Term → Check Expr
+  | .declared n .. => throw s!"no closed primitive certificate for {n}"
   | .const n a =>
     return mkApp3 (mkConst ``Code.atom) (toExpr a) (toExpr Γ) (← atom n a)
   | .bound k a =>

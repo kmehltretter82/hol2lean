@@ -1,0 +1,2047 @@
+opentheory 1.4 (release 20230321)
+SHA-256 6a560ae95845129ee151a4ea6d8b011904200029a1628804c5e2700f2e77a879
+Article version 6
+Exported sequents also required as assumptions: 0
+
+Raw article command counts
+absTerm	340
+absThm	126
+appTerm	2677
+appThm	341
+assume	332
+axiom	52
+betaConv	236
+cons	13319
+const	77
+constTerm	195
+deductAntisym	2569
+def	11190
+eqMp	3025
+integer literal	27224
+name literal	344
+nil	8492
+opType	304
+ref	16033
+refl	204
+subst	1666
+sym	29
+thm	1
+trans	81
+typeOp	15
+var	171
+varTerm	131
+varType	4
+version	1
+
+Reference checker result
+15 external type operators: -> bool HOL4.finite_map.fmap
+  HOL4.holKernel.hol_exn HOL4.holKernel.hol_refs HOL4.holKernel.thm
+  HOL4.holSyntax.term HOL4.holSyntax.type HOL4.holSyntax.update
+  HOL4.list.list HOL4.ml_monadBase.exc HOL4.mlstring.mlstring HOL4.num.num
+  HOL4.pair.prod HOL4.string.char
+77 external constants: = HOL4.alist.alist_to_fmap HOL4.arithmetic.BIT1
+  HOL4.arithmetic.BIT2 HOL4.arithmetic.ZERO HOL4.bool.! HOL4.bool./\
+  HOL4.bool.? HOL4.bool.\/ HOL4.bool.~ HOL4.bool.F HOL4.bool.IN HOL4.bool.T
+  HOL4.combin.o HOL4.combin.S
+  HOL4.holKernel.recordtype.hol_refs.seldef.the_axioms
+  HOL4.holKernel.recordtype.hol_refs.seldef.the_context
+  HOL4.holKernel.recordtype.hol_refs.seldef.the_term_constants
+  HOL4.holKernel.recordtype.hol_refs.seldef.the_type_constants
+  HOL4.holKernel.safe_mk_eq HOL4.holKernel.REFL HOL4.holKernel.Sequent
+  HOL4.holKernelProof.lift_tm HOL4.holKernelProof.term_type
+  HOL4.holKernelProof.CONTEXT HOL4.holKernelProof.STATE
+  HOL4.holKernelProof.TERM HOL4.holKernelProof.THM HOL4.holKernelProof.TYPE
+  HOL4.holSyntax.=== HOL4.holSyntax.|- HOL4.holSyntax.axexts_of_upd
+  HOL4.holSyntax.codomain HOL4.holSyntax.conexts_of_upd
+  HOL4.holSyntax.consts_of_upd HOL4.holSyntax.extends
+  HOL4.holSyntax.has_type HOL4.holSyntax.init_ctxt HOL4.holSyntax.term_ok
+  HOL4.holSyntax.theory_ok HOL4.holSyntax.type_ok HOL4.holSyntax.typeof
+  HOL4.holSyntax.types_of_upd HOL4.holSyntax.welltyped HOL4.holSyntax.ACONV
+  HOL4.holSyntax.Abs HOL4.holSyntax.Comb HOL4.holSyntax.Const
+  HOL4.holSyntax.INST HOL4.holSyntax.TERM_IMAGE HOL4.holSyntax.TERM_REMOVE
+  HOL4.holSyntax.TERM_UNION HOL4.holSyntax.Tyapp HOL4.holSyntax.VFREE_IN
+  HOL4.holSyntax.VSUBST HOL4.holSyntax.Var HOL4.list.APPEND HOL4.list.CONS
+  HOL4.list.EVERY HOL4.list.EXISTS HOL4.list.FLAT HOL4.list.LIST_TO_SET
+  HOL4.list.MAP HOL4.list.NIL HOL4.min.==> HOL4.ml_monadBase.exc_CASE
+  HOL4.ml_monadBase.st_ex_bind HOL4.ml_monadBase.st_ex_return
+  HOL4.ml_monadBase.M_failure HOL4.ml_monadBase.M_success
+  HOL4.mlstring.implode HOL4.pair., HOL4.pair.pair_CASE HOL4.pair.FST
+  HOL4.pair.SND HOL4.string.CHR Unwanted.id
+52 assumptions:
+  (1) |- HOL4.bool.T
+  (2) |- HOL4.bool.! (\(t : bool). HOL4.min.==> HOL4.bool.F (t : bool))
+  (3) |- HOL4.bool.~ = \(t : bool). HOL4.min.==> (t : bool) HOL4.bool.F
+  (4)
+    |- HOL4.bool.!
+         (\(t : bool). HOL4.bool.! (\(x : A). (t : bool)) <=> (t : bool))
+  (5)
+    |- HOL4.bool.! =
+       \(P : A -> bool). (P : A -> bool) = \(x : A). HOL4.bool.T
+  (6) |- HOL4.bool.! (\(x : A). (x : A) = (x : A) <=> HOL4.bool.T)
+  (7)
+    |- HOL4.bool.!
+         (\(a : bool).
+            HOL4.min.==> (a : bool)
+              (HOL4.min.==> (HOL4.bool.~ (a : bool)) HOL4.bool.F))
+  (8)
+    |- HOL4.bool.!
+         (\(a : bool).
+            HOL4.min.==> (HOL4.bool./\ (a : bool) (HOL4.bool.~ (a : bool)))
+              HOL4.bool.F)
+  (9)
+    |- HOL4.bool.!
+         (\(x : bool).
+            HOL4.min.==>
+              (HOL4.min.==> (HOL4.bool.~ (x : bool)) HOL4.bool.F)
+              (x : bool))
+  (10)
+    |- HOL4.bool.!
+         (\(ctxt : HOL4.holSyntax.update HOL4.list.list).
+            HOL4.holKernelProof.CONTEXT
+              (ctxt : HOL4.holSyntax.update HOL4.list.list) <=>
+            HOL4.holSyntax.extends
+              (ctxt : HOL4.holSyntax.update HOL4.list.list)
+              HOL4.holSyntax.init_ctxt)
+  (11)
+    |- HOL4.min.==> =
+       \(p : bool) (q : bool).
+         HOL4.bool./\ (p : bool) (q : bool) <=> (p : bool)
+  (12)
+    |- HOL4.bool.!
+         (\(t : bool).
+            HOL4.bool.\/ ((t : bool) <=> HOL4.bool.T)
+              ((t : bool) <=> HOL4.bool.F))
+  (13)
+    |- HOL4.bool.!
+         (\(x : A).
+            HOL4.bool.!
+              (\(y : B).
+                 HOL4.pair.FST (HOL4.pair., (x : A) (y : B)) = (x : A)))
+  (14)
+    |- HOL4.bool.!
+         (\(a0' : B).
+            HOL4.bool.!
+              (\(a0 : A).
+                 HOL4.bool.~
+                   (HOL4.ml_monadBase.M_success (a0 : A) =
+                    HOL4.ml_monadBase.M_failure (a0' : B))))
+  (15)
+    |- HOL4.bool.!
+         (\(x : B).
+            HOL4.ml_monadBase.st_ex_return (x : B) =
+            \(s : A).
+              HOL4.pair., (HOL4.ml_monadBase.M_success (x : B)) (s : A))
+  (16)
+    |- HOL4.pair.pair_CASE (HOL4.pair., (x : A) (y : B))
+         (f : A -> B -> C) = (f : A -> B -> C) (x : A) (y : B)
+  (17)
+    |- HOL4.bool.!
+         (\(x : (A, B) HOL4.pair.prod).
+            HOL4.bool.?
+              (\(q : A).
+                 HOL4.bool.?
+                   (\(r : B).
+                      (x : (A, B) HOL4.pair.prod) =
+                      HOL4.pair., (q : A) (r : B))))
+  (18)
+    |- HOL4.bool.!
+         (\(x : A).
+            HOL4.bool.!
+              (\(y : A). (x : A) = (y : A) <=> (y : A) = (x : A)))
+  (19)
+    |- HOL4.bool.!
+         (\(x : B -> C).
+            HOL4.bool.!
+              (\(y : A -> B).
+                 (\(v : A). (x : B -> C) ((y : A -> B) (v : A))) =
+                 HOL4.combin.o (x : B -> C) (y : A -> B)))
+  (20)
+    |- HOL4.bool.!
+         (\(x : bool).
+            HOL4.bool.!
+              (\(y : bool).
+                 HOL4.min.==> (x : bool) (y : bool) <=>
+                 HOL4.bool.\/ (y : bool) (HOL4.bool.~ (x : bool))))
+  (21)
+    |- HOL4.bool.!
+         (\(A : bool).
+            HOL4.bool.!
+              (\(B : bool).
+                 HOL4.min.==> (A : bool) (B : bool) <=>
+                 HOL4.bool.\/ (HOL4.bool.~ (A : bool)) (B : bool)))
+  (22)
+    |- HOL4.bool.!
+         (\(a : bool).
+            HOL4.bool.!
+              (\(b : bool).
+                 HOL4.min.==> (HOL4.bool.\/ (a : bool) (b : bool))
+                   (HOL4.min.==> (HOL4.bool.~ (a : bool)) (b : bool))))
+  (23)
+    |- HOL4.bool./\ =
+       \(p : bool) (q : bool).
+         (\(f : bool -> bool -> bool).
+            (f : bool -> bool -> bool) (p : bool) (q : bool)) =
+         \(f : bool -> bool -> bool).
+           (f : bool -> bool -> bool) HOL4.bool.T HOL4.bool.T
+  (24)
+    |- HOL4.bool.\/ (HOL4.bool.\/ (a : bool) (b : bool)) (c : bool) <=>
+       HOL4.bool.\/ (b : bool) (HOL4.bool.\/ (a : bool) (c : bool))
+  (25)
+    |- HOL4.bool.!
+         (\(x : A -> B -> C).
+            HOL4.bool.!
+              (\(y : A -> B).
+                 (\(v : A).
+                    (x : A -> B -> C) (v : A) ((y : A -> B) (v : A))) =
+                 HOL4.combin.S (x : A -> B -> C) (y : A -> B)))
+  (26)
+    |- HOL4.bool.? =
+       \(P : A -> bool).
+         HOL4.bool.!
+           (\(q : bool).
+              HOL4.min.==>
+                (HOL4.bool.!
+                   (\(x : A).
+                      HOL4.min.==> ((P : A -> bool) (x : A)) (q : bool)))
+                (q : bool))
+  (27)
+    |- HOL4.bool.!
+         (\(tm : HOL4.holSyntax.term).
+            HOL4.holKernel.REFL (tm : HOL4.holSyntax.term) =
+            HOL4.ml_monadBase.st_ex_bind
+              (HOL4.holKernel.safe_mk_eq (tm : HOL4.holSyntax.term)
+                 (tm : HOL4.holSyntax.term))
+              (\(eq : HOL4.holSyntax.term).
+                 HOL4.ml_monadBase.st_ex_return
+                   (HOL4.holKernel.Sequent HOL4.list.NIL
+                      (eq : HOL4.holSyntax.term))))
+  (28)
+    |- HOL4.bool.!
+         (\(f : A -> bool).
+            HOL4.bool.!
+              (\(v : A).
+                 HOL4.bool.!
+                   (\(x : A).
+                      HOL4.min.==> ((x : A) = (v : A))
+                        ((f : A -> bool) (x : A))) <=>
+                 (f : A -> bool) (v : A)))
+  (29)
+    |- HOL4.bool.!
+         (\(ee : (A, B) HOL4.ml_monadBase.exc).
+            HOL4.bool.\/
+              (HOL4.bool.?
+                 (\(a : A).
+                    (ee : (A, B) HOL4.ml_monadBase.exc) =
+                    HOL4.ml_monadBase.M_success (a : A)))
+              (HOL4.bool.?
+                 (\(b : B).
+                    (ee : (A, B) HOL4.ml_monadBase.exc) =
+                    HOL4.ml_monadBase.M_failure (b : B))))
+  (30)
+    |- HOL4.bool.\/ =
+       \(t1 : bool) (t2 : bool).
+         HOL4.bool.!
+           (\(t : bool).
+              HOL4.min.==> (HOL4.min.==> (t1 : bool) (t : bool))
+                (HOL4.min.==> (HOL4.min.==> (t2 : bool) (t : bool))
+                   (t : bool)))
+  (31)
+    |- HOL4.bool.!
+         (\(t1 : bool).
+            HOL4.bool.!
+              (\(t2 : bool).
+                 HOL4.bool.!
+                   (\(t3 : bool).
+                      HOL4.min.==> (t1 : bool)
+                        (HOL4.min.==> (t2 : bool) (t3 : bool)) <=>
+                      HOL4.min.==> (HOL4.bool./\ (t1 : bool) (t2 : bool))
+                        (t3 : bool))))
+  (32)
+    |- HOL4.bool.!
+         (\(a : bool).
+            HOL4.bool.!
+              (\(b : bool).
+                 HOL4.bool.!
+                   (\(c : bool).
+                      HOL4.min.==>
+                        (HOL4.bool./\
+                           (HOL4.min.==> (a : bool)
+                              ((b : bool) <=> (c : bool))) (b : bool))
+                        (HOL4.bool.\/ (HOL4.bool.~ (a : bool))
+                           (c : bool)))))
+  (33)
+    |- HOL4.bool./\
+         (HOL4.bool.!
+            (\(t : bool).
+               HOL4.bool.~ (HOL4.bool.~ (t : bool)) <=> (t : bool)))
+         (HOL4.bool./\ (HOL4.bool.~ HOL4.bool.T <=> HOL4.bool.F)
+            (HOL4.bool.~ HOL4.bool.F <=> HOL4.bool.T))
+  (34)
+    |- HOL4.bool.!
+         (\(ctxt : HOL4.holSyntax.update HOL4.list.list).
+            HOL4.bool.!
+              (\(tm : HOL4.holSyntax.term).
+                 HOL4.holKernelProof.TERM
+                   (ctxt : HOL4.holSyntax.update HOL4.list.list)
+                   (tm : HOL4.holSyntax.term) <=>
+                 HOL4.holSyntax.term_ok
+                   (HOL4.pair.,
+                      (HOL4.alist.alist_to_fmap
+                         (HOL4.list.FLAT
+                            (HOL4.list.MAP HOL4.holSyntax.types_of_upd
+                               (ctxt :
+                                HOL4.holSyntax.update HOL4.list.list))))
+                      (HOL4.alist.alist_to_fmap
+                         (HOL4.list.FLAT
+                            (HOL4.list.MAP HOL4.holSyntax.consts_of_upd
+                               (ctxt :
+                                HOL4.holSyntax.update HOL4.list.list)))))
+                   (tm : HOL4.holSyntax.term)))
+  (35)
+    |- HOL4.bool.!
+         (\(defs : HOL4.holSyntax.update HOL4.list.list).
+            HOL4.bool.!
+              (\(tm : HOL4.holSyntax.term).
+                 HOL4.min.==>
+                   (HOL4.bool./\
+                      (HOL4.holKernelProof.CONTEXT
+                         (defs : HOL4.holSyntax.update HOL4.list.list))
+                      (HOL4.holKernelProof.TERM
+                         (defs : HOL4.holSyntax.update HOL4.list.list)
+                         (tm : HOL4.holSyntax.term)))
+                   (HOL4.bool./\
+                      (HOL4.holKernelProof.term_type
+                         (tm : HOL4.holSyntax.term) =
+                       HOL4.holSyntax.typeof (tm : HOL4.holSyntax.term))
+                      (HOL4.holKernelProof.TYPE
+                         (defs : HOL4.holSyntax.update HOL4.list.list)
+                         (HOL4.holKernelProof.term_type
+                            (tm : HOL4.holSyntax.term))))))
+  (36)
+    |- HOL4.bool.!
+         (\(x : A).
+            HOL4.bool.!
+              (\(y : B).
+                 HOL4.bool.!
+                   (\(a : A).
+                      HOL4.bool.!
+                        (\(b : B).
+                           HOL4.pair., (x : A) (y : B) =
+                           HOL4.pair., (a : A) (b : B) <=>
+                           HOL4.bool./\ ((x : A) = (a : A))
+                             ((y : B) = (b : B))))))
+  (37)
+    |- HOL4.bool.!
+         (\(x : A -> ((B, C) HOL4.ml_monadBase.exc, A) HOL4.pair.prod).
+            HOL4.bool.!
+              (\(f :
+                  B -> A ->
+                  ((D, C) HOL4.ml_monadBase.exc, A) HOL4.pair.prod).
+                 HOL4.ml_monadBase.st_ex_bind
+                   (x :
+                    A -> ((B, C) HOL4.ml_monadBase.exc, A) HOL4.pair.prod)
+                   (f :
+                    B -> A ->
+                    ((D, C) HOL4.ml_monadBase.exc, A) HOL4.pair.prod) =
+                 \(s : A).
+                   HOL4.pair.pair_CASE
+                     ((x :
+                       A ->
+                       ((B, C) HOL4.ml_monadBase.exc, A) HOL4.pair.prod)
+                        (s : A))
+                     (\(v : (B, C) HOL4.ml_monadBase.exc) (s : A).
+                        HOL4.ml_monadBase.exc_CASE
+                          (v : (B, C) HOL4.ml_monadBase.exc)
+                          (\(y : B).
+                             (f :
+                              B -> A ->
+                              ((D, C) HOL4.ml_monadBase.exc, A)
+                                HOL4.pair.prod) (y : B) (s : A))
+                          (\(x : C).
+                             HOL4.pair.,
+                               (HOL4.ml_monadBase.M_failure (x : C))
+                               (s : A)))))
+  (38)
+    |- HOL4.holSyntax.theory_ok
+         (HOL4.pair.,
+            (HOL4.pair.,
+               (HOL4.alist.alist_to_fmap
+                  (HOL4.list.FLAT
+                     (HOL4.list.MAP HOL4.holSyntax.types_of_upd
+                        HOL4.holSyntax.init_ctxt)))
+               (HOL4.alist.alist_to_fmap
+                  (HOL4.list.FLAT
+                     (HOL4.list.MAP HOL4.holSyntax.consts_of_upd
+                        HOL4.holSyntax.init_ctxt))))
+            (HOL4.list.LIST_TO_SET
+               (HOL4.list.FLAT
+                  (HOL4.list.MAP
+                     (\(upd : HOL4.holSyntax.update).
+                        HOL4.list.APPEND
+                          (HOL4.holSyntax.axexts_of_upd
+                             (upd : HOL4.holSyntax.update))
+                          (HOL4.holSyntax.conexts_of_upd
+                             (upd : HOL4.holSyntax.update)))
+                     HOL4.holSyntax.init_ctxt))))
+  (39)
+    |- HOL4.bool.!
+         (\(x : bool).
+            HOL4.bool.!
+              (\(x' : bool).
+                 HOL4.bool.!
+                   (\(y : bool).
+                      HOL4.bool.!
+                        (\(y' : bool).
+                           HOL4.min.==>
+                             (HOL4.bool./\ ((x : bool) <=> (x' : bool))
+                                (HOL4.min.==> (x' : bool)
+                                   ((y : bool) <=> (y' : bool))))
+                             (HOL4.min.==> (x : bool) (y : bool) <=>
+                              HOL4.min.==> (x' : bool) (y' : bool))))))
+  (40)
+    |- HOL4.bool./\
+         (HOL4.bool.!
+            (\(a0 : A).
+               HOL4.bool.!
+                 (\(a0' : A).
+                    HOL4.ml_monadBase.M_success (a0 : A) =
+                    HOL4.ml_monadBase.M_success (a0' : A) <=>
+                    (a0 : A) = (a0' : A))))
+         (HOL4.bool.!
+            (\(a0 : B).
+               HOL4.bool.!
+                 (\(a0' : B).
+                    HOL4.ml_monadBase.M_failure (a0 : B) =
+                    HOL4.ml_monadBase.M_failure (a0' : B) <=>
+                    (a0 : B) = (a0' : B))))
+  (41)
+    |- HOL4.bool./\
+         (HOL4.bool.!
+            (\(a0 : A).
+               HOL4.bool.!
+                 (\(f : A -> C).
+                    HOL4.bool.!
+                      (\(f0 : B -> C).
+                         HOL4.ml_monadBase.exc_CASE
+                           (HOL4.ml_monadBase.M_success (a0 : A))
+                           (f : A -> C) (f0 : B -> C) =
+                         (f : A -> C) (a0 : A)))))
+         (HOL4.bool.!
+            (\(a0 : B).
+               HOL4.bool.!
+                 (\(f : A -> C).
+                    HOL4.bool.!
+                      (\(f0 : B -> C).
+                         HOL4.ml_monadBase.exc_CASE
+                           (HOL4.ml_monadBase.M_failure (a0 : B))
+                           (f : A -> C) (f0 : B -> C) =
+                         (f0 : B -> C) (a0 : B)))))
+  (42)
+    |- HOL4.bool.!
+         (\(t : bool).
+            HOL4.bool./\ ((HOL4.bool.T <=> (t : bool)) <=> (t : bool))
+              (HOL4.bool./\ (((t : bool) <=> HOL4.bool.T) <=> (t : bool))
+                 (HOL4.bool./\
+                    ((HOL4.bool.F <=> (t : bool)) <=>
+                     HOL4.bool.~ (t : bool))
+                    (((t : bool) <=> HOL4.bool.F) <=>
+                     HOL4.bool.~ (t : bool)))))
+  (43)
+    |- HOL4.bool.!
+         (\(t : bool).
+            HOL4.bool./\
+              (HOL4.bool./\ HOL4.bool.T (t : bool) <=> (t : bool))
+              (HOL4.bool./\
+                 (HOL4.bool./\ (t : bool) HOL4.bool.T <=> (t : bool))
+                 (HOL4.bool./\
+                    (HOL4.bool./\ HOL4.bool.F (t : bool) <=> HOL4.bool.F)
+                    (HOL4.bool./\
+                       (HOL4.bool./\ (t : bool) HOL4.bool.F <=>
+                        HOL4.bool.F)
+                       (HOL4.bool./\ (t : bool) (t : bool) <=>
+                        (t : bool))))))
+  (44)
+    |- HOL4.bool.!
+         (\(t : bool).
+            HOL4.bool./\
+              (HOL4.min.==> HOL4.bool.T (t : bool) <=> (t : bool))
+              (HOL4.bool./\
+                 (HOL4.min.==> (t : bool) HOL4.bool.T <=> HOL4.bool.T)
+                 (HOL4.bool./\
+                    (HOL4.min.==> HOL4.bool.F (t : bool) <=> HOL4.bool.T)
+                    (HOL4.bool./\
+                       (HOL4.min.==> (t : bool) (t : bool) <=> HOL4.bool.T)
+                       (HOL4.min.==> (t : bool) HOL4.bool.F <=>
+                        HOL4.bool.~ (t : bool))))))
+  (45)
+    |- HOL4.bool.!
+         (\(ctxt : HOL4.holSyntax.update HOL4.list.list).
+            HOL4.bool.!
+              (\(asl : HOL4.holSyntax.term HOL4.list.list).
+                 HOL4.bool.!
+                   (\(c : HOL4.holSyntax.term).
+                      HOL4.holKernelProof.THM
+                        (ctxt : HOL4.holSyntax.update HOL4.list.list)
+                        (HOL4.holKernel.Sequent
+                           (asl : HOL4.holSyntax.term HOL4.list.list)
+                           (c : HOL4.holSyntax.term)) <=>
+                      HOL4.holSyntax.|-
+                        (HOL4.pair.,
+                           (HOL4.pair.,
+                              (HOL4.pair.,
+                                 (HOL4.alist.alist_to_fmap
+                                    (HOL4.list.FLAT
+                                       (HOL4.list.MAP
+                                          HOL4.holSyntax.types_of_upd
+                                          (ctxt :
+                                           HOL4.holSyntax.update
+                                             HOL4.list.list))))
+                                 (HOL4.alist.alist_to_fmap
+                                    (HOL4.list.FLAT
+                                       (HOL4.list.MAP
+                                          HOL4.holSyntax.consts_of_upd
+                                          (ctxt :
+                                           HOL4.holSyntax.update
+                                             HOL4.list.list)))))
+                              (HOL4.list.LIST_TO_SET
+                                 (HOL4.list.FLAT
+                                    (HOL4.list.MAP
+                                       (\(upd : HOL4.holSyntax.update).
+                                          HOL4.list.APPEND
+                                            (HOL4.holSyntax.axexts_of_upd
+                                               (upd :
+                                                HOL4.holSyntax.update))
+                                            (HOL4.holSyntax.conexts_of_upd
+                                               (upd :
+                                                HOL4.holSyntax.update)))
+                                       (ctxt :
+                                        HOL4.holSyntax.update
+                                          HOL4.list.list)))))
+                           (asl : HOL4.holSyntax.term HOL4.list.list))
+                        (c : HOL4.holSyntax.term))))
+  (46)
+    |- HOL4.bool.!
+         (\(ctxt : HOL4.holSyntax.update HOL4.list.list).
+            HOL4.bool.!
+              (\(state : HOL4.holKernel.hol_refs).
+                 HOL4.holKernelProof.STATE
+                   (ctxt : HOL4.holSyntax.update HOL4.list.list)
+                   (state : HOL4.holKernel.hol_refs) <=>
+                 HOL4.bool./\
+                   ((ctxt : HOL4.holSyntax.update HOL4.list.list) =
+                    HOL4.holKernel.recordtype.hol_refs.seldef.the_context
+                      (state : HOL4.holKernel.hol_refs))
+                   (HOL4.bool./\
+                      (HOL4.holKernelProof.CONTEXT
+                         (ctxt : HOL4.holSyntax.update HOL4.list.list))
+                      (HOL4.bool./\
+                         (HOL4.holKernel.recordtype.hol_refs.seldef.the_type_constants
+                            (state : HOL4.holKernel.hol_refs) =
+                          HOL4.list.FLAT
+                            (HOL4.list.MAP HOL4.holSyntax.types_of_upd
+                               (ctxt :
+                                HOL4.holSyntax.update HOL4.list.list)))
+                         (HOL4.bool./\
+                            (HOL4.holKernel.recordtype.hol_refs.seldef.the_term_constants
+                               (state : HOL4.holKernel.hol_refs) =
+                             HOL4.list.FLAT
+                               (HOL4.list.MAP HOL4.holSyntax.consts_of_upd
+                                  (ctxt :
+                                   HOL4.holSyntax.update HOL4.list.list)))
+                            (HOL4.holKernel.recordtype.hol_refs.seldef.the_axioms
+                               (state : HOL4.holKernel.hol_refs) =
+                             HOL4.list.MAP HOL4.holKernelProof.lift_tm
+                               (HOL4.list.FLAT
+                                  (HOL4.list.MAP
+                                     HOL4.holSyntax.axexts_of_upd
+                                     (ctxt :
+                                      HOL4.holSyntax.update
+                                        HOL4.list.list)))))))))
+  (47)
+    |- HOL4.bool.!
+         (\(t : HOL4.holSyntax.type).
+            HOL4.bool.!
+              (\(s : HOL4.holSyntax.type).
+                 HOL4.holSyntax.codomain
+                   (HOL4.holSyntax.Tyapp
+                      (HOL4.mlstring.implode
+                         (HOL4.list.CONS
+                            (HOL4.string.CHR
+                               (Unwanted.id
+                                  (HOL4.arithmetic.BIT2
+                                     (HOL4.arithmetic.BIT2
+                                        (HOL4.arithmetic.BIT2
+                                           (HOL4.arithmetic.BIT1
+                                              (HOL4.arithmetic.BIT1
+                                                 (HOL4.arithmetic.BIT2
+                                                    HOL4.arithmetic.ZERO))))))))
+                            (HOL4.list.CONS
+                               (HOL4.string.CHR
+                                  (Unwanted.id
+                                     (HOL4.arithmetic.BIT1
+                                        (HOL4.arithmetic.BIT2
+                                           (HOL4.arithmetic.BIT2
+                                              (HOL4.arithmetic.BIT1
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT2
+                                                       HOL4.arithmetic.ZERO))))))))
+                               (HOL4.list.CONS
+                                  (HOL4.string.CHR
+                                     (Unwanted.id
+                                        (HOL4.arithmetic.BIT2
+                                           (HOL4.arithmetic.BIT2
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT1
+                                                       (HOL4.arithmetic.BIT2
+                                                          HOL4.arithmetic.ZERO))))))))
+                                  HOL4.list.NIL))))
+                      (HOL4.list.CONS (s : HOL4.holSyntax.type)
+                         (HOL4.list.CONS (t : HOL4.holSyntax.type)
+                            HOL4.list.NIL))) = (t : HOL4.holSyntax.type)))
+  (48)
+    |- HOL4.bool.!
+         (\(ctxt1 : HOL4.holSyntax.update HOL4.list.list).
+            HOL4.bool.!
+              (\(ctxt2 : HOL4.holSyntax.update HOL4.list.list).
+                 HOL4.min.==>
+                   (HOL4.holSyntax.extends
+                      (ctxt2 : HOL4.holSyntax.update HOL4.list.list)
+                      (ctxt1 : HOL4.holSyntax.update HOL4.list.list))
+                   (HOL4.min.==>
+                      (HOL4.holSyntax.theory_ok
+                         (HOL4.pair.,
+                            (HOL4.pair.,
+                               (HOL4.alist.alist_to_fmap
+                                  (HOL4.list.FLAT
+                                     (HOL4.list.MAP
+                                        HOL4.holSyntax.types_of_upd
+                                        (ctxt1 :
+                                         HOL4.holSyntax.update
+                                           HOL4.list.list))))
+                               (HOL4.alist.alist_to_fmap
+                                  (HOL4.list.FLAT
+                                     (HOL4.list.MAP
+                                        HOL4.holSyntax.consts_of_upd
+                                        (ctxt1 :
+                                         HOL4.holSyntax.update
+                                           HOL4.list.list)))))
+                            (HOL4.list.LIST_TO_SET
+                               (HOL4.list.FLAT
+                                  (HOL4.list.MAP
+                                     (\(upd : HOL4.holSyntax.update).
+                                        HOL4.list.APPEND
+                                          (HOL4.holSyntax.axexts_of_upd
+                                             (upd : HOL4.holSyntax.update))
+                                          (HOL4.holSyntax.conexts_of_upd
+                                             (upd :
+                                              HOL4.holSyntax.update)))
+                                     (ctxt1 :
+                                      HOL4.holSyntax.update
+                                        HOL4.list.list))))))
+                      (HOL4.holSyntax.theory_ok
+                         (HOL4.pair.,
+                            (HOL4.pair.,
+                               (HOL4.alist.alist_to_fmap
+                                  (HOL4.list.FLAT
+                                     (HOL4.list.MAP
+                                        HOL4.holSyntax.types_of_upd
+                                        (ctxt2 :
+                                         HOL4.holSyntax.update
+                                           HOL4.list.list))))
+                               (HOL4.alist.alist_to_fmap
+                                  (HOL4.list.FLAT
+                                     (HOL4.list.MAP
+                                        HOL4.holSyntax.consts_of_upd
+                                        (ctxt2 :
+                                         HOL4.holSyntax.update
+                                           HOL4.list.list)))))
+                            (HOL4.list.LIST_TO_SET
+                               (HOL4.list.FLAT
+                                  (HOL4.list.MAP
+                                     (\(upd : HOL4.holSyntax.update).
+                                        HOL4.list.APPEND
+                                          (HOL4.holSyntax.axexts_of_upd
+                                             (upd : HOL4.holSyntax.update))
+                                          (HOL4.holSyntax.conexts_of_upd
+                                             (upd :
+                                              HOL4.holSyntax.update)))
+                                     (ctxt2 :
+                                      HOL4.holSyntax.update
+                                        HOL4.list.list)))))))))
+  (49)
+    |- HOL4.bool./\
+         (HOL4.bool.!
+            (\(n : HOL4.mlstring.mlstring).
+               HOL4.bool.!
+                 (\(ty : HOL4.holSyntax.type).
+                    HOL4.holSyntax.typeof
+                      (HOL4.holSyntax.Var (n : HOL4.mlstring.mlstring)
+                         (ty : HOL4.holSyntax.type)) =
+                    (ty : HOL4.holSyntax.type))))
+         (HOL4.bool./\
+            (HOL4.bool.!
+               (\(n : HOL4.mlstring.mlstring).
+                  HOL4.bool.!
+                    (\(ty : HOL4.holSyntax.type).
+                       HOL4.holSyntax.typeof
+                         (HOL4.holSyntax.Const (n : HOL4.mlstring.mlstring)
+                            (ty : HOL4.holSyntax.type)) =
+                       (ty : HOL4.holSyntax.type))))
+            (HOL4.bool./\
+               (HOL4.bool.!
+                  (\(s : HOL4.holSyntax.term).
+                     HOL4.bool.!
+                       (\(t : HOL4.holSyntax.term).
+                          HOL4.holSyntax.typeof
+                            (HOL4.holSyntax.Comb (s : HOL4.holSyntax.term)
+                               (t : HOL4.holSyntax.term)) =
+                          HOL4.holSyntax.codomain
+                            (HOL4.holSyntax.typeof
+                               (s : HOL4.holSyntax.term)))))
+               (HOL4.bool.!
+                  (\(v : HOL4.holSyntax.term).
+                     HOL4.bool.!
+                       (\(t : HOL4.holSyntax.term).
+                          HOL4.holSyntax.typeof
+                            (HOL4.holSyntax.Abs (v : HOL4.holSyntax.term)
+                               (t : HOL4.holSyntax.term)) =
+                          HOL4.holSyntax.Tyapp
+                            (HOL4.mlstring.implode
+                               (HOL4.list.CONS
+                                  (HOL4.string.CHR
+                                     (Unwanted.id
+                                        (HOL4.arithmetic.BIT2
+                                           (HOL4.arithmetic.BIT2
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT1
+                                                    (HOL4.arithmetic.BIT1
+                                                       (HOL4.arithmetic.BIT2
+                                                          HOL4.arithmetic.ZERO))))))))
+                                  (HOL4.list.CONS
+                                     (HOL4.string.CHR
+                                        (Unwanted.id
+                                           (HOL4.arithmetic.BIT1
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT1
+                                                       (HOL4.arithmetic.BIT2
+                                                          (HOL4.arithmetic.BIT2
+                                                             HOL4.arithmetic.ZERO))))))))
+                                     (HOL4.list.CONS
+                                        (HOL4.string.CHR
+                                           (Unwanted.id
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT2
+                                                       (HOL4.arithmetic.BIT2
+                                                          (HOL4.arithmetic.BIT1
+                                                             (HOL4.arithmetic.BIT2
+                                                                HOL4.arithmetic.ZERO))))))))
+                                        HOL4.list.NIL))))
+                            (HOL4.list.CONS
+                               (HOL4.holSyntax.typeof
+                                  (v : HOL4.holSyntax.term))
+                               (HOL4.list.CONS
+                                  (HOL4.holSyntax.typeof
+                                     (t : HOL4.holSyntax.term))
+                                  HOL4.list.NIL)))))))
+  (50)
+    |- HOL4.bool.!
+         (\(s : HOL4.holSyntax.term).
+            HOL4.bool.!
+              (\(t : HOL4.holSyntax.term).
+                 HOL4.holSyntax.=== (s : HOL4.holSyntax.term)
+                   (t : HOL4.holSyntax.term) =
+                 HOL4.holSyntax.Comb
+                   (HOL4.holSyntax.Comb
+                      (HOL4.holSyntax.Const
+                         (HOL4.mlstring.implode
+                            (HOL4.list.CONS
+                               (HOL4.string.CHR
+                                  (Unwanted.id
+                                     (HOL4.arithmetic.BIT1
+                                        (HOL4.arithmetic.BIT2
+                                           (HOL4.arithmetic.BIT2
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT2
+                                                    HOL4.arithmetic.ZERO)))))))
+                               HOL4.list.NIL))
+                         (HOL4.holSyntax.Tyapp
+                            (HOL4.mlstring.implode
+                               (HOL4.list.CONS
+                                  (HOL4.string.CHR
+                                     (Unwanted.id
+                                        (HOL4.arithmetic.BIT2
+                                           (HOL4.arithmetic.BIT2
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT1
+                                                    (HOL4.arithmetic.BIT1
+                                                       (HOL4.arithmetic.BIT2
+                                                          HOL4.arithmetic.ZERO))))))))
+                                  (HOL4.list.CONS
+                                     (HOL4.string.CHR
+                                        (Unwanted.id
+                                           (HOL4.arithmetic.BIT1
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT1
+                                                       (HOL4.arithmetic.BIT2
+                                                          (HOL4.arithmetic.BIT2
+                                                             HOL4.arithmetic.ZERO))))))))
+                                     (HOL4.list.CONS
+                                        (HOL4.string.CHR
+                                           (Unwanted.id
+                                              (HOL4.arithmetic.BIT2
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT2
+                                                       (HOL4.arithmetic.BIT2
+                                                          (HOL4.arithmetic.BIT1
+                                                             (HOL4.arithmetic.BIT2
+                                                                HOL4.arithmetic.ZERO))))))))
+                                        HOL4.list.NIL))))
+                            (HOL4.list.CONS
+                               (HOL4.holSyntax.typeof
+                                  (s : HOL4.holSyntax.term))
+                               (HOL4.list.CONS
+                                  (HOL4.holSyntax.Tyapp
+                                     (HOL4.mlstring.implode
+                                        (HOL4.list.CONS
+                                           (HOL4.string.CHR
+                                              (Unwanted.id
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT2
+                                                       (HOL4.arithmetic.BIT2
+                                                          (HOL4.arithmetic.BIT1
+                                                             (HOL4.arithmetic.BIT1
+                                                                (HOL4.arithmetic.BIT2
+                                                                   HOL4.arithmetic.ZERO))))))))
+                                           (HOL4.list.CONS
+                                              (HOL4.string.CHR
+                                                 (Unwanted.id
+                                                    (HOL4.arithmetic.BIT1
+                                                       (HOL4.arithmetic.BIT2
+                                                          (HOL4.arithmetic.BIT2
+                                                             (HOL4.arithmetic.BIT1
+                                                                (HOL4.arithmetic.BIT2
+                                                                   (HOL4.arithmetic.BIT2
+                                                                      HOL4.arithmetic.ZERO))))))))
+                                              (HOL4.list.CONS
+                                                 (HOL4.string.CHR
+                                                    (Unwanted.id
+                                                       (HOL4.arithmetic.BIT2
+                                                          (HOL4.arithmetic.BIT2
+                                                             (HOL4.arithmetic.BIT2
+                                                                (HOL4.arithmetic.BIT2
+                                                                   (HOL4.arithmetic.BIT1
+                                                                      (HOL4.arithmetic.BIT2
+                                                                         HOL4.arithmetic.ZERO))))))))
+                                                 HOL4.list.NIL))))
+                                     (HOL4.list.CONS
+                                        (HOL4.holSyntax.typeof
+                                           (s : HOL4.holSyntax.term))
+                                        (HOL4.list.CONS
+                                           (HOL4.holSyntax.Tyapp
+                                              (HOL4.mlstring.implode
+                                                 (HOL4.list.CONS
+                                                    (HOL4.string.CHR
+                                                       (Unwanted.id
+                                                          (HOL4.arithmetic.BIT2
+                                                             (HOL4.arithmetic.BIT2
+                                                                (HOL4.arithmetic.BIT1
+                                                                   (HOL4.arithmetic.BIT1
+                                                                      (HOL4.arithmetic.BIT1
+                                                                         (HOL4.arithmetic.BIT2
+                                                                            HOL4.arithmetic.ZERO))))))))
+                                                    (HOL4.list.CONS
+                                                       (HOL4.string.CHR
+                                                          (Unwanted.id
+                                                             (HOL4.arithmetic.BIT1
+                                                                (HOL4.arithmetic.BIT1
+                                                                   (HOL4.arithmetic.BIT1
+                                                                      (HOL4.arithmetic.BIT1
+                                                                         (HOL4.arithmetic.BIT2
+                                                                            (HOL4.arithmetic.BIT2
+                                                                               HOL4.arithmetic.ZERO))))))))
+                                                       (HOL4.list.CONS
+                                                          (HOL4.string.CHR
+                                                             (Unwanted.id
+                                                                (HOL4.arithmetic.BIT1
+                                                                   (HOL4.arithmetic.BIT1
+                                                                      (HOL4.arithmetic.BIT1
+                                                                         (HOL4.arithmetic.BIT1
+                                                                            (HOL4.arithmetic.BIT2
+                                                                               (HOL4.arithmetic.BIT2
+                                                                                  HOL4.arithmetic.ZERO))))))))
+                                                          (HOL4.list.CONS
+                                                             (HOL4.string.CHR
+                                                                (Unwanted.id
+                                                                   (HOL4.arithmetic.BIT2
+                                                                      (HOL4.arithmetic.BIT1
+                                                                         (HOL4.arithmetic.BIT2
+                                                                            (HOL4.arithmetic.BIT2
+                                                                               (HOL4.arithmetic.BIT1
+                                                                                  (HOL4.arithmetic.BIT2
+                                                                                     HOL4.arithmetic.ZERO))))))))
+                                                             HOL4.list.NIL)))))
+                                              HOL4.list.NIL)
+                                           HOL4.list.NIL)))
+                                  HOL4.list.NIL))))
+                      (s : HOL4.holSyntax.term))
+                   (t : HOL4.holSyntax.term)))
+  (51)
+    |- HOL4.min.==>
+         (HOL4.holKernel.safe_mk_eq (x : HOL4.holSyntax.term)
+            (y : HOL4.holSyntax.term) (s : HOL4.holKernel.hol_refs) =
+          HOL4.pair.,
+            (res :
+             (HOL4.holSyntax.term, HOL4.holKernel.hol_exn)
+               HOL4.ml_monadBase.exc) (s' : HOL4.holKernel.hol_refs))
+         (HOL4.min.==>
+            (HOL4.bool./\
+               (HOL4.holKernelProof.TERM
+                  (defs : HOL4.holSyntax.update HOL4.list.list)
+                  (x : HOL4.holSyntax.term))
+               (HOL4.bool./\
+                  (HOL4.holKernelProof.TERM
+                     (defs : HOL4.holSyntax.update HOL4.list.list)
+                     (y : HOL4.holSyntax.term))
+                  (HOL4.holKernelProof.STATE
+                     (defs : HOL4.holSyntax.update HOL4.list.list)
+                     (s : HOL4.holKernel.hol_refs))))
+            (HOL4.min.==>
+               (HOL4.holSyntax.typeof (x : HOL4.holSyntax.term) =
+                HOL4.holSyntax.typeof (y : HOL4.holSyntax.term))
+               (HOL4.bool./\
+                  ((s' : HOL4.holKernel.hol_refs) =
+                   (s : HOL4.holKernel.hol_refs))
+                  (HOL4.bool./\
+                     (HOL4.bool.!
+                        (\(t : HOL4.holKernel.hol_exn).
+                           HOL4.bool.~
+                             ((res :
+                               (HOL4.holSyntax.term,
+                                HOL4.holKernel.hol_exn)
+                                 HOL4.ml_monadBase.exc) =
+                              HOL4.ml_monadBase.M_failure
+                                (t : HOL4.holKernel.hol_exn))))
+                     (HOL4.bool.!
+                        (\(t : HOL4.holSyntax.term).
+                           HOL4.min.==>
+                             ((res :
+                               (HOL4.holSyntax.term,
+                                HOL4.holKernel.hol_exn)
+                                 HOL4.ml_monadBase.exc) =
+                              HOL4.ml_monadBase.M_success
+                                (t : HOL4.holSyntax.term))
+                             (HOL4.bool./\
+                                ((t : HOL4.holSyntax.term) =
+                                 HOL4.holSyntax.Comb
+                                   (HOL4.holSyntax.Comb
+                                      (HOL4.holSyntax.Const
+                                         (HOL4.mlstring.implode
+                                            (HOL4.list.CONS
+                                               (HOL4.string.CHR
+                                                  (Unwanted.id
+                                                     (HOL4.arithmetic.BIT1
+                                                        (HOL4.arithmetic.BIT2
+                                                           (HOL4.arithmetic.BIT2
+                                                              (HOL4.arithmetic.BIT2
+                                                                 (HOL4.arithmetic.BIT2
+                                                                    HOL4.arithmetic.ZERO)))))))
+                                               HOL4.list.NIL))
+                                         (HOL4.holSyntax.Tyapp
+                                            (HOL4.mlstring.implode
+                                               (HOL4.list.CONS
+                                                  (HOL4.string.CHR
+                                                     (Unwanted.id
+                                                        (HOL4.arithmetic.BIT2
+                                                           (HOL4.arithmetic.BIT2
+                                                              (HOL4.arithmetic.BIT2
+                                                                 (HOL4.arithmetic.BIT1
+                                                                    (HOL4.arithmetic.BIT1
+                                                                       (HOL4.arithmetic.BIT2
+                                                                          HOL4.arithmetic.ZERO))))))))
+                                                  (HOL4.list.CONS
+                                                     (HOL4.string.CHR
+                                                        (Unwanted.id
+                                                           (HOL4.arithmetic.BIT1
+                                                              (HOL4.arithmetic.BIT2
+                                                                 (HOL4.arithmetic.BIT2
+                                                                    (HOL4.arithmetic.BIT1
+                                                                       (HOL4.arithmetic.BIT2
+                                                                          (HOL4.arithmetic.BIT2
+                                                                             HOL4.arithmetic.ZERO))))))))
+                                                     (HOL4.list.CONS
+                                                        (HOL4.string.CHR
+                                                           (Unwanted.id
+                                                              (HOL4.arithmetic.BIT2
+                                                                 (HOL4.arithmetic.BIT2
+                                                                    (HOL4.arithmetic.BIT2
+                                                                       (HOL4.arithmetic.BIT2
+                                                                          (HOL4.arithmetic.BIT1
+                                                                             (HOL4.arithmetic.BIT2
+                                                                                HOL4.arithmetic.ZERO))))))))
+                                                        HOL4.list.NIL))))
+                                            (HOL4.list.CONS
+                                               (HOL4.holKernelProof.term_type
+                                                  (x :
+                                                   HOL4.holSyntax.term))
+                                               (HOL4.list.CONS
+                                                  (HOL4.holSyntax.Tyapp
+                                                     (HOL4.mlstring.implode
+                                                        (HOL4.list.CONS
+                                                           (HOL4.string.CHR
+                                                              (Unwanted.id
+                                                                 (HOL4.arithmetic.BIT2
+                                                                    (HOL4.arithmetic.BIT2
+                                                                       (HOL4.arithmetic.BIT2
+                                                                          (HOL4.arithmetic.BIT1
+                                                                             (HOL4.arithmetic.BIT1
+                                                                                (HOL4.arithmetic.BIT2
+                                                                                   HOL4.arithmetic.ZERO))))))))
+                                                           (HOL4.list.CONS
+                                                              (HOL4.string.CHR
+                                                                 (Unwanted.id
+                                                                    (HOL4.arithmetic.BIT1
+                                                                       (HOL4.arithmetic.BIT2
+                                                                          (HOL4.arithmetic.BIT2
+                                                                             (HOL4.arithmetic.BIT1
+                                                                                (HOL4.arithmetic.BIT2
+                                                                                   (HOL4.arithmetic.BIT2
+                                                                                      HOL4.arithmetic.ZERO))))))))
+                                                              (HOL4.list.CONS
+                                                                 (HOL4.string.CHR
+                                                                    (Unwanted.id
+                                                                       (HOL4.arithmetic.BIT2
+                                                                          (HOL4.arithmetic.BIT2
+                                                                             (HOL4.arithmetic.BIT2
+                                                                                (HOL4.arithmetic.BIT2
+                                                                                   (HOL4.arithmetic.BIT1
+                                                                                      (HOL4.arithmetic.BIT2
+                                                                                         HOL4.arithmetic.ZERO))))))))
+                                                                 HOL4.list.NIL))))
+                                                     (HOL4.list.CONS
+                                                        (HOL4.holKernelProof.term_type
+                                                           (x :
+                                                            HOL4.holSyntax.term))
+                                                        (HOL4.list.CONS
+                                                           (HOL4.holSyntax.Tyapp
+                                                              (HOL4.mlstring.implode
+                                                                 (HOL4.list.CONS
+                                                                    (HOL4.string.CHR
+                                                                       (Unwanted.id
+                                                                          (HOL4.arithmetic.BIT2
+                                                                             (HOL4.arithmetic.BIT2
+                                                                                (HOL4.arithmetic.BIT1
+                                                                                   (HOL4.arithmetic.BIT1
+                                                                                      (HOL4.arithmetic.BIT1
+                                                                                         (HOL4.arithmetic.BIT2
+                                                                                            HOL4.arithmetic.ZERO))))))))
+                                                                    (HOL4.list.CONS
+                                                                       (HOL4.string.CHR
+                                                                          (Unwanted.id
+                                                                             (HOL4.arithmetic.BIT1
+                                                                                (HOL4.arithmetic.BIT1
+                                                                                   (HOL4.arithmetic.BIT1
+                                                                                      (HOL4.arithmetic.BIT1
+                                                                                         (HOL4.arithmetic.BIT2
+                                                                                            (HOL4.arithmetic.BIT2
+                                                                                               HOL4.arithmetic.ZERO))))))))
+                                                                       (HOL4.list.CONS
+                                                                          (HOL4.string.CHR
+                                                                             (Unwanted.id
+                                                                                (HOL4.arithmetic.BIT1
+                                                                                   (HOL4.arithmetic.BIT1
+                                                                                      (HOL4.arithmetic.BIT1
+                                                                                         (HOL4.arithmetic.BIT1
+                                                                                            (HOL4.arithmetic.BIT2
+                                                                                               (HOL4.arithmetic.BIT2
+                                                                                                  HOL4.arithmetic.ZERO))))))))
+                                                                          (HOL4.list.CONS
+                                                                             (HOL4.string.CHR
+                                                                                (Unwanted.id
+                                                                                   (HOL4.arithmetic.BIT2
+                                                                                      (HOL4.arithmetic.BIT1
+                                                                                         (HOL4.arithmetic.BIT2
+                                                                                            (HOL4.arithmetic.BIT2
+                                                                                               (HOL4.arithmetic.BIT1
+                                                                                                  (HOL4.arithmetic.BIT2
+                                                                                                     HOL4.arithmetic.ZERO))))))))
+                                                                             HOL4.list.NIL)))))
+                                                              HOL4.list.NIL)
+                                                           HOL4.list.NIL)))
+                                                  HOL4.list.NIL))))
+                                      (x : HOL4.holSyntax.term))
+                                   (y : HOL4.holSyntax.term))
+                                (HOL4.holKernelProof.TERM
+                                   (defs :
+                                    HOL4.holSyntax.update HOL4.list.list)
+                                   (t : HOL4.holSyntax.term)))))))))
+  (52)
+    |- HOL4.bool./\
+         (HOL4.bool.!
+            (\(h : HOL4.holSyntax.term HOL4.list.list).
+               HOL4.bool.!
+                 (\(l : HOL4.holSyntax.term).
+                    HOL4.bool.!
+                      (\(r : HOL4.holSyntax.term).
+                         HOL4.bool.!
+                           (\(thy :
+                               (((HOL4.mlstring.mlstring, HOL4.num.num)
+                                   HOL4.finite_map.fmap,
+                                 (HOL4.mlstring.mlstring,
+                                  HOL4.holSyntax.type)
+                                   HOL4.finite_map.fmap) HOL4.pair.prod,
+                                HOL4.holSyntax.term -> bool)
+                                 HOL4.pair.prod).
+                              HOL4.bool.!
+                                (\(ty : HOL4.holSyntax.type).
+                                   HOL4.bool.!
+                                     (\(x : HOL4.mlstring.mlstring).
+                                        HOL4.min.==>
+                                          (HOL4.bool./\
+                                             (HOL4.bool.~
+                                                (HOL4.list.EXISTS
+                                                   (HOL4.holSyntax.VFREE_IN
+                                                      (HOL4.holSyntax.Var
+                                                         (x :
+                                                          HOL4.mlstring.mlstring)
+                                                         (ty :
+                                                          HOL4.holSyntax.type)))
+                                                   (h :
+                                                    HOL4.holSyntax.term
+                                                      HOL4.list.list)))
+                                             (HOL4.bool./\
+                                                (HOL4.holSyntax.type_ok
+                                                   (HOL4.combin.o
+                                                      HOL4.pair.FST
+                                                      HOL4.pair.FST
+                                                      (thy :
+                                                       (((HOL4.mlstring.mlstring,
+                                                          HOL4.num.num)
+                                                           HOL4.finite_map.fmap,
+                                                         (HOL4.mlstring.mlstring,
+                                                          HOL4.holSyntax.type)
+                                                           HOL4.finite_map.fmap)
+                                                          HOL4.pair.prod,
+                                                        HOL4.holSyntax.term ->
+                                                        bool)
+                                                         HOL4.pair.prod))
+                                                   (ty :
+                                                    HOL4.holSyntax.type))
+                                                (HOL4.holSyntax.|-
+                                                   (HOL4.pair.,
+                                                      (thy :
+                                                       (((HOL4.mlstring.mlstring,
+                                                          HOL4.num.num)
+                                                           HOL4.finite_map.fmap,
+                                                         (HOL4.mlstring.mlstring,
+                                                          HOL4.holSyntax.type)
+                                                           HOL4.finite_map.fmap)
+                                                          HOL4.pair.prod,
+                                                        HOL4.holSyntax.term ->
+                                                        bool)
+                                                         HOL4.pair.prod)
+                                                      (h :
+                                                       HOL4.holSyntax.term
+                                                         HOL4.list.list))
+                                                   (HOL4.holSyntax.===
+                                                      (l :
+                                                       HOL4.holSyntax.term)
+                                                      (r :
+                                                       HOL4.holSyntax.term)))))
+                                          (HOL4.holSyntax.|-
+                                             (HOL4.pair.,
+                                                (thy :
+                                                 (((HOL4.mlstring.mlstring,
+                                                    HOL4.num.num)
+                                                     HOL4.finite_map.fmap,
+                                                   (HOL4.mlstring.mlstring,
+                                                    HOL4.holSyntax.type)
+                                                     HOL4.finite_map.fmap)
+                                                    HOL4.pair.prod,
+                                                  HOL4.holSyntax.term ->
+                                                  bool) HOL4.pair.prod)
+                                                (h :
+                                                 HOL4.holSyntax.term
+                                                   HOL4.list.list))
+                                             (HOL4.holSyntax.===
+                                                (HOL4.holSyntax.Abs
+                                                   (HOL4.holSyntax.Var
+                                                      (x :
+                                                       HOL4.mlstring.mlstring)
+                                                      (ty :
+                                                       HOL4.holSyntax.type))
+                                                   (l :
+                                                    HOL4.holSyntax.term))
+                                                (HOL4.holSyntax.Abs
+                                                   (HOL4.holSyntax.Var
+                                                      (x :
+                                                       HOL4.mlstring.mlstring)
+                                                      (ty :
+                                                       HOL4.holSyntax.type))
+                                                   (r :
+                                                    HOL4.holSyntax.term)))))))))))
+         (HOL4.bool./\
+            (HOL4.bool.!
+               (\(p : HOL4.holSyntax.term).
+                  HOL4.bool.!
+                    (\(thy :
+                        (((HOL4.mlstring.mlstring, HOL4.num.num)
+                            HOL4.finite_map.fmap,
+                          (HOL4.mlstring.mlstring, HOL4.holSyntax.type)
+                            HOL4.finite_map.fmap) HOL4.pair.prod,
+                         HOL4.holSyntax.term -> bool) HOL4.pair.prod).
+                       HOL4.min.==>
+                         (HOL4.bool./\
+                            (HOL4.holSyntax.theory_ok
+                               (thy :
+                                (((HOL4.mlstring.mlstring, HOL4.num.num)
+                                    HOL4.finite_map.fmap,
+                                  (HOL4.mlstring.mlstring,
+                                   HOL4.holSyntax.type)
+                                    HOL4.finite_map.fmap) HOL4.pair.prod,
+                                 HOL4.holSyntax.term -> bool)
+                                  HOL4.pair.prod))
+                            (HOL4.bool./\
+                               (HOL4.holSyntax.has_type
+                                  (p : HOL4.holSyntax.term)
+                                  (HOL4.holSyntax.Tyapp
+                                     (HOL4.mlstring.implode
+                                        (HOL4.list.CONS
+                                           (HOL4.string.CHR
+                                              (Unwanted.id
+                                                 (HOL4.arithmetic.BIT2
+                                                    (HOL4.arithmetic.BIT2
+                                                       (HOL4.arithmetic.BIT1
+                                                          (HOL4.arithmetic.BIT1
+                                                             (HOL4.arithmetic.BIT1
+                                                                (HOL4.arithmetic.BIT2
+                                                                   HOL4.arithmetic.ZERO))))))))
+                                           (HOL4.list.CONS
+                                              (HOL4.string.CHR
+                                                 (Unwanted.id
+                                                    (HOL4.arithmetic.BIT1
+                                                       (HOL4.arithmetic.BIT1
+                                                          (HOL4.arithmetic.BIT1
+                                                             (HOL4.arithmetic.BIT1
+                                                                (HOL4.arithmetic.BIT2
+                                                                   (HOL4.arithmetic.BIT2
+                                                                      HOL4.arithmetic.ZERO))))))))
+                                              (HOL4.list.CONS
+                                                 (HOL4.string.CHR
+                                                    (Unwanted.id
+                                                       (HOL4.arithmetic.BIT1
+                                                          (HOL4.arithmetic.BIT1
+                                                             (HOL4.arithmetic.BIT1
+                                                                (HOL4.arithmetic.BIT1
+                                                                   (HOL4.arithmetic.BIT2
+                                                                      (HOL4.arithmetic.BIT2
+                                                                         HOL4.arithmetic.ZERO))))))))
+                                                 (HOL4.list.CONS
+                                                    (HOL4.string.CHR
+                                                       (Unwanted.id
+                                                          (HOL4.arithmetic.BIT2
+                                                             (HOL4.arithmetic.BIT1
+                                                                (HOL4.arithmetic.BIT2
+                                                                   (HOL4.arithmetic.BIT2
+                                                                      (HOL4.arithmetic.BIT1
+                                                                         (HOL4.arithmetic.BIT2
+                                                                            HOL4.arithmetic.ZERO))))))))
+                                                    HOL4.list.NIL)))))
+                                     HOL4.list.NIL))
+                               (HOL4.holSyntax.term_ok
+                                  (HOL4.pair.FST
+                                     (thy :
+                                      (((HOL4.mlstring.mlstring,
+                                         HOL4.num.num)
+                                          HOL4.finite_map.fmap,
+                                        (HOL4.mlstring.mlstring,
+                                         HOL4.holSyntax.type)
+                                          HOL4.finite_map.fmap)
+                                         HOL4.pair.prod,
+                                       HOL4.holSyntax.term -> bool)
+                                        HOL4.pair.prod))
+                                  (p : HOL4.holSyntax.term))))
+                         (HOL4.holSyntax.|-
+                            (HOL4.pair.,
+                               (thy :
+                                (((HOL4.mlstring.mlstring, HOL4.num.num)
+                                    HOL4.finite_map.fmap,
+                                  (HOL4.mlstring.mlstring,
+                                   HOL4.holSyntax.type)
+                                    HOL4.finite_map.fmap) HOL4.pair.prod,
+                                 HOL4.holSyntax.term -> bool)
+                                  HOL4.pair.prod)
+                               (HOL4.list.CONS (p : HOL4.holSyntax.term)
+                                  HOL4.list.NIL))
+                            (p : HOL4.holSyntax.term)))))
+            (HOL4.bool./\
+               (HOL4.bool.!
+                  (\(t : HOL4.holSyntax.term).
+                     HOL4.bool.!
+                       (\(thy :
+                           (((HOL4.mlstring.mlstring, HOL4.num.num)
+                               HOL4.finite_map.fmap,
+                             (HOL4.mlstring.mlstring, HOL4.holSyntax.type)
+                               HOL4.finite_map.fmap) HOL4.pair.prod,
+                            HOL4.holSyntax.term -> bool) HOL4.pair.prod).
+                          HOL4.bool.!
+                            (\(ty : HOL4.holSyntax.type).
+                               HOL4.bool.!
+                                 (\(x : HOL4.mlstring.mlstring).
+                                    HOL4.min.==>
+                                      (HOL4.bool./\
+                                         (HOL4.holSyntax.theory_ok
+                                            (thy :
+                                             (((HOL4.mlstring.mlstring,
+                                                HOL4.num.num)
+                                                 HOL4.finite_map.fmap,
+                                               (HOL4.mlstring.mlstring,
+                                                HOL4.holSyntax.type)
+                                                 HOL4.finite_map.fmap)
+                                                HOL4.pair.prod,
+                                              HOL4.holSyntax.term -> bool)
+                                               HOL4.pair.prod))
+                                         (HOL4.bool./\
+                                            (HOL4.holSyntax.type_ok
+                                               (HOL4.combin.o HOL4.pair.FST
+                                                  HOL4.pair.FST
+                                                  (thy :
+                                                   (((HOL4.mlstring.mlstring,
+                                                      HOL4.num.num)
+                                                       HOL4.finite_map.fmap,
+                                                     (HOL4.mlstring.mlstring,
+                                                      HOL4.holSyntax.type)
+                                                       HOL4.finite_map.fmap)
+                                                      HOL4.pair.prod,
+                                                    HOL4.holSyntax.term ->
+                                                    bool) HOL4.pair.prod))
+                                               (ty : HOL4.holSyntax.type))
+                                            (HOL4.holSyntax.term_ok
+                                               (HOL4.pair.FST
+                                                  (thy :
+                                                   (((HOL4.mlstring.mlstring,
+                                                      HOL4.num.num)
+                                                       HOL4.finite_map.fmap,
+                                                     (HOL4.mlstring.mlstring,
+                                                      HOL4.holSyntax.type)
+                                                       HOL4.finite_map.fmap)
+                                                      HOL4.pair.prod,
+                                                    HOL4.holSyntax.term ->
+                                                    bool) HOL4.pair.prod))
+                                               (t : HOL4.holSyntax.term))))
+                                      (HOL4.holSyntax.|-
+                                         (HOL4.pair.,
+                                            (thy :
+                                             (((HOL4.mlstring.mlstring,
+                                                HOL4.num.num)
+                                                 HOL4.finite_map.fmap,
+                                               (HOL4.mlstring.mlstring,
+                                                HOL4.holSyntax.type)
+                                                 HOL4.finite_map.fmap)
+                                                HOL4.pair.prod,
+                                              HOL4.holSyntax.term -> bool)
+                                               HOL4.pair.prod)
+                                            HOL4.list.NIL)
+                                         (HOL4.holSyntax.===
+                                            (HOL4.holSyntax.Comb
+                                               (HOL4.holSyntax.Abs
+                                                  (HOL4.holSyntax.Var
+                                                     (x :
+                                                      HOL4.mlstring.mlstring)
+                                                     (ty :
+                                                      HOL4.holSyntax.type))
+                                                  (t :
+                                                   HOL4.holSyntax.term))
+                                               (HOL4.holSyntax.Var
+                                                  (x :
+                                                   HOL4.mlstring.mlstring)
+                                                  (ty :
+                                                   HOL4.holSyntax.type)))
+                                            (t :
+                                             HOL4.holSyntax.term))))))))
+               (HOL4.bool./\
+                  (HOL4.bool.!
+                     (\(c1 : HOL4.holSyntax.term).
+                        HOL4.bool.!
+                          (\(c2 : HOL4.holSyntax.term).
+                             HOL4.bool.!
+                               (\(h1 : HOL4.holSyntax.term HOL4.list.list).
+                                  HOL4.bool.!
+                                    (\(h2 :
+                                        HOL4.holSyntax.term
+                                          HOL4.list.list).
+                                       HOL4.bool.!
+                                         (\(thy :
+                                             (((HOL4.mlstring.mlstring,
+                                                HOL4.num.num)
+                                                 HOL4.finite_map.fmap,
+                                               (HOL4.mlstring.mlstring,
+                                                HOL4.holSyntax.type)
+                                                 HOL4.finite_map.fmap)
+                                                HOL4.pair.prod,
+                                              HOL4.holSyntax.term -> bool)
+                                               HOL4.pair.prod).
+                                            HOL4.min.==>
+                                              (HOL4.bool./\
+                                                 (HOL4.holSyntax.|-
+                                                    (HOL4.pair.,
+                                                       (thy :
+                                                        (((HOL4.mlstring.mlstring,
+                                                           HOL4.num.num)
+                                                            HOL4.finite_map.fmap,
+                                                          (HOL4.mlstring.mlstring,
+                                                           HOL4.holSyntax.type)
+                                                            HOL4.finite_map.fmap)
+                                                           HOL4.pair.prod,
+                                                         HOL4.holSyntax.term ->
+                                                         bool)
+                                                          HOL4.pair.prod)
+                                                       (h1 :
+                                                        HOL4.holSyntax.term
+                                                          HOL4.list.list))
+                                                    (c1 :
+                                                     HOL4.holSyntax.term))
+                                                 (HOL4.holSyntax.|-
+                                                    (HOL4.pair.,
+                                                       (thy :
+                                                        (((HOL4.mlstring.mlstring,
+                                                           HOL4.num.num)
+                                                            HOL4.finite_map.fmap,
+                                                          (HOL4.mlstring.mlstring,
+                                                           HOL4.holSyntax.type)
+                                                            HOL4.finite_map.fmap)
+                                                           HOL4.pair.prod,
+                                                         HOL4.holSyntax.term ->
+                                                         bool)
+                                                          HOL4.pair.prod)
+                                                       (h2 :
+                                                        HOL4.holSyntax.term
+                                                          HOL4.list.list))
+                                                    (c2 :
+                                                     HOL4.holSyntax.term)))
+                                              (HOL4.holSyntax.|-
+                                                 (HOL4.pair.,
+                                                    (thy :
+                                                     (((HOL4.mlstring.mlstring,
+                                                        HOL4.num.num)
+                                                         HOL4.finite_map.fmap,
+                                                       (HOL4.mlstring.mlstring,
+                                                        HOL4.holSyntax.type)
+                                                         HOL4.finite_map.fmap)
+                                                        HOL4.pair.prod,
+                                                      HOL4.holSyntax.term ->
+                                                      bool) HOL4.pair.prod)
+                                                    (HOL4.holSyntax.TERM_UNION
+                                                       (HOL4.holSyntax.TERM_REMOVE
+                                                          (c2 :
+                                                           HOL4.holSyntax.term)
+                                                          (h1 :
+                                                           HOL4.holSyntax.term
+                                                             HOL4.list.list))
+                                                       (HOL4.holSyntax.TERM_REMOVE
+                                                          (c1 :
+                                                           HOL4.holSyntax.term)
+                                                          (h2 :
+                                                           HOL4.holSyntax.term
+                                                             HOL4.list.list))))
+                                                 (HOL4.holSyntax.===
+                                                    (c1 :
+                                                     HOL4.holSyntax.term)
+                                                    (c2 :
+                                                     HOL4.holSyntax.term)))))))))
+                  (HOL4.bool./\
+                     (HOL4.bool.!
+                        (\(h1 : HOL4.holSyntax.term HOL4.list.list).
+                           HOL4.bool.!
+                             (\(h2 : HOL4.holSyntax.term HOL4.list.list).
+                                HOL4.bool.!
+                                  (\(p : HOL4.holSyntax.term).
+                                     HOL4.bool.!
+                                       (\(p' : HOL4.holSyntax.term).
+                                          HOL4.bool.!
+                                            (\(q : HOL4.holSyntax.term).
+                                               HOL4.bool.!
+                                                 (\(thy :
+                                                     (((HOL4.mlstring.mlstring,
+                                                        HOL4.num.num)
+                                                         HOL4.finite_map.fmap,
+                                                       (HOL4.mlstring.mlstring,
+                                                        HOL4.holSyntax.type)
+                                                         HOL4.finite_map.fmap)
+                                                        HOL4.pair.prod,
+                                                      HOL4.holSyntax.term ->
+                                                      bool)
+                                                       HOL4.pair.prod).
+                                                    HOL4.min.==>
+                                                      (HOL4.bool./\
+                                                         (HOL4.holSyntax.|-
+                                                            (HOL4.pair.,
+                                                               (thy :
+                                                                (((HOL4.mlstring.mlstring,
+                                                                   HOL4.num.num)
+                                                                    HOL4.finite_map.fmap,
+                                                                  (HOL4.mlstring.mlstring,
+                                                                   HOL4.holSyntax.type)
+                                                                    HOL4.finite_map.fmap)
+                                                                   HOL4.pair.prod,
+                                                                 HOL4.holSyntax.term ->
+                                                                 bool)
+                                                                  HOL4.pair.prod)
+                                                               (h1 :
+                                                                HOL4.holSyntax.term
+                                                                  HOL4.list.list))
+                                                            (HOL4.holSyntax.===
+                                                               (p :
+                                                                HOL4.holSyntax.term)
+                                                               (q :
+                                                                HOL4.holSyntax.term)))
+                                                         (HOL4.bool./\
+                                                            (HOL4.holSyntax.|-
+                                                               (HOL4.pair.,
+                                                                  (thy :
+                                                                   (((HOL4.mlstring.mlstring,
+                                                                      HOL4.num.num)
+                                                                       HOL4.finite_map.fmap,
+                                                                     (HOL4.mlstring.mlstring,
+                                                                      HOL4.holSyntax.type)
+                                                                       HOL4.finite_map.fmap)
+                                                                      HOL4.pair.prod,
+                                                                    HOL4.holSyntax.term ->
+                                                                    bool)
+                                                                     HOL4.pair.prod)
+                                                                  (h2 :
+                                                                   HOL4.holSyntax.term
+                                                                     HOL4.list.list))
+                                                               (p' :
+                                                                HOL4.holSyntax.term))
+                                                            (HOL4.holSyntax.ACONV
+                                                               (p :
+                                                                HOL4.holSyntax.term)
+                                                               (p' :
+                                                                HOL4.holSyntax.term))))
+                                                      (HOL4.holSyntax.|-
+                                                         (HOL4.pair.,
+                                                            (thy :
+                                                             (((HOL4.mlstring.mlstring,
+                                                                HOL4.num.num)
+                                                                 HOL4.finite_map.fmap,
+                                                               (HOL4.mlstring.mlstring,
+                                                                HOL4.holSyntax.type)
+                                                                 HOL4.finite_map.fmap)
+                                                                HOL4.pair.prod,
+                                                              HOL4.holSyntax.term ->
+                                                              bool)
+                                                               HOL4.pair.prod)
+                                                            (HOL4.holSyntax.TERM_UNION
+                                                               (h1 :
+                                                                HOL4.holSyntax.term
+                                                                  HOL4.list.list)
+                                                               (h2 :
+                                                                HOL4.holSyntax.term
+                                                                  HOL4.list.list)))
+                                                         (q :
+                                                          HOL4.holSyntax.term)))))))))
+                     (HOL4.bool./\
+                        (HOL4.bool.!
+                           (\(c : HOL4.holSyntax.term).
+                              HOL4.bool.!
+                                (\(h : HOL4.holSyntax.term HOL4.list.list).
+                                   HOL4.bool.!
+                                     (\(ilist :
+                                         (HOL4.holSyntax.term,
+                                          HOL4.holSyntax.term)
+                                           HOL4.pair.prod HOL4.list.list).
+                                        HOL4.bool.!
+                                          (\(thy :
+                                              (((HOL4.mlstring.mlstring,
+                                                 HOL4.num.num)
+                                                  HOL4.finite_map.fmap,
+                                                (HOL4.mlstring.mlstring,
+                                                 HOL4.holSyntax.type)
+                                                  HOL4.finite_map.fmap)
+                                                 HOL4.pair.prod,
+                                               HOL4.holSyntax.term -> bool)
+                                                HOL4.pair.prod).
+                                             HOL4.min.==>
+                                               (HOL4.bool./\
+                                                  (HOL4.bool.!
+                                                     (\(s :
+                                                         HOL4.holSyntax.term).
+                                                        HOL4.bool.!
+                                                          (\(s' :
+                                                              HOL4.holSyntax.term).
+                                                             HOL4.min.==>
+                                                               (HOL4.bool.IN
+                                                                  (HOL4.pair.,
+                                                                     (s' :
+                                                                      HOL4.holSyntax.term)
+                                                                     (s :
+                                                                      HOL4.holSyntax.term))
+                                                                  (HOL4.list.LIST_TO_SET
+                                                                     (ilist :
+                                                                      (HOL4.holSyntax.term,
+                                                                       HOL4.holSyntax.term)
+                                                                        HOL4.pair.prod
+                                                                        HOL4.list.list)))
+                                                               (HOL4.bool.?
+                                                                  (\(x :
+                                                                      HOL4.mlstring.mlstring).
+                                                                     HOL4.bool.?
+                                                                       (\(ty :
+                                                                           HOL4.holSyntax.type).
+                                                                          HOL4.bool./\
+                                                                            ((s :
+                                                                              HOL4.holSyntax.term) =
+                                                                             HOL4.holSyntax.Var
+                                                                               (x :
+                                                                                HOL4.mlstring.mlstring)
+                                                                               (ty :
+                                                                                HOL4.holSyntax.type))
+                                                                            (HOL4.bool./\
+                                                                               (HOL4.holSyntax.has_type
+                                                                                  (s' :
+                                                                                   HOL4.holSyntax.term)
+                                                                                  (ty :
+                                                                                   HOL4.holSyntax.type))
+                                                                               (HOL4.holSyntax.term_ok
+                                                                                  (HOL4.pair.FST
+                                                                                     (thy :
+                                                                                      (((HOL4.mlstring.mlstring,
+                                                                                         HOL4.num.num)
+                                                                                          HOL4.finite_map.fmap,
+                                                                                        (HOL4.mlstring.mlstring,
+                                                                                         HOL4.holSyntax.type)
+                                                                                          HOL4.finite_map.fmap)
+                                                                                         HOL4.pair.prod,
+                                                                                       HOL4.holSyntax.term ->
+                                                                                       bool)
+                                                                                        HOL4.pair.prod))
+                                                                                  (s' :
+                                                                                   HOL4.holSyntax.term)))))))))
+                                                  (HOL4.holSyntax.|-
+                                                     (HOL4.pair.,
+                                                        (thy :
+                                                         (((HOL4.mlstring.mlstring,
+                                                            HOL4.num.num)
+                                                             HOL4.finite_map.fmap,
+                                                           (HOL4.mlstring.mlstring,
+                                                            HOL4.holSyntax.type)
+                                                             HOL4.finite_map.fmap)
+                                                            HOL4.pair.prod,
+                                                          HOL4.holSyntax.term ->
+                                                          bool)
+                                                           HOL4.pair.prod)
+                                                        (h :
+                                                         HOL4.holSyntax.term
+                                                           HOL4.list.list))
+                                                     (c :
+                                                      HOL4.holSyntax.term)))
+                                               (HOL4.holSyntax.|-
+                                                  (HOL4.pair.,
+                                                     (thy :
+                                                      (((HOL4.mlstring.mlstring,
+                                                         HOL4.num.num)
+                                                          HOL4.finite_map.fmap,
+                                                        (HOL4.mlstring.mlstring,
+                                                         HOL4.holSyntax.type)
+                                                          HOL4.finite_map.fmap)
+                                                         HOL4.pair.prod,
+                                                       HOL4.holSyntax.term ->
+                                                       bool)
+                                                        HOL4.pair.prod)
+                                                     (HOL4.holSyntax.TERM_IMAGE
+                                                        (HOL4.holSyntax.VSUBST
+                                                           (ilist :
+                                                            (HOL4.holSyntax.term,
+                                                             HOL4.holSyntax.term)
+                                                              HOL4.pair.prod
+                                                              HOL4.list.list))
+                                                        (h :
+                                                         HOL4.holSyntax.term
+                                                           HOL4.list.list)))
+                                                  (HOL4.holSyntax.VSUBST
+                                                     (ilist :
+                                                      (HOL4.holSyntax.term,
+                                                       HOL4.holSyntax.term)
+                                                        HOL4.pair.prod
+                                                        HOL4.list.list)
+                                                     (c :
+                                                      HOL4.holSyntax.term))))))))
+                        (HOL4.bool./\
+                           (HOL4.bool.!
+                              (\(c : HOL4.holSyntax.term).
+                                 HOL4.bool.!
+                                   (\(h :
+                                       HOL4.holSyntax.term HOL4.list.list).
+                                      HOL4.bool.!
+                                        (\(thy :
+                                            (((HOL4.mlstring.mlstring,
+                                               HOL4.num.num)
+                                                HOL4.finite_map.fmap,
+                                              (HOL4.mlstring.mlstring,
+                                               HOL4.holSyntax.type)
+                                                HOL4.finite_map.fmap)
+                                               HOL4.pair.prod,
+                                             HOL4.holSyntax.term -> bool)
+                                              HOL4.pair.prod).
+                                           HOL4.bool.!
+                                             (\(tyin :
+                                                 (HOL4.holSyntax.type,
+                                                  HOL4.holSyntax.type)
+                                                   HOL4.pair.prod
+                                                   HOL4.list.list).
+                                                HOL4.min.==>
+                                                  (HOL4.bool./\
+                                                     (HOL4.list.EVERY
+                                                        (HOL4.holSyntax.type_ok
+                                                           (HOL4.combin.o
+                                                              HOL4.pair.FST
+                                                              HOL4.pair.FST
+                                                              (thy :
+                                                               (((HOL4.mlstring.mlstring,
+                                                                  HOL4.num.num)
+                                                                   HOL4.finite_map.fmap,
+                                                                 (HOL4.mlstring.mlstring,
+                                                                  HOL4.holSyntax.type)
+                                                                   HOL4.finite_map.fmap)
+                                                                  HOL4.pair.prod,
+                                                                HOL4.holSyntax.term ->
+                                                                bool)
+                                                                 HOL4.pair.prod)))
+                                                        (HOL4.list.MAP
+                                                           HOL4.pair.FST
+                                                           (tyin :
+                                                            (HOL4.holSyntax.type,
+                                                             HOL4.holSyntax.type)
+                                                              HOL4.pair.prod
+                                                              HOL4.list.list)))
+                                                     (HOL4.holSyntax.|-
+                                                        (HOL4.pair.,
+                                                           (thy :
+                                                            (((HOL4.mlstring.mlstring,
+                                                               HOL4.num.num)
+                                                                HOL4.finite_map.fmap,
+                                                              (HOL4.mlstring.mlstring,
+                                                               HOL4.holSyntax.type)
+                                                                HOL4.finite_map.fmap)
+                                                               HOL4.pair.prod,
+                                                             HOL4.holSyntax.term ->
+                                                             bool)
+                                                              HOL4.pair.prod)
+                                                           (h :
+                                                            HOL4.holSyntax.term
+                                                              HOL4.list.list))
+                                                        (c :
+                                                         HOL4.holSyntax.term)))
+                                                  (HOL4.holSyntax.|-
+                                                     (HOL4.pair.,
+                                                        (thy :
+                                                         (((HOL4.mlstring.mlstring,
+                                                            HOL4.num.num)
+                                                             HOL4.finite_map.fmap,
+                                                           (HOL4.mlstring.mlstring,
+                                                            HOL4.holSyntax.type)
+                                                             HOL4.finite_map.fmap)
+                                                            HOL4.pair.prod,
+                                                          HOL4.holSyntax.term ->
+                                                          bool)
+                                                           HOL4.pair.prod)
+                                                        (HOL4.holSyntax.TERM_IMAGE
+                                                           (HOL4.holSyntax.INST
+                                                              (tyin :
+                                                               (HOL4.holSyntax.type,
+                                                                HOL4.holSyntax.type)
+                                                                 HOL4.pair.prod
+                                                                 HOL4.list.list))
+                                                           (h :
+                                                            HOL4.holSyntax.term
+                                                              HOL4.list.list)))
+                                                     (HOL4.holSyntax.INST
+                                                        (tyin :
+                                                         (HOL4.holSyntax.type,
+                                                          HOL4.holSyntax.type)
+                                                           HOL4.pair.prod
+                                                           HOL4.list.list)
+                                                        (c :
+                                                         HOL4.holSyntax.term))))))))
+                           (HOL4.bool./\
+                              (HOL4.bool.!
+                                 (\(h1 :
+                                     HOL4.holSyntax.term HOL4.list.list).
+                                    HOL4.bool.!
+                                      (\(h2 :
+                                          HOL4.holSyntax.term
+                                            HOL4.list.list).
+                                         HOL4.bool.!
+                                           (\(l1 : HOL4.holSyntax.term).
+                                              HOL4.bool.!
+                                                (\(l2 :
+                                                    HOL4.holSyntax.term).
+                                                   HOL4.bool.!
+                                                     (\(r1 :
+                                                         HOL4.holSyntax.term).
+                                                        HOL4.bool.!
+                                                          (\(r2 :
+                                                              HOL4.holSyntax.term).
+                                                             HOL4.bool.!
+                                                               (\(thy :
+                                                                   (((HOL4.mlstring.mlstring,
+                                                                      HOL4.num.num)
+                                                                       HOL4.finite_map.fmap,
+                                                                     (HOL4.mlstring.mlstring,
+                                                                      HOL4.holSyntax.type)
+                                                                       HOL4.finite_map.fmap)
+                                                                      HOL4.pair.prod,
+                                                                    HOL4.holSyntax.term ->
+                                                                    bool)
+                                                                     HOL4.pair.prod).
+                                                                  HOL4.min.==>
+                                                                    (HOL4.bool./\
+                                                                       (HOL4.holSyntax.|-
+                                                                          (HOL4.pair.,
+                                                                             (thy :
+                                                                              (((HOL4.mlstring.mlstring,
+                                                                                 HOL4.num.num)
+                                                                                  HOL4.finite_map.fmap,
+                                                                                (HOL4.mlstring.mlstring,
+                                                                                 HOL4.holSyntax.type)
+                                                                                  HOL4.finite_map.fmap)
+                                                                                 HOL4.pair.prod,
+                                                                               HOL4.holSyntax.term ->
+                                                                               bool)
+                                                                                HOL4.pair.prod)
+                                                                             (h1 :
+                                                                              HOL4.holSyntax.term
+                                                                                HOL4.list.list))
+                                                                          (HOL4.holSyntax.===
+                                                                             (l1 :
+                                                                              HOL4.holSyntax.term)
+                                                                             (r1 :
+                                                                              HOL4.holSyntax.term)))
+                                                                       (HOL4.bool./\
+                                                                          (HOL4.holSyntax.|-
+                                                                             (HOL4.pair.,
+                                                                                (thy :
+                                                                                 (((HOL4.mlstring.mlstring,
+                                                                                    HOL4.num.num)
+                                                                                     HOL4.finite_map.fmap,
+                                                                                   (HOL4.mlstring.mlstring,
+                                                                                    HOL4.holSyntax.type)
+                                                                                     HOL4.finite_map.fmap)
+                                                                                    HOL4.pair.prod,
+                                                                                  HOL4.holSyntax.term ->
+                                                                                  bool)
+                                                                                   HOL4.pair.prod)
+                                                                                (h2 :
+                                                                                 HOL4.holSyntax.term
+                                                                                   HOL4.list.list))
+                                                                             (HOL4.holSyntax.===
+                                                                                (l2 :
+                                                                                 HOL4.holSyntax.term)
+                                                                                (r2 :
+                                                                                 HOL4.holSyntax.term)))
+                                                                          (HOL4.holSyntax.welltyped
+                                                                             (HOL4.holSyntax.Comb
+                                                                                (l1 :
+                                                                                 HOL4.holSyntax.term)
+                                                                                (l2 :
+                                                                                 HOL4.holSyntax.term)))))
+                                                                    (HOL4.holSyntax.|-
+                                                                       (HOL4.pair.,
+                                                                          (thy :
+                                                                           (((HOL4.mlstring.mlstring,
+                                                                              HOL4.num.num)
+                                                                               HOL4.finite_map.fmap,
+                                                                             (HOL4.mlstring.mlstring,
+                                                                              HOL4.holSyntax.type)
+                                                                               HOL4.finite_map.fmap)
+                                                                              HOL4.pair.prod,
+                                                                            HOL4.holSyntax.term ->
+                                                                            bool)
+                                                                             HOL4.pair.prod)
+                                                                          (HOL4.holSyntax.TERM_UNION
+                                                                             (h1 :
+                                                                              HOL4.holSyntax.term
+                                                                                HOL4.list.list)
+                                                                             (h2 :
+                                                                              HOL4.holSyntax.term
+                                                                                HOL4.list.list)))
+                                                                       (HOL4.holSyntax.===
+                                                                          (HOL4.holSyntax.Comb
+                                                                             (l1 :
+                                                                              HOL4.holSyntax.term)
+                                                                             (l2 :
+                                                                              HOL4.holSyntax.term))
+                                                                          (HOL4.holSyntax.Comb
+                                                                             (r1 :
+                                                                              HOL4.holSyntax.term)
+                                                                             (r2 :
+                                                                              HOL4.holSyntax.term))))))))))))
+                              (HOL4.bool./\
+                                 (HOL4.bool.!
+                                    (\(t : HOL4.holSyntax.term).
+                                       HOL4.bool.!
+                                         (\(thy :
+                                             (((HOL4.mlstring.mlstring,
+                                                HOL4.num.num)
+                                                 HOL4.finite_map.fmap,
+                                               (HOL4.mlstring.mlstring,
+                                                HOL4.holSyntax.type)
+                                                 HOL4.finite_map.fmap)
+                                                HOL4.pair.prod,
+                                              HOL4.holSyntax.term -> bool)
+                                               HOL4.pair.prod).
+                                            HOL4.min.==>
+                                              (HOL4.bool./\
+                                                 (HOL4.holSyntax.theory_ok
+                                                    (thy :
+                                                     (((HOL4.mlstring.mlstring,
+                                                        HOL4.num.num)
+                                                         HOL4.finite_map.fmap,
+                                                       (HOL4.mlstring.mlstring,
+                                                        HOL4.holSyntax.type)
+                                                         HOL4.finite_map.fmap)
+                                                        HOL4.pair.prod,
+                                                      HOL4.holSyntax.term ->
+                                                      bool)
+                                                       HOL4.pair.prod))
+                                                 (HOL4.holSyntax.term_ok
+                                                    (HOL4.pair.FST
+                                                       (thy :
+                                                        (((HOL4.mlstring.mlstring,
+                                                           HOL4.num.num)
+                                                            HOL4.finite_map.fmap,
+                                                          (HOL4.mlstring.mlstring,
+                                                           HOL4.holSyntax.type)
+                                                            HOL4.finite_map.fmap)
+                                                           HOL4.pair.prod,
+                                                         HOL4.holSyntax.term ->
+                                                         bool)
+                                                          HOL4.pair.prod))
+                                                    (t :
+                                                     HOL4.holSyntax.term)))
+                                              (HOL4.holSyntax.|-
+                                                 (HOL4.pair.,
+                                                    (thy :
+                                                     (((HOL4.mlstring.mlstring,
+                                                        HOL4.num.num)
+                                                         HOL4.finite_map.fmap,
+                                                       (HOL4.mlstring.mlstring,
+                                                        HOL4.holSyntax.type)
+                                                         HOL4.finite_map.fmap)
+                                                        HOL4.pair.prod,
+                                                      HOL4.holSyntax.term ->
+                                                      bool) HOL4.pair.prod)
+                                                    HOL4.list.NIL)
+                                                 (HOL4.holSyntax.===
+                                                    (t :
+                                                     HOL4.holSyntax.term)
+                                                    (t :
+                                                     HOL4.holSyntax.term))))))
+                                 (HOL4.bool.!
+                                    (\(c : HOL4.holSyntax.term).
+                                       HOL4.bool.!
+                                         (\(thy :
+                                             (((HOL4.mlstring.mlstring,
+                                                HOL4.num.num)
+                                                 HOL4.finite_map.fmap,
+                                               (HOL4.mlstring.mlstring,
+                                                HOL4.holSyntax.type)
+                                                 HOL4.finite_map.fmap)
+                                                HOL4.pair.prod,
+                                              HOL4.holSyntax.term -> bool)
+                                               HOL4.pair.prod).
+                                            HOL4.min.==>
+                                              (HOL4.bool./\
+                                                 (HOL4.holSyntax.theory_ok
+                                                    (thy :
+                                                     (((HOL4.mlstring.mlstring,
+                                                        HOL4.num.num)
+                                                         HOL4.finite_map.fmap,
+                                                       (HOL4.mlstring.mlstring,
+                                                        HOL4.holSyntax.type)
+                                                         HOL4.finite_map.fmap)
+                                                        HOL4.pair.prod,
+                                                      HOL4.holSyntax.term ->
+                                                      bool)
+                                                       HOL4.pair.prod))
+                                                 (HOL4.bool.IN
+                                                    (c :
+                                                     HOL4.holSyntax.term)
+                                                    (HOL4.pair.SND
+                                                       (thy :
+                                                        (((HOL4.mlstring.mlstring,
+                                                           HOL4.num.num)
+                                                            HOL4.finite_map.fmap,
+                                                          (HOL4.mlstring.mlstring,
+                                                           HOL4.holSyntax.type)
+                                                            HOL4.finite_map.fmap)
+                                                           HOL4.pair.prod,
+                                                         HOL4.holSyntax.term ->
+                                                         bool)
+                                                          HOL4.pair.prod))))
+                                              (HOL4.holSyntax.|-
+                                                 (HOL4.pair.,
+                                                    (thy :
+                                                     (((HOL4.mlstring.mlstring,
+                                                        HOL4.num.num)
+                                                         HOL4.finite_map.fmap,
+                                                       (HOL4.mlstring.mlstring,
+                                                        HOL4.holSyntax.type)
+                                                         HOL4.finite_map.fmap)
+                                                        HOL4.pair.prod,
+                                                      HOL4.holSyntax.term ->
+                                                      bool) HOL4.pair.prod)
+                                                    HOL4.list.NIL)
+                                                 (c :
+                                                  HOL4.holSyntax.term)))))))))))))
+1 theorem:
+  {(1) (2) (3) (4) (5) (6) (7) (8) (9) (10) (11) (12) (13) (14) (15) (16)
+     (17) (18) (19) (20) (21) (22) (23) (24) (25) (26) (27) (28) (29) (30)
+     (31) (32) (33) (34) (35) (36) (37) (38) (39) (40) (41) (42) (43) (44)
+     (45) (46) (47) (48) (49) (50) (51) (52)}
+    |- HOL4.min.==>
+         (HOL4.bool./\
+            (HOL4.holKernelProof.TERM
+               (defs : HOL4.holSyntax.update HOL4.list.list)
+               (tm : HOL4.holSyntax.term))
+            (HOL4.bool./\
+               (HOL4.holKernelProof.STATE
+                  (defs : HOL4.holSyntax.update HOL4.list.list)
+                  (s : HOL4.holKernel.hol_refs))
+               (HOL4.holKernel.REFL (tm : HOL4.holSyntax.term)
+                  (s : HOL4.holKernel.hol_refs) =
+                HOL4.pair.,
+                  (res :
+                   (HOL4.holKernel.thm, HOL4.holKernel.hol_exn)
+                     HOL4.ml_monadBase.exc)
+                  (s' : HOL4.holKernel.hol_refs))))
+         (HOL4.bool./\
+            ((s' : HOL4.holKernel.hol_refs) =
+             (s : HOL4.holKernel.hol_refs))
+            (HOL4.bool.!
+               (\(th : HOL4.holKernel.thm).
+                  HOL4.min.==>
+                    ((res :
+                      (HOL4.holKernel.thm, HOL4.holKernel.hol_exn)
+                        HOL4.ml_monadBase.exc) =
+                     HOL4.ml_monadBase.M_success (th : HOL4.holKernel.thm))
+                    (HOL4.holKernelProof.THM
+                       (defs : HOL4.holSyntax.update HOL4.list.list)
+                       (th : HOL4.holKernel.thm)))))
+Inference rules:
+eqMp ............ 3,025
+deductAntisym ... 2,569
+subst ........... 1,666
+appThm ............ 341
+assume ............ 332
+betaConv .......... 236
+refl .............. 204
+absThm ............ 126
+trans .............. 81
+axiom .............. 52
+sym ................ 29
+Total ........... 8,661

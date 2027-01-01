@@ -106,6 +106,7 @@ structure Export where
   deriving Inhabited
 
 structure Machine where
+  vocabulary : Vocabulary := {}
   stack : List Obj := []
   -- Start with a fixed power of two. The generic capacity rounding proof
   -- in Lean 4.36 uses classical decidability.
@@ -195,7 +196,8 @@ private def primitive (n : String) : Bool :=
 
 private def fresh (n : String) (body : Term) : VM Definition := do
   let ds := (← get).definitions
-  if primitive n || ds.any (·.name == n) then throw s!"constant already defined: {n}"
+  if primitive n || ((← get).vocabulary.constants.lookup n).isSome || ds.any (·.name == n) then
+    throw s!"constant already defined: {n}"
   let d : Definition := ⟨n,ds.length,body⟩
   modify fun m => {m with definitions := d :: ds}
   return d
@@ -248,7 +250,7 @@ private def step (c : Command) : VM Unit := do
     | "opType" =>
       let args ← liftM ((← list).mapM Obj.asTy)
       let .op n ← pop "type operator" | throw "expected type operator"
-      push (.ty (← liftM (Ty.ofOp n args)))
+      push (.ty (← liftM ((← get).vocabulary.typeOfOp n args)))
     | "varType" =>
       let n ← name
       unless globalName n do throw "expected global type variable"
@@ -262,7 +264,8 @@ private def step (c : Command) : VM Unit := do
       record c (.defineConst d)
     | "const" =>
       let n ← name
-      unless primitive n || (← get).definitions.any (·.name == n) do
+      unless primitive n || ((← get).vocabulary.constants.lookup n).isSome ||
+          (← get).definitions.any (·.name == n) do
         throw s!"unknown constant {n}"
       push (.const (match n with
         | "Data.List.[]" => "HOL4.list.NIL"
@@ -273,6 +276,9 @@ private def step (c : Command) : VM Unit := do
       let .const n ← pop "constant" | throw "expected constant"
       if let some d := (← get).definitions.find? (·.name == n) then
         push (.term (← liftM (d.instantiate t)))
+      else if let some scheme := (← get).vocabulary.constants.lookup n then
+        discard (liftM ((scheme.instanceArgs t).mapError (s!"{n}: " ++ ·)))
+        push (.term (.declared n scheme t))
       else push (.term (← liftM (Term.constant n t)))
     | "var" =>
       let a ← typeObj
@@ -293,8 +299,17 @@ private def step (c : Command) : VM Unit := do
       modify fun m => {m with exports := m.exports.push ⟨c.line,a⟩}
     | _ => record c (← operands cmd)
 
-private def runMachine (cs : Array Command) (ds : List Definition) : Check Machine := do
-  let mut m : Machine := {definitions := ds}
+private def runMachine (cs : Array Command) (ds : List Definition) (v : Vocabulary) :
+    Check Machine := do
+  unless (v.operators.map Prod.fst).Nodup ∧ (v.constants.map Prod.fst).Nodup do
+    throw "duplicate vocabulary entry"
+  for (n,k) in v.operators do
+    if ![0,2].contains k ||
+        ["bool", "->", "HOL4.list.list", "Data.List.list", "Number.Natural.natural"].contains n then
+      throw s!"unsupported or reserved vocabulary operator {n}/{k}"
+  for (n,_) in v.constants do
+    if primitive n || ds.any (·.name == n) then throw s!"constant already defined: {n}"
+  let mut m : Machine := {definitions := ds, vocabulary := v}
   for c in cs do
     let (_,m') ← (step c m).mapError (s!"line {c.line} ({c.raw}): " ++ ·)
     m := {m' with tokens := m.tokens + 1}
@@ -315,8 +330,9 @@ private def finish : Check Machine → Check Machine
   | .error err => .error err
   | .ok m => if m.linked then .ok m else .error "unrecorded export dependency"
 
-def execute (cs : Array Command) (ds : List Definition := []) : Check Machine :=
-  finish (runMachine cs ds)
+def execute (cs : Array Command) (ds : List Definition := []) (v : Vocabulary := {}) :
+    Check Machine :=
+  finish (runMachine cs ds v)
 
 private theorem linked_of_success : ∀ (r : Check Machine) (m : Machine),
     finish r = .ok m → m.linked = true
@@ -329,16 +345,17 @@ private theorem linked_of_success : ∀ (r : Check Machine) (m : Machine),
 
 /-- For any decoded program, in any model of the extensional typed lambda
     calculus satisfying its external sequents, every exported sequent is valid. -/
-theorem execute_sound (cs : Array Command) (m : Machine) {ds : List Definition}
-    (run : execute cs ds = .ok m)
+theorem execute_sound (cs : Array Command) (m : Machine) {ds : List Definition} {v : Vocabulary}
+    (run : execute cs ds v = .ok m)
     (M : Model) (imports : Inputs M m.assumptions) :
     ∀ e ∈ m.exports.toList, M.Valid e.proof.seq :=
   fun e he => e.proof.valid M fun s hs =>
-    let links := linked_of_success (runMachine cs ds) m run
+    let links := linked_of_success (runMachine cs ds v) m run
     let used := List.all_eq_true.mp links e he
     imports s (List.contains_iff_mem.mp (List.all_eq_true.mp used s hs))
 
-def readArticle (input : String) (ds : List Definition := []) : Check Machine :=
-  decode input >>= fun cs => execute cs ds
+def readArticle (input : String) (ds : List Definition := []) (v : Vocabulary := {}) :
+    Check Machine :=
+  decode input >>= fun cs => execute cs ds v
 
 end Hol2Lean

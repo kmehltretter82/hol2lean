@@ -80,3 +80,40 @@ run_cmd do
     (Lean.Parser.runParserCategory (← Lean.getEnv) `command decl))
 example : ∀ p : Prop, p → p := n12
 end Hol2Lean.WithHypothesis
+
+namespace Hol2Lean.VocabularyTest
+
+def emptyPair (α : Type u) : List α × List α := ([], [])
+
+private def interp : Render.Interpretation :=
+  let l := Ty.list (.param "A")
+  { operators := [("Test.pair", 2, "Prod"), ("Test.atom", 0, "Nat")]
+    constants := [("Test.value", .binary "Test.pair" l l, "emptyPair")] }
+
+private def input : String :=
+  let a := "\"HOL4.list.list\"\ntypeOp\n\"Test.atom\"\ntypeOp\nnil\nopType\nnil\ncons\nopType\n"
+  "6\nversion\n\"Test.value\"\nconst\n\"Test.pair\"\ntypeOp\n" ++ a ++ a ++
+    "nil\ncons\ncons\nopType\nconstTerm\nrefl\n"
+
+private def checkVocabulary : Check (Array String) := do
+  let v := interp.vocabulary
+  reject (readArticle input) "unknown constant Test.value"
+  reject (readArticle input [] {v with operators := [("Test.atom",0)]}) "Test.pair/2"
+  reject (readArticle input [] {v with operators := [("Test.atom",2)]}) "Test.atom/0"
+  reject (readArticle input [] {v with constants := v.constants ++ v.constants}) "duplicate"
+  reject (readArticle input [] {v with constants := [("=", .bool)]}) "already defined"
+  let n := (← readBytes input.toUTF8 [] v).machine.nodes[0]!
+  reject (Render.node n) "missing constant interpretation"
+  let bad := {interp with constants := [("Test.value", .bool, "True")]}
+  reject (Render.node n (interp := bad)) "wrong type scheme"
+  let a := Ty.param "A"
+  let s := Ty.binary "Test.pair" a a
+  let σ : Subst := {types := [("A", .bool)]}
+  unless σ.ty s == .binary "Test.pair" .bool .bool do throw "missed type argument"
+  reject (s.instanceArgs (.binary "Test.pair" .bool .nat)) "inconsistent"
+  return #[← Render.node n (interp := interp), ← Render.output "rendered" n.toFact (interp := interp)]
+
+run_cmd elaborateDeclarations (← Lean.ofExcept checkVocabulary)
+
+example : emptyPair Nat = emptyPair Nat := rendered
+end Hol2Lean.VocabularyTest
