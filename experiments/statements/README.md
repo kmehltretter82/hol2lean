@@ -70,15 +70,41 @@ The comparison found one error in the Lean definitions. For `Abs v t`, HOL4's `I
 
 Run `leap build --wfail +Hol2Lean.Candle.Faithful.Statement +Tests.CandleSyntax`.
 
+## Generating Candle's syntax
+
+Run `~/.local/bin/leap build --wfail +Tests.CandleDefinitions` from the repository root. This uses the recorded articles and needs no HOL4 build.
+
+The [generator](../../Hol2Lean/Definitions.lean) builds a second interpretation in `Hol2Lean.Candle.Synth`. It reads the same proof-free article, drops the handwritten mappings for the local theory and uses HOL4's signature and equations to construct new declarations. [Model.lean](../../Hol2Lean/Candle/Synth/Model.lean) contains the configuration. The generated definitions enter the environment at elaboration time. Import `Hol2Lean.Candle.Synth.Statement` and inspect, for example, `Hol2Lean.Candle.Synth.h_INST_CORE` and `Hol2Lean.Candle.Synth.Syntax.INST_CORE_def.holds`.
+
+| Source | Generated declarations |
+| --- | --- |
+| Case equations | Three datatypes with 11 constructors |
+| Equations, including the three case functions | 42 constants |
+| Introduction rules | Six relations, each defined as the least predicate closed under its rules |
+| Specification | One constant, `VARIANT_PRIMES`, selected by classical choice |
+
+All 60 local constants are covered. This excludes the three symbols used only in HOL4's internal representation of `update`. The [checks](../../Hol2Lean/Candle/Synth/Statement.lean) prove and certify the same 120 syntax facts and 97 library facts under the new table. The [termination checks](../../Hol2Lean/Candle/Synth/Termination.lean) add two library definitions and nine termination theorems. Each generated recursive definition with an exported measure uses that measure in `termination_by`. Lean checks the decreases during definition and separately proves the exported conditions, including all five calls of `INST_CORE`.
+
+The [comparison](../../Tests/CandleDefinitions.lean) checks that both interpretations certified identical source terms and proves agreement of `TYPE_SUBST` for every substitution and type after conversion. The tests reject missing well-foundedness, an unmatched termination theorem and an incorrect free-variable predicate in the emitted statement. This leaves room for different choices where HOL4 gives no equation. For example, the generated `dest_var` returns an arbitrary pair on non-variables. There is no general equality theorem for the two models.
+
+**Remaining manual work** includes the library interpretation, datatype order, names for two symbolic constants, special handling of partial equations and specifications, and tactics for the size measures. The [supporting proofs](../../Hol2Lean/Candle/Synth/Facts.lean) handle nested types and fresh names. A proof that renaming preserves size is needed before defining `INST_CORE`. Some [function induction proofs](../../Hol2Lean/Candle/Synth/Induction.lean) and other facts still use theory-specific tactics. Only this theory has been tried with the generator.
+
 ## Regenerating the articles
 
 `export.sh HOL_DIRECTORY CAKEML_DIRECTORY OUTPUT_DIRECTORY ARTICLE...` runs the export on built theories and copies the listed articles here. It takes about 20 seconds.
 
+To regenerate just the termination article, use the [termination exporter](terminationScript.sml) with the OpenTheory kernel of the patched HOL4. The local export used the Candle experiment's HOL4 base `b92a6db59ff2b41870fb3481adec0323bdb8803f` with the [save](https://github.com/kmehltretter82/HOL/commit/31eb53dad24f52ed317fecd68956330bd81e6153) and [nested recursion](https://github.com/kmehltretter82/HOL/commit/2603eb59b743312dbdecb91711bbcd0aef0473b1) changes backported. The local backport predates the last check for leftover support constants. Enable `HOLFlags.set_bflag (TotalDefn.save_termination, true)` in the slice's preamble before building `holSyntax`. The exporter requires 126 ordinary facts and nine termination theorems and rejects oracle tags.
+
+```sh
+experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY holSyntaxTermination
+```
+
+A fresh export reproduced the article, names and signatures byte for byte. The SHA-256 of `holSyntaxTermination.art` is `23d20c53ae61d2a2b43236106019822bf2d40ea7edd43baf0f730944bd60c2b0`.
+
 ## Limits
 
 - `REFL_thm` also uses definitions from `holKernel` and `holKernelProof`, such as the kernel state and its invariant. Those Lean versions have not been checked this way.
-- A new theory still needs Lean definitions for its constants and proofs of their equations.
-
+- New theories may need additional library meanings, patterns, recursion schemes and proofs. The generator currently supports monomorphic datatypes and natural-number measures of the forms `measure f` and `inv_image (<) f`.
 - Still trusted: HOL4, the export script, the reader from article bytes to terms, `Meaning.lean`, and Lean.
 - Certificates cover types in `Type`. The emitted theorems are also stated for larger universes.
 - Lean does not prove that every HOL4 theorem holds under a table that satisfies the definitions. That step rests on the soundness of HOL's logic.

@@ -33,6 +33,14 @@ python3 scripts/check.py --full
 
 Use `--coverage` to compare the two standard articles with the reference checker. Run `python3 scripts/check.py --library` to check the larger Boolean, function, natural number, list and addition examples. It fetches the pinned OpenTheory checkout if missing and reports the first blocker in five additional articles. Add `--scale` for a 10,001-step synthetic proof. Runs save the printable HOL4 derivation in `.replay/Generated.lean`, the graph in `.replay/inventory.json`, the summary and timings in `.replay/results.json`, and declaration profiles in `.replay/list-axioms.json`, `.replay/packages.json` and, for the extended run, `.replay/library.json`.
 
+## Generate definitions from HOL4
+
+The [statement translator](experiments/statements/) reads HOL4 articles with proof bodies removed. For Candle's `holSyntax`, it generates three datatypes and 60 constants, then proves the same 120 source facts as the handwritten interpretation. The [comparison test](Tests/CandleDefinitions.lean) also proves that the two type substitution functions agree.
+
+```sh
+~/.local/bin/leap build --wfail +Tests.CandleDefinitions
+```
+
 ## Candle kernel pilot
 
 The [Candle experiment](experiments/candle/) replays the original HOL4 proof of `holKernelProof.REFL_thm`. It checks that `REFL` preserves the state and that every successful result is derivable. The replay has 8,661 steps and 52 source inputs. Lean supplies proofs of the inputs, including preservation of well-formed theories under all five Candle context updates.

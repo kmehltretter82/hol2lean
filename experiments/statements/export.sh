@@ -7,10 +7,15 @@ here=$(cd "$(dirname "$0")" && pwd)
 hol=$(cd "$1" && pwd -P); slice=$(cd "$2" && pwd -P)
 mkdir -p "$3" "$slice/statements"; out=$(cd "$3" && pwd -P)
 shift 3
-cat "$here/statementsScript.sml" "$here/../candle/signature.sml" > "$slice/statements/statementsScript.sml"
+# The termination experiment only needs the patched holSyntax slice.
+theory=statements
+if [ "$#" -eq 1 ] && [ "$1" = holSyntaxTermination ]; then
+  theory=termination
+fi
+cat "$here/${theory}Script.sml" "$here/../candle/signature.sml" > "$slice/statements/${theory}Script.sml"
 cd "$slice/statements"
 HOLDIR=$hol CAKEMLDIR=$slice HOL_TRACE_MODE=export STATEMENTS=$out PATH=$hol/bin:$PATH \
-  "$hol/bin/Holmake" --no_preexecs --qof -j1 statementsTheory.uo > build.log 2>&1 || { tail -20 build.log; exit 1; }
+  "$hol/bin/Holmake" --no_preexecs --qof -j1 "${theory}Theory.uo" > build.log 2>&1 || { tail -20 build.log; exit 1; }
 grep EXPORT build.log
 mv theory-signatures.tsv "$out/"
 cd "$out"

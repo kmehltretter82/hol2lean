@@ -30,7 +30,7 @@ structure Context where
 
 def context (s : Seq) : Context := {types := s.params, vars := s.vars, hyps := s.hyps}
 
-private def ty (c : Context) : Ty → Check String
+def ty (c : Context) : Ty → Check String
   | .bool => return "Prop"
   | .nat => return "Nat"
   | .param n =>
@@ -62,7 +62,7 @@ private def constant (c : Context) : String → Ty → Check String
   | "HOL4.list.REVERSE", .fn (.list a) _ => return s!"(@List.reverse {← ty c a})"
   | n, _ => throw s!"missing interpretation for {n}"
 
-private def term (c : Context) (depth : Nat) : Term → Check String
+def term (c : Context) (depth : Nat) : Term → Check String
   | .bound i _ => do
     unless i < depth do throw "unbound index"
     return s!"_b{depth-i-1}"

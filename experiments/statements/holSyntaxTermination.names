@@ -1,0 +1,11 @@
+relation_WF_DEF
+prim_rec_measure_def
+tyvars_termination
+TYPE_SUBST_termination
+type_ok_termination
+TERM_UNION_termination
+TERM_REMOVE_termination
+TERM_IMAGE_termination
+ORDAV_termination
+ORDA_termination
+INST_CORE_termination

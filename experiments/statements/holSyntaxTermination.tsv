@@ -1,0 +1,46 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.+	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.basicSize.pair_size	'a 0:HOL4.num.num 2:-> 'b 0:HOL4.num.num 2:-> 'a 'b 2:HOL4.pair.prod 0:HOL4.num.num 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.combin.I	'a 'a 2:->
+HOL4.combin.o	'c 'b 2:-> 'a 'c 2:-> 'a 'b 2:-> 2:-> 2:->
+HOL4.holSyntax.Abs	0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.Comb	0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.INST_CORE	0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.holSyntax.type 0:HOL4.holSyntax.type 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 1:HOL4.holSyntaxLib.result 2:-> 2:-> 2:->
+HOL4.holSyntax.ORDA	0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 0:HOL4.ternaryComparisons.ordering 2:-> 2:-> 2:->
+HOL4.holSyntax.TYPE_CMP	0:HOL4.holSyntax.type 0:HOL4.holSyntax.type 0:HOL4.ternaryComparisons.ordering 2:-> 2:->
+HOL4.holSyntax.TYPE_SUBST	0:HOL4.holSyntax.type 0:HOL4.holSyntax.type 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.holSyntax.type 0:HOL4.holSyntax.type 2:-> 2:->
+HOL4.holSyntax.Tyapp	0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 1:HOL4.list.list 0:HOL4.holSyntax.type 2:-> 2:->
+HOL4.holSyntax.VARIANT	0:HOL4.holSyntax.term 0:HOL4.string.char 1:HOL4.list.list 0:HOL4.holSyntax.type 0:HOL4.mlstring.mlstring 2:-> 2:-> 2:->
+HOL4.holSyntax.VSUBST	0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.holSyntax.term 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.Var	0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 0:HOL4.holSyntax.term 2:-> 2:->
+HOL4.holSyntax.dest_var	0:HOL4.holSyntax.term 0:HOL4.mlstring.mlstring 0:HOL4.holSyntax.type 2:HOL4.pair.prod 2:->
+HOL4.holSyntax.sizeof	0:HOL4.holSyntax.term 0:HOL4.num.num 2:->
+HOL4.holSyntax.term_size	0:HOL4.holSyntax.term 0:HOL4.num.num 2:->
+HOL4.holSyntax.type_size	0:HOL4.holSyntax.type 0:HOL4.num.num 2:->
+HOL4.holSyntax.typeof	0:HOL4.holSyntax.term 0:HOL4.holSyntax.type 2:->
+HOL4.holSyntaxLib.CLASH	'a 1:HOL4.holSyntaxLib.result 'a 2:->
+HOL4.holSyntaxLib.IS_CLASH	'a 1:HOL4.holSyntaxLib.result 0:bool 2:->
+HOL4.holSyntaxLib.IS_RESULT	'a 1:HOL4.holSyntaxLib.result 0:bool 2:->
+HOL4.holSyntaxLib.RESULT	'a 1:HOL4.holSyntaxLib.result 'a 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.list_size	'a 0:HOL4.num.num 2:-> 'a 1:HOL4.list.list 0:HOL4.num.num 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.mlstring.explode	0:HOL4.mlstring.mlstring 0:HOL4.string.char 1:HOL4.list.list 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.SND	'a 'b 2:HOL4.pair.prod 'b 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.prim_rec.<	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.prim_rec.measure	'a 0:HOL4.num.num 2:-> 'a 'a 0:bool 2:-> 2:-> 2:->
+HOL4.relation.WF	'a 'a 0:bool 2:-> 2:-> 0:bool 2:->
+HOL4.relation.inv_image	'b 'b 0:bool 2:-> 2:-> 'a 'b 2:-> 'a 'a 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.ternaryComparisons.EQUAL	0:HOL4.ternaryComparisons.ordering
+HOL4.ternaryComparisons.GREATER	0:HOL4.ternaryComparisons.ordering
+HOL4.ternaryComparisons.LESS	0:HOL4.ternaryComparisons.ordering
