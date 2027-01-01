@@ -7,24 +7,30 @@ the first declaration to the final sequent. Prove a theorem about **every**
 supported sequence of calls. Then show what that theorem means in a model
 of HOL, with the assumptions on the model explicit.
 
-The project also needs to answer a practical question. Can another development
-reuse the translator and its proofs at a lower cost than writing the proofs
-directly in Lean? Use CakeML's own type system to test that claim.
+**What counts as success.** Under the declared interpretation of the HOL4
+symbols, the Lean proposition must express exactly the exported statement.
+Lean checks a translation certificate (`.means`) against the source term.
+Count a fact as proved only when Lean also checks its proof (`.holds`).
+Report the effort separately. In the [parmove comparison](experiments/parmove/),
+the direct Lean proof took less work.
+
+Use CakeML's own type system to test whether the translator carries over to
+a second development.
 
 ## Current roadmap for Candle
 
 - **First Candle release.** Certify 13 inference operations and six operations
   that extend the theory. Prove that their guarantees compose.
 - **Research target.** Connect the resulting session theorem to HOL semantics.
-- **Reuse beyond Candle.** Begin the CakeML pilot after the first proof program
-  so it can guide the remaining generator work.
+- **Reuse beyond Candle.** Use the CakeML pilot to guide the remaining
+  generator work.
 
 The [generated kernel](experiments/statements/#generating-candles-monadic-kernel)
 now handles two different kinds of correctness proof. [`REFL`](Hol2Lean/Candle/Monadic/Proof/Context.lean)
 starts with a term. [`TRANS`](Hol2Lean/Candle/Monadic/Proof/Trans.lean) consumes
 two theorems, matches their middle terms up to renaming and merges their
-hypotheses. Both proofs use the same generated state and derivability
-relation. This is the reason to try a whole proof program next.
+hypotheses. The [proof program](Tests/CandleProof.lean) composes both
+operations using the same generated state and derivability relation.
 
 ### Progress since the baseline
 
@@ -32,7 +38,7 @@ relation. This is the reason to try a whole proof program next.
 | --- | --- | --- |
 | [1. Five operations](#1-run-a-proof-through-five-operations) | Done. The [consumer](Tests/CandleProof.lean) proves the exact result, the unchanged state and derivability from the contracts. | |
 | [2. Inference interface](#2-cover-the-inference-interface-and-finish-the-prefix) | Done. All 13 contracts and all 131 public facts of the theory are proved, with [accepted and rejected inputs](Tests/CandleRules.lean). | |
-| [3. Sessions](#3-prove-preservation-for-complete-sessions) | Done. All six [update contracts](Tests/CandleUpdates.lean) and the [theorem about traces](Hol2Lean/Candle/Monadic/Session.lean), with a [consumer](Tests/CandleSession.lean) for two traces. | The release test from a clean checkout |
+| [3. Sessions](#3-prove-preservation-for-complete-sessions) | Done. All six [update contracts](Tests/CandleUpdates.lean) and the [theorem about traces](Hol2Lean/Candle/Monadic/Session.lean), with a [consumer](Tests/CandleSession.lean) for two traces. The [release test](RESULTS.md#statement-translation) passed with only tracked sources. | |
 | [4. HOL semantics](#4-connect-derivability-to-hol-semantics) | [Soundness](Hol2Lean/Candle/Semantics/Soundness.lean) of all ten rules, [model extension and consistency](Hol2Lean/Candle/Semantics/Consistency.lean), and their [composition with sessions](Hol2Lean/Candle/Semantics/Sessions.lean). The definitions [agree with HOL4's statements](experiments/statements/#soundness-in-hol), and a [test](Tests/CandleSemantics.lean) interprets the proof from milestone 1. | CakeML's kernel initialization and generated code |
 
 The [coverage report](Tests/StatementCoverage.lean) now counts 137 proofs for
@@ -160,12 +166,11 @@ program satisfying the source invariant cannot produce `Fail`.
 Use [two store extension laws][store] to develop the finite-map mappings.
 Reserve `store_type_extension_weakS` as a test of reuse. Freeze the mappings
 after proving `store_type_extension_refl` and `store_type_extension_trans`.
-Compare the effort to certify the third statement with a direct proof of
-the same reviewed Lean proposition. Report new mappings, target-specific
-lines, failed checks, elapsed time and peak memory. Account for the initial
-library work separately.
+The test passes if the third exported statement is certified with the frozen
+mappings. Report its effort next to a direct proof of the same reviewed Lean
+proposition, with new mappings, target-specific lines, failed checks, elapsed
+time and peak memory. Account for the initial library work separately.
 
-The [parmove comparison](experiments/parmove/) favored a direct proof.
 If the third theorem still needs substantial manual reconstruction of
 definitions, address that bottleneck before scaling up. Otherwise, proceed
 to `store_assign_type_sound` and the expression and declaration theorems.

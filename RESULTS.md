@@ -96,6 +96,14 @@ The following elapsed times and peak resident sizes are per Leap child in one `p
 | List definitions | 6.62 | 496.5 |
 | Addition | 6.97 | 472.3 |
 
+## Statement translation
+
+The [independent check](README.md#check-with-standard-lean) built all 257 jobs with standard Lean 4.36.0 in a fresh directory. The build and report took 595 seconds with `--threads 1`. A separate offline Leap build of the same targets started with only Git-tracked files and reused 128 modules from the user cache. Both builds checked the [session consumer](Tests/CandleSession.lean) and the [HOL semantics tests](Tests/CandleSemantics.lean).
+
+The [coverage reports](Tests/StatementCoverage.lean) matched byte for byte. Across seven models they record 959 symbol mappings, 1,004 proofs, 30 exclusions and no open statements. Counts are per model, so a fact proved for both the handwritten and generated syntax counts twice. Every proof record lists `propext`, `Quot.sound` and `Classical.choice`. The kernel contracts cover all 13 inferences and all six theory updates.
+
+Both builds use the same [HOL4 exports and interpretations](experiments/statements/). This checks that the two toolchains accept the same proofs and report the same dependencies. The HOL4 exporter and the choice of interpretations remain part of the trust boundary.
+
 ## Candle kernel
 
 The [Candle article](experiments/candle/candleRefl.art) exports `holKernelProof.REFL_thm`. Its 89,179 commands yield 8,661 inferences. The [audit](Tests/CandleAudit.lean) checks that the downstream proof reaches every inference and validates the parent edges. It matches all [52 inputs](experiments/candle/dependencies.csv) against the reference checker's sequents. The article imports the definition of `REFL` and the inference rules separately. The reference check rejects overlap of requirements and exports. The Lean reader also rejects an input already relating `REFL` and `THM`.

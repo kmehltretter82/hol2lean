@@ -40,6 +40,12 @@ theorem listSize_wfParam (f : α → Nat) (l : List α) :
   | nil => rfl
   | cons a k ih => simp only [listSize, List.attachWith_cons]; rw [ih fun x hx => h x (.tail _ hx)]
 
+/- Termination proofs rewrite with these two instead of unfolding the
+   definitions. Standard Lean then applies `p` and `f` to their arguments, so
+   that `x ∈ l` and the value of `x` stay in reach. -/
+theorem every_wf (p : α → Prop) (l : List α) : every p l = ∀ x ∈ l, p x := rfl
+theorem letIn_wf (f : α → β) (x : α) : letIn f x = f x := rfl
+
 theorem add_eq (x y : Nat) : Nat.add x y = x + y := rfl
 
 private def nested := "simp only [compose, id, h_type_size, add_eq]
@@ -70,7 +76,7 @@ def config : Definitions.Config where
 
 def plan := Definitions.generate config definitions termination
 
-attribute [local wf_preprocess] every letIn listSize_wfParam
+attribute [local wf_preprocess] every_wf letIn_wf listSize_wfParam
 -- The last group uses the size lemma for renamings proved below.
 set_option linter.all false in
 set_option Elab.async false in

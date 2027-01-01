@@ -105,6 +105,8 @@ structure Inv (st : State α) : Prop where
 def sem (st : State α) (ρ : Option α → β) : Option α → β :=
   parsem (st.1 ++ st.2.1) (seqsem st.2.2.reverse ρ)
 
+-- Standard Lean needs more than the default limit for the last case.
+set_option maxHeartbeats 800000 in
 theorem step (st : State α) (h : Inv st) :
     Inv (fstep st) ∧ ∀ ρ : Option α → β, eqenv (sem (fstep st) ρ) (sem st ρ) := by
   -- It suffices to compare the two effects register by register.

@@ -4,6 +4,8 @@ hol2lean replays OpenTheory articles in Lean. It checks every inference, links e
 
 ## Where the project is going
 
+The [statement translator](experiments/statements/) aims to preserve the exact statement exported by HOL4 under an explicit interpretation of its symbols. Lean checks the translation certificate and the proof separately. We report the effort alongside [direct Lean proofs](experiments/parmove/).
+
 The [Candle roadmap](PLAN.md#current-roadmap-for-candle) led to a Lean proof that every theorem returned by a sequence of kernel calls is derivable in the resulting theory and holds in all its models. The next goal is to test how much of the translator carries over to CakeML's type system.
 
 ## Try it
@@ -60,6 +62,18 @@ Two further results build on them.
 Start with [`REFL_thm`](experiments/statements/#certifying-refl_thm) and [`TRANS_thm`](experiments/statements/#certifying-trans_thm). The proofs cover [all five context updates](Hol2Lean/Candle/Monadic/Proof/Context.lean). For transitivity, Lean checks that the kernel recognizes alpha-equivalent middle terms and merges the hypotheses in the order required by the logic.
 
 The [shared mapping check](Hol2Lean/Alignment.lean) connects each imported operation to its checked Lean definition. The second command writes [the coverage report](experiments/statements/#checking-library-mappings-and-coverage) to `.replay/statements.json`, with the supporting laws for each mapping, proof dependencies, open statements and excluded encodings.
+
+## Check with standard Lean
+
+For an independent check, install the release in [lean-toolchain](lean-toolchain) with [elan](https://github.com/leanprover/elan). Run the two [Leap commands above](#generate-definitions-from-hol4) to produce a fresh report, then run this on the same sources.
+
+```sh
+python3 scripts/check_stock.py
+```
+
+The [script](scripts/check_stock.py) copies the working versions of Git-tracked files to a temporary directory. Standard Lean builds the list replay, reader tests, statement translations and Candle tests from scratch. Use `--threads 1` on machines with limited memory.
+
+The script compares `.replay/statements-stock.json` with Leap's `.replay/statements.json`, including the symbol mappings, exclusions, operation counts and axioms of each certified fact. The separate [Candle proof replay](#candle-kernel-pilot), Python rejection tests, extended library and stress test remain part of the Leap workflow.
 
 ## Candle kernel pilot
 
