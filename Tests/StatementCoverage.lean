@@ -4,6 +4,7 @@ import Tests.CandleMonadic
 import Hol2Lean.Candle.Semantics.Statement
 import Tests.CakeMLStore
 import Tests.CakeML
+import Tests.CakeMLReferences
 
 /- Run directly with Leap to assemble the cached audits. Check the partition
    of facts independently against the name files on disk. -/
@@ -23,7 +24,8 @@ def models : List (String × Name) := [
   ("cakeMLEnvironment", ``CakeML.Environment.Table.coverage),
   ("cakeMLTyping", ``CakeML.Source.Table.coverage),
   ("cakeMLWeakening", ``CakeML.Weakening.Table.coverage),
-  ("cakeMLCanonical", ``CakeML.Forms.Table.coverage)]
+  ("cakeMLCanonical", ``CakeML.Forms.Table.coverage),
+  ("cakeMLReferences", ``CakeML.Ref.Article.Table.coverage)]
 
 private def fields (j : Json) (key : String) : IO (List (String × Json)) := do
   let obj ← IO.ofExcept (j.getObjVal? key >>= Json.getObj?)
@@ -55,6 +57,14 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
     | _ => []
   unless parameters.mergeSort == expected.mergeSort do
     throw <| IO.userError s!"unexpected parameter list for {key}: {parameters}"
+  if key == "cakeMLReferences" then
+    let inst ← IO.ofExcept (model.getObjValAs? String "modelInstance")
+    unless inst == "Hol2Lean.CakeML.Ref.staticModel" && !(model.getObjVal? "modelParameter").isOk do
+      throw <| IO.userError "the expression fragment must supply its own closed static model"
+    for n in ["HOL4.typeSystem.type_e", "HOL4.typeSystem.type_es", "HOL4.evaluate.evaluate"] do
+      let some m := mappings.lookup n | throw <| IO.userError s!"missing reference mapping for {n}"
+      unless (m.getObjValAs? String "kind").toOption == some "specification" do
+        throw <| IO.userError s!"expected checked defining laws for {n}"
   let generated ← IO.ofExcept (model.getObjVal? "generated" >>= (·.getObjValAs? (List String) "constants"))
   unless generated.Nodup && generated.all (fun n => (mappings.lookup n).isSome) do
     throw <| IO.userError s!"invalid generated inventory for {key}"

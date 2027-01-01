@@ -188,11 +188,17 @@ where the canonical values and store theorems are used. This is one path
 through the proof, with further obligations for patterns, clocks, exceptions,
 foreign calls, and declarations.
 
-Next, translate `type_op` and the reference cases of `do_app`. Relate allocation,
-dereference and assignment to the store contracts. Keep the remaining
-operator cases explicit before claiming `op_type_sound`. The two binder
-weakening obligations should ultimately follow from a concrete `type_e` and
-the function rules.
+**[Reference expressions](experiments/statements/#reference-expressions) passed.**
+A concrete expression judgment and evaluator cover literals, variables, closures,
+`let` and the allocation, dereference and assignment operators. The two
+[weakening laws](Hol2Lean/CakeML/Expansion.lean) are proved for this model.
+The soundness result starts with zero type binders and monomorphic environment
+entries. The full operator and expression theorems remain open.
+
+Next, handle function calls. Connect `do_opapp` to closure typing, introduce
+the clock check and prove the timeout and successful return branches for
+`Opapp`. Extending the result to polymorphic environments will also require
+preservation under type instantiation.
 
 ### How to evaluate each milestone
 

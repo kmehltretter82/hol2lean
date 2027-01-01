@@ -1,0 +1,86 @@
+import Hol2Lean.CakeML.Expressions
+
+namespace Hol2Lean.CakeML.Ref
+open Candle (MLString)
+
+variable {g : TypeEnv} {d d' : Context} {n m : Nat}
+
+theorem freeMono (h : n ≤ m) : ∀ t, checkFree n [] t → checkFree m [] t :=
+  tyInduct (P := fun t => checkFree n [] t → checkFree m [] t)
+    (fun _ => by simp [checkFree])
+    (fun _ => by simp only [checkFree]; exact (Nat.lt_of_lt_of_le · h))
+    (fun ts ih i => by simp only [checkFree]; exact fun free t mem => ih t mem (free t mem))
+
+theorem shiftClosed (k inc : Nat) : ∀ t, checkFree k [] t → shift k inc t = t :=
+  tyInduct (P := fun t => checkFree k [] t → shift k inc t = t)
+    (fun _ _ => by rw [shift])
+    (fun _ => by simp [checkFree,shift]; omega)
+    (fun ts ih i => by
+      simp [checkFree,shift]
+      exact fun free => (List.map_congr_left (g := id)
+        (fun t ht => ih t ht (free t ht))).trans (List.map_id _))
+
+/-- A larger binder count is harmless if all local lookups agree. -/
+structure Extends (d d' : Context) : Prop where
+  more : numTvs d ≤ numTvs d'
+  same : ∀ x, localLookup x 0 d' = localLookup x 0 d
+
+theorem Extends.name (w : Extends d d') (x k t) :
+    Extends (.name x k t d) (.name x k t d') :=
+  ⟨w.more,fun y => by simp only [localLookup,w.same]⟩
+
+theorem Extends.opt (w : Extends d d') (x k t) :
+    Extends (optBind x k t d) (optBind x k t d') :=
+  match x with | none => w | some y => w.name y k t
+
+theorem Extends.vars (w : Extends d d') : ∀ bs, Extends (bindVars 0 bs d) (bindVars 0 bs d')
+  | [] => w
+  | (x,t)::bs => (w.vars bs).name x 0 t
+
+theorem Extends.lookup (w : Extends d d') (x : Name) : lookupVar x d' g = lookupVar x d g := by
+  cases x <;> simp only [lookupVar,lookupE,w.same]
+
+mutual
+  theorem Typed.weaken {d d' e t} (h : Typed g d e t) (w : Extends d d') : Typed g d' e t :=
+    match h with
+    | .lit => .lit
+    | .var len free entry =>
+      .var len (fun a ha => freeMono w.more a (free a ha)) ((w.lookup _).trans entry)
+    | .fn free body => .fn (freeMono w.more _ free) (body.weaken (w.name _ _ _))
+    | .app args op free => .app (args.weaken w) op (freeMono w.more _ free)
+    | .letE bound body => .letE (bound.weaken w) (body.weaken (w.opt _ _ _))
+
+  theorem TypedList.weaken {d d' es ts} (h : TypedList g d es ts) (w : Extends d d') : TypedList g d' es ts :=
+    match h with
+    | .nil => .nil
+    | .cons e es => .cons (e.weaken w) (es.weaken w)
+end
+
+private theorem lookupShift (x : MLString) (ok : okContext d) (z : numTvs d = 0) :
+    ∀ i, localLookup x i d = localLookup x 0 d := by
+  induction d <;> simp [numTvs,okContext,localLookup] at *
+  case tvar k tail ih => simp [z.1, ih ok z.2]
+  case name y k t tail ih =>
+    have free : checkFree k [] t := by simpa [z] using ok.1
+    simp [ih ok.2 z,shiftClosed k _ t free]
+
+theorem bindMore (ok : okContext d) (z : numTvs d = 0) (n) : Extends d (bindTvar n d) :=
+  ⟨by simp [z], fun x => by by_cases h : n = 0 <;> simp [bindTvar,h,localLookup,lookupShift x ok z]⟩
+
+theorem weakenFunctions {fs bs} (w : Extends d d') (h : Functions expressions g d fs bs) :
+    Functions expressions g d' fs bs := by
+  induction h
+  case cons free body _ fresh ih =>
+    exact .cons (freeMono w.more _ free) (Typed.weaken body (w.name _ _ _)) ih fresh
+  case nil => exact .nil
+
+/-- Both premises of the general value weakening theorem are now proved
+    for this syntax, including the recursive function environment. -/
+def withWeakening : WithWeakening where
+  toStatic := staticModel
+  expansion := {
+    expandE := fun _ _ _ _ _ _ n _ ok z h => Typed.weaken h ((bindMore ok z n).name _ _ _)
+    expandFuns := fun _ _ bs _ n _ ok z h => weakenFunctions ((bindMore ok z n).vars bs) h
+  }
+
+end Hol2Lean.CakeML.Ref

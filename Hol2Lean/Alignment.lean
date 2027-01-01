@@ -132,8 +132,8 @@ def agree (T : Table) (k : Nat) (U : Table) (j : Nat) (project : Option Name := 
     CommandElabM Unit := do
   let a ← value T k
   let b ← value U j
-  -- Compare the whole family. A stronger model can forget extra fields
-  -- via a single projection shared by every imported symbol.
+  -- Compare families via one projection shared by every imported symbol.
+  -- A closed client instead supplies a single instance of the provider model.
   let b ← match U.model, T.model, project with
     | none, _, _ => pure (T.lambda b)
     | some u, some t, _ => do
@@ -141,7 +141,12 @@ def agree (T : Table) (k : Nat) (U : Table) (j : Nat) (project : Option Name := 
       else
         let some p := project | throwError "expected a projection from {t} to {u}"
         pure (T.lambda (mkApp b (mkApp (mkConst p) (mkBVar 0))))
-    | some _, none, _ => throwError "a closed table cannot import a family of meanings"
+    | some u, none, some p => do
+      let info ← getConstInfo p
+      unless info.type == mkConst u do throwError "expected {p} to supply a closed {u}"
+      discard <| checkedAxioms p
+      pure (mkApp b (mkConst p))
+    | some u, none, none => throwError "expected a closed interpretation of {u}"
   let type ← liftTermElabM <| Meta.mkEq a b
   let proof ← liftTermElabM <| Meta.mkEqRefl a
   let space ← getCurrNamespace
@@ -203,7 +208,8 @@ def audit (T : Table) (articles : List Article) (rules : List Rule)
       ("kind", toJson kind), ("declaration", toJson decl.toString),
       ("laws", toJson laws), ("providers", toJson imports), ("reason", toJson reason)])
   let parameter := T.model.elim [] fun n => [("modelParameter", toJson n.toString)]
-  let projection := project.elim [] fun n => [("modelProjection", toJson n.toString)]
+  let projection := project.elim [] fun n =>
+    [(if T.model.isSome then "modelProjection" else "modelInstance", toJson n.toString)]
   let report := Json.mkObj <| parameter ++ projection ++ [
     ("table", toJson T.space.toString), ("generated", toJson generated),
     ("articles", toJson (results.map Prod.snd)), ("mappings", Json.mkObj mappings.toList)]

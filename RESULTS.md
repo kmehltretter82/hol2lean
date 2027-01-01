@@ -108,16 +108,19 @@ The [CakeML store pilot](experiments/statements/#cakeml-store-extension) added a
 
 ### CakeML typing and stores
 
-The [store and canonical-value proofs](experiments/statements/#cakeml-store-preservation) add 174 facts beyond the eight from the pilot. The 150-module Leap build passed with warnings treated as errors. All eight earlier model reports and the Candle operation counts matched the saved baseline. The independent standard Lean comparison above predates the CakeML work.
+The [reference fragment](experiments/statements/#reference-expressions) adds 61 facts to the previous 182. The 166-module Leap build passed with warnings treated as errors. All 13 earlier model reports and the Candle operation counts matched the saved baseline. The independent standard Lean comparison above predates the CakeML work.
 
 | Coverage in Leap | Models | Mappings | Proved | Excluded | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| CakeML including the pilot | 6 | 366 | 182 | 0 | 0 |
-| Whole statement suite | 13 | 1,325 | 1,186 | 30 | 0 |
+| Reference expressions | 1 | 136 | 61 | 0 | 0 |
+| CakeML including the pilot | 7 | 502 | 243 | 0 | 0 |
+| Whole statement suite | 14 | 1,461 | 1,247 | 30 | 0 |
 
-Counts cover the selected articles. The 22 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean) and [consumer tests](Tests/CakeML.lean) are separate from these counts.
+Counts cover the selected articles. The 32 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean), [store tests](Tests/CakeML.lean) and [evaluator tests](Tests/CakeMLReferences.lean) are separate from these counts.
 
-Assignment and allocation quantify over both static typing judgments. The canonical-values proof defines function typing from the two source rules and leaves expression typing as a parameter. General value weakening requires two explicit binder weakening laws. These results leave the full program type soundness theorem open.
+Assignment and allocation quantify over both static typing judgments. The earlier canonical-values table supplies function typing and leaves expression typing as a parameter. The reference table now supplies both judgments and [proves both binder weakening laws](Hol2Lean/CakeML/Expansion.lean).
+
+The [reference evaluator](Hol2Lean/CakeML/Evaluation.lean) returned 7 after a write and read, and 1 in the program that distinguishes argument order. Lean also checked both exact results and applied the exported expression soundness contract to them. The progress proof uses a matching environment with monomorphic entries and zero type binders. General function calls, other operators, declarations and whole-program soundness remain open.
 
 ## Candle kernel
 

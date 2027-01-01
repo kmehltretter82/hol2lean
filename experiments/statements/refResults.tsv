@@ -1,0 +1,19 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.Rabort	0:HOL4.semanticPrimitives.abort 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rerr	'b 1:HOL4.semanticPrimitives.error_result 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.Rffi_error	0:HOL4.ffi.final_event 0:HOL4.semanticPrimitives.abort 2:->
+HOL4.semanticPrimitives.Rraise	'a 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rtimeout_error	0:HOL4.semanticPrimitives.abort
+HOL4.semanticPrimitives.Rtype_error	0:HOL4.semanticPrimitives.abort
+HOL4.semanticPrimitives.Rval	'a 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.abort_CASE	0:HOL4.semanticPrimitives.abort 'a 'a 0:HOL4.ffi.final_event 'a 2:-> 'a 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.error_result_CASE	'a 1:HOL4.semanticPrimitives.error_result 'a 'b 2:-> 0:HOL4.semanticPrimitives.abort 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:HOL4.pair.prod 3:HOL4.namespace.namespace 'v 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.sem_env\.seldef\.v_fupd	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'v 3:HOL4.namespace.namespace 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 'w 3:HOL4.namespace.namespace 2:-> 'v 1:HOL4.semanticPrimitives.sem_env 'w 1:HOL4.semanticPrimitives.sem_env 2:-> 2:->
+HOL4.semanticPrimitives.result_CASE	'a 'b 2:HOL4.semanticPrimitives.result 'a 'c 2:-> 'b 1:HOL4.semanticPrimitives.error_result 'c 2:-> 'c 2:-> 2:-> 2:->

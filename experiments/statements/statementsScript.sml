@@ -4,6 +4,7 @@
 Theory statements
 Ancestors
   typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
+  referenceFragment
 Libs
   preamble
 
@@ -160,3 +161,27 @@ val _ = export "cakeFunctions"
 val _ = selected "typeSysProps" "cakeFunctionLookup"
   ["type_funs_Tfn","type_funs_lookup","type_funs_find_recfun","type_recfun_lookup"]
 val _ = store "cakeCanonical" ["prim_canonical_values_thm"]
+
+val _ = selected "typeSystem" "refBindings"
+  ["deBruijn_inc_def","deBruijn_subst_def","opt_bind_name_def","tveLookup_def",
+   "lookup_varE_def","lookup_var_def"]
+fun refs name facts = selected "referenceFragment" name facts
+val _ = refs "refSyntax" ["ref_expr_injective","ref_expr_distinct","ref_op_distinct"]
+val _ = refs "refTyping" ["ref_type_op","ref_type_literals","ref_type_var","ref_type_let",
+  "ref_type_fun","ref_type_app","ref_type_es"]
+val _ = selected "semanticPrimitives" "refResults"
+  (dataFacts "abort" @ dataFacts "error_result" @ dataFacts "result" @ ["recordtype_sem_env_seldef_v_fupd_def"])
+val _ = refs "refPrimitives" ["ref_allocate","ref_read","ref_write","ref_state_updates"]
+val _ = export "refEvaluation"
+  (map (fn n => (n, DB.fetch "referenceFragment" n)) ["ref_evaluate_lit","ref_evaluate_var",
+    "ref_evaluate_fun","ref_evaluate_let","ref_evaluate_app","ref_evaluate_length"] @
+   map (fn n => (n, DB.fetch "evaluateProps" n)) ["evaluate_nil","evaluate_cons","evaluate_sing"] @
+   [("list_result_def", DB.fetch "evaluate" "list_result_def")])
+val _ = export "refConstructors"
+  (map (fn n => (n, DB.fetch "semanticPrimitives" n)) ["bind_stamp_def","chr_stamp_def",
+    "div_stamp_def","subscript_stamp_def","bool_type_num_def","list_type_num_def"] @
+   map (fn n => (n, DB.fetch "typeSoundInvariants" n)) ["ctMap_has_exns_def","ctMap_has_bools_def",
+    "ctMap_has_lists_def","good_ctMap_def"])
+val _ = refs "refSoundness" ["ref_op_sound","ref_evaluate_sound"]
+val _ = library "refArithmetic" [("arithmetic",["SUB_0","SUB_MONO_EQ"])]
+val _ = refs "refReject" ["ref_bad_args"]

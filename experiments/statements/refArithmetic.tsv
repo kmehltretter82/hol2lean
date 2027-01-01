@@ -1,0 +1,6 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.-	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.num.SUC	0:HOL4.num.num 0:HOL4.num.num 2:->

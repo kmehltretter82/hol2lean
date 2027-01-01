@@ -1,0 +1,14 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.Opassign	0:HOL4.ast.op
+HOL4.ast.Opderef	0:HOL4.ast.op
+HOL4.ast.Opref	0:HOL4.ast.op
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.semanticPrimitives.Loc	0:bool 0:HOL4.num.num 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.do_app	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.ast.op 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:-> 2:->

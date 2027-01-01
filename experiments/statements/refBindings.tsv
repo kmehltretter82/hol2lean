@@ -1,0 +1,31 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.+	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.-	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.list.EL	0:HOL4.num.num 'a 1:HOL4.list.list 'a 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.namespace.id_CASE	'm 'n 2:HOL4.namespace.id 'n 'a 2:-> 'm 'm 'n 2:HOL4.namespace.id 'a 2:-> 2:-> 'a 2:-> 2:-> 2:->
+HOL4.namespace.nsLookup	'm 'n 'v 3:HOL4.namespace.namespace 'm 'n 2:HOL4.namespace.id 'v 1:HOL4.option.option 2:-> 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.prim_rec.<	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.typeSystem.Bind_name	0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.typeSystem.t 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.typeSystem.tenv_val_exp 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.Bind_tvar	0:HOL4.num.num 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.typeSystem.tenv_val_exp 2:-> 2:->
+HOL4.typeSystem.Empty	0:HOL4.typeSystem.tenv_val_exp
+HOL4.typeSystem.Tapp	0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.typeSystem.t 2:-> 2:->
+HOL4.typeSystem.Tvar	0:HOL4.mlstring.mlstring 0:HOL4.typeSystem.t 2:->
+HOL4.typeSystem.Tvar_db	0:HOL4.num.num 0:HOL4.typeSystem.t 2:->
+HOL4.typeSystem.deBruijn_inc	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 2:-> 2:-> 2:->
+HOL4.typeSystem.deBruijn_subst	0:HOL4.num.num 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.typeSystem.t 0:HOL4.typeSystem.t 2:-> 2:-> 2:->
+HOL4.typeSystem.lookup_var	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.typeSystem.type_env 0:HOL4.num.num 0:HOL4.typeSystem.t 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.typeSystem.lookup_varE	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:HOL4.namespace.id 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.num.num 0:HOL4.typeSystem.t 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:->
+HOL4.typeSystem.opt_bind_name	0:HOL4.mlstring.mlstring 1:HOL4.option.option 0:HOL4.num.num 0:HOL4.typeSystem.t 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.typeSystem.tenv_val_exp 2:-> 2:-> 2:-> 2:->
+HOL4.typeSystem.recordtype\.type_env\.seldef\.v	0:HOL4.typeSystem.type_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.typeSystem.t 2:HOL4.pair.prod 3:HOL4.namespace.namespace 2:->
+HOL4.typeSystem.tveLookup	0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.typeSystem.tenv_val_exp 0:HOL4.num.num 0:HOL4.typeSystem.t 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:-> 2:->
