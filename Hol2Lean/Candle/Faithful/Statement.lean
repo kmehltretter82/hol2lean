@@ -1,3 +1,4 @@
+import Hol2Lean.Candle.Mappings
 import Hol2Lean.Candle.Faithful.Lemmas
 
 /- HOL4's holSyntax in Lean. Every exported statement is certified and proved
@@ -410,23 +411,17 @@ where
   | newType a => exact h.2.2.2.1 _ _ _ a
   | typeDefn a b c d e f => exact h.2.2.2.2 _ _ _ _ _ _ ⟨a, b, c, d, e, f⟩"
 
-/-- Facts that fix the remaining constants of holSyntax. -/
-def syntaxConstructors : List (String × String) := constructors ++ [
-  ("HOL4.holSyntax.Tyvar", "type_11"), ("HOL4.holSyntax.Tyapp", "type_11"), ("HOL4.holSyntax.Var", "term_11"),
-  ("HOL4.holSyntax.Const", "term_11"), ("HOL4.holSyntax.Comb", "term_11"), ("HOL4.holSyntax.Abs", "term_11"),
-  ("HOL4.holSyntax.ConstSpec", "update_11"), ("HOL4.holSyntax.TypeDefn", "update_11"),
-  ("HOL4.holSyntax.NewType", "update_11"), ("HOL4.holSyntax.NewConst", "update_11"),
-  ("HOL4.holSyntax.NewAxiom", "update_11"), ("HOL4.holSyntax.VARIANT_PRIMES", "VARIANT_PRIMES_def"),
-  ("HOL4.holSyntaxLib.Clash", "holSyntaxLib_result_11"), ("HOL4.holSyntaxLib.Result", "holSyntaxLib_result_11")]
-
 namespace Syntax
 set_option linter.all false in
 set_option Elab.async false in
 open Lean in
 run_cmd do
   let T ← ofExcept (Faithful.table.table `Hol2Lean.Candle.Faithful.Table)
-  ofExcept (Statements.checkDefined T [library, definitions] syntaxConstructors ["=", "HOL4.min.==>"])
   Statements.proveAll definitions T (syntaxProofs ++ datatypes.flatMap Datatype.proofs) internal
+  Alignment.audit T [
+    ⟨"holSyntaxLibrary", library, `Hol2Lean.Candle.Faithful.Library, []⟩,
+    ⟨"holSyntax", definitions, `Hol2Lean.Candle.Faithful.Syntax, internal⟩]
+    Mappings.handwritten
 end Syntax
 
 end Hol2Lean.Candle.Faithful

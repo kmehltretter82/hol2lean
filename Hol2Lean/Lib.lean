@@ -136,18 +136,6 @@ def symbols : List (String × String) := [
   ("HOL4.ternaryComparisons.GREATER", "Ordering.gt"), ("HOL4.ternaryComparisons.LESS", "Ordering.lt"),
   ("HOL4.toto.TO_of_LinearOrder", "toOrdering"), ("Unwanted.id", "id Nat")]
 
-/-- Facts that fix the constants without a defining equation. -/
-def constructors : List (String × String) := [
-  ("HOL4.min.@", "bool_SELECT_AX"), ("HOL4.num.0", "num_NOT_SUC"), ("HOL4.num.SUC", "num_INV_SUC"),
-  ("HOL4.list.NIL", "list_NOT_NIL_CONS"), ("HOL4.list.CONS", "list_list_11"),
-  ("HOL4.option.NONE", "option_NOT_NONE_SOME"), ("HOL4.option.SOME", "option_SOME_11"),
-  ("HOL4.pair.,", "pair_CLOSED_PAIR_EQ"),
-  ("HOL4.ternaryComparisons.LESS", "ternaryComparisons_ordering_distinct"),
-  ("HOL4.ternaryComparisons.EQUAL", "ternaryComparisons_ordering_distinct"),
-  ("HOL4.ternaryComparisons.GREATER", "ternaryComparisons_ordering_distinct"),
-  ("HOL4.string.CHR", "string_CHR_ORD"), ("HOL4.string.ORD", "string_ORD_CHR"),
-  ("HOL4.relation.RTC", "relation_RTC_INDUCT"), ("HOL4.pred_set.GSPEC", "pred_set_GSPECIFICATION")]
-
 /-- Tactics by HOL4 theory and name. -/
 def proofs : List (String × String) := [
   ("bool_T_DEF", "simp"),

@@ -40,7 +40,7 @@ private def builtins : List Hol2Lean.Term :=
    .const "HOL4.list.NIL" l, .const "HOL4.list.CONS" (.fn a (.fn l l)),
    .const "HOL4.list.APPEND" (.fn l (.fn l l)), .const "HOL4.list.REVERSE" (.fn l l)]
 
-private def nameOf : Hol2Lean.Term → String
+def nameOf : Hol2Lean.Term → String
   | .const n _ | .declared n .. => n
   | _ => ""
 
@@ -61,9 +61,14 @@ private def find (T : Table) (n : String) : Check (Nat × Ty) :=
   | some k => return (k, (T.constants[k]!).ty)
   | none => throw s!"no meaning for {n}"
 
-private def onlyStandardAxioms (n : Name) : CommandElabM Unit := do
-  for a in ← liftCoreM (collectAxioms n) do
+def checkedAxioms (n : Name) : CommandElabM (List String) := do
+  let deps ← liftCoreM (collectAxioms n)
+  for a in deps do
     unless [``propext, ``Classical.choice, ``Quot.sound].contains a do throwError "{n} uses {a}"
+  return (deps.toList.map toString).mergeSort
+
+private def onlyStandardAxioms (n : Name) : CommandElabM Unit := do
+  discard <| checkedAxioms n
 
 /-- Define the type operators, one `Constant` for each symbol, and the table.
     The generated names are `ops`, `d0`, `c0`, `m0`, ..., `table`, `distinct`. -/
@@ -213,7 +218,7 @@ def proveAll (x : Export) (T : Table) (proofs : List (String × String)) (skip :
     onlyStandardAxioms (name ++ `holds)
 
 /-- Heads of the left-hand sides of a fact's equations. -/
-private partial def heads : Hol2Lean.Term → List String
+partial def heads : Hol2Lean.Term → List String
   | .app (.const "HOL4.bool.!" _) (.lam _ t) => heads t
   | .app (.app (.const "HOL4.bool./\\\\" _) a) b => heads a ++ heads b
   | .app (.app (.const "=" _) l) _ => [head l]
@@ -223,22 +228,10 @@ where
     | .app f _ => head f
     | t => nameOf t
 
-private def mentions (n : String) : Hol2Lean.Term → Bool
+def mentions (n : String) : Hol2Lean.Term → Bool
   | .app f x => mentions n f || mentions n x
   | .lam _ t => mentions n t
   | t => nameOf t == n
-
-/-- Fail unless every constant in the table is defined by an equation in
-    `facts`, is listed with another fact about it, or is a logical primitive. -/
-def checkDefined (T : Table) (facts : List Export) (others : List (String × String))
-    (primitive : List String) : Check Unit := do
-  let all := (← facts.mapM (·.read T)).flatten
-  let defined := all.flatMap fun (_, s) => heads s.goal
-  for t in T.constants do
-    let n := nameOf t
-    if defined.contains n || primitive.contains n then continue
-    let some fact := others.lookup n | throw s!"no definition of {n}"
-    unless all.any fun (m, s) => m == fact && mentions n s.goal do throw s!"{fact} is not a fact about {n}"
 
 /-- Define each statement as a closed proposition without claiming it. The
     temporary theorem only elaborates the type and is discarded. -/

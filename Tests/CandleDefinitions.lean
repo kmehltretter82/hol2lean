@@ -37,7 +37,7 @@ run_cmd do
   let .app (.app _ _) conditions := e.goal | throwError "no termination conditions"
   unless countConditions conditions == 5 do throwError "expected all five INST_CORE calls"
   if (Definitions.measure conditions).isOk then throwError "accepted conditions without WF"
-  let bad := {termination with names := termination.names.replace "INST_CORE_termination" "bogus_termination"}
+  let bad : Statements.Export := {termination with names := termination.names.replace "INST_CORE_termination" "bogus_termination"}
   Faithful.Controls.rejects "unused termination theorem" (ofExcept (Definitions.generate config Faithful.definitions bad) *> pure ())
 
 /- A different predicate in the emitted text must not certify against the

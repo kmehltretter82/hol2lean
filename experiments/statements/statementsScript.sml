@@ -75,3 +75,18 @@ val _ = export "holSyntax" (DB.thms "holSyntax")
 val _ = List.app (fn thy => export thy (DB.thms thy))
   ["ast", "semanticPrimitives", "evaluate", "semantics", "evaluateProps", "typeSystem", "typeSound",
    "holSyntaxExtra", "holKernel", "holKernelProof"]
+
+val _ = library "holKernelLibrary" [
+  ("bool", ["literal_case_DEF"]), ("one", ["one"]),
+  ("ml_translator", ["ptr_eq_def"]),
+  ("ml_monadBase", ["exc_11", "exc_distinct", "exc_induction", "exc_case_def",
+    "st_ex_return_def", "st_ex_bind_def", "st_ex_ignore_bind_def", "otherwise_def", "can_def"]),
+  ("holSyntaxExtra", ["INSERT_LIST_def", "SUBTRACT_LIST_def", "UNION_LIST_def", "itlist_def"]),
+  ("mlstring", ["strcat_thm", "compare_thm", "mlstring_le_thm", "mlstring_case_def"]),
+  ("string", ["string_le_def"]), ("ternaryComparisons", ["ordering_case_def"]),
+  ("relation", ["transitive_def", "total_def"]), ("sorting", ["PERM_DEF"]),
+  ("mllist", ["sort_PERM", "sort_SORTED"]), ("option", ["option_case_def"])]
+
+val _ = library "holKernelProofLibrary" [
+  ("alist", ["ALOOKUP_def"]), ("ternaryComparisons", ["list_compare_def"]),
+  ("holSyntaxExtra", ["FREES_def", "VARIANT'_def"])]

@@ -108,9 +108,20 @@ end Misrendered
 /- A table entry without a definition from HOL4. -/
 run_cmd do
   let T ← ofExcept (Library.table.table space)
-  let check := fun facts others => Lean.ofExcept (Statements.checkDefined T facts others ["=", "HOL4.min.==>"])
-  check [Library.library, Library.definitions] Lib.constructors
-  rejects "definitions left out" "no definition of HOL4.parmoveDefs" (check [Library.library] Lib.constructors)
-  rejects "library left out" "no definition of HOL4" (check [Library.definitions] [])
+  let check := fun arts => Alignment.audit T arts Statement.requirements
+  rejects "definitions left out" "missing obligation step_rules"
+    (check (Statement.articles.filter (·.label != "parmoveDefs")))
+  rejects "library left out" "missing obligation bool_SELECT_AX"
+    (check (Statement.articles.filter (·.label != "parmoveLibrary")))
+  let (stated, report) ← Alignment.inspect T
+    ⟨"parmoveDefs", Library.definitions, `Hol2Lean.Parmove.Inputs.Controls.Stated, raw⟩
+  let pending ← ofExcept (report.getObjValAs? (List String) "outstanding")
+  unless pending.length == 21 && pending.contains "step_ind" do throwError "incorrect outstanding facts"
+  rejects "statement without proof" "unproved obligation step_ind"
+    (ofExcept (Alignment.validate (.specification "HOL4.parmoveDefs.step" ["step_ind"]) stated))
+  let (proved, _) ← Alignment.inspect T
+    ⟨"parmoveDefs", Library.definitions, `Hol2Lean.Parmove.Inputs.Faithful, raw⟩
+  rejects "unrelated theorem" "does not mention"
+    (ofExcept (Alignment.validate (.specification "HOL4.parmoveDefs.windmill" ["step_ind"]) proved))
 
 end Hol2Lean.Parmove.Inputs.Controls

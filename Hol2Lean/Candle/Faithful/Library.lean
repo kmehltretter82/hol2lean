@@ -60,11 +60,6 @@ run_cmd do
   Statements.defineTable Faithful.table
 end Table
 
-/-- Facts that fix the constants without a defining equation. -/
-def constructors : List (String × String) := Lib.constructors ++ [
-  ("HOL4.finite_map.FEMPTY", "finite_map_FLOOKUP_EMPTY"), ("HOL4.finite_map.FUPDATE", "finite_map_FLOOKUP_UPDATE"),
-  ("HOL4.finite_map.FLOOKUP", "finite_map_FLOOKUP_EXT"), ("HOL4.finite_map.FRANGE", "finite_map_FRANGE_FLOOKUP")]
-
 namespace Library
 set_option linter.all false in
 set_option Elab.async false in

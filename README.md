@@ -37,9 +37,16 @@ Use `--coverage` to compare the two standard articles with the reference checker
 
 The [statement translator](experiments/statements/) reads HOL4 articles with proof bodies removed. For Candle's `holSyntax`, it generates three datatypes and 60 constants, then proves the same 120 source facts as the handwritten interpretation. The [comparison test](Tests/CandleDefinitions.lean) also proves that the two type substitution functions agree.
 
+For [Candle's monadic kernel](experiments/statements/#generating-candles-monadic-kernel), the generator builds on that syntax to define three more datatypes and all 138 non-internal constants. Lean checks 210 kernel facts and 28 additional library facts. The [comparison with the handwritten kernel](Hol2Lean/Candle/Monadic/Comparison.lean) covers `type_of`, `safe_mk_eq` and `REFL`, including failure cases.
+
 ```sh
-~/.local/bin/leap build --wfail +Tests.CandleDefinitions
+~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic
+~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
 ```
+
+The [first part of `holKernelProof`](experiments/statements/#starting-holkernelproof) adds eight generated definitions, including the state invariant. Lean proves 12 of the 65 stored facts. Another 52 have checked translations and await proofs. One internal encoding is excluded.
+
+The [shared mapping check](Hol2Lean/Alignment.lean) connects each imported operation to its checked Lean definition. The second command writes [the coverage report](experiments/statements/#checking-library-mappings-and-coverage) to `.replay/statements.json`, with the supporting laws for each mapping, proof dependencies, open statements and excluded encodings.
 
 ## Candle kernel pilot
 

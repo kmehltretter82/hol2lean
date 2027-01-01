@@ -1,3 +1,4 @@
+import Hol2Lean.Alignment
 import Hol2Lean.Parmove.Direct
 import Hol2Lean.Parmove.Faithful
 
@@ -21,5 +22,20 @@ open Lean in
 run_cmd do
   let T ← ofExcept (Library.table.table `Hol2Lean.Parmove.Inputs.Library.Table)
   Statements.proveAll Library.correctness T [("parmove_correct", "exact fun h ρ => correct_any _ h ρ")]
+
+def requirements : List Alignment.Rule := Alignment.common ++
+  ["step", "dstep"].map fun n =>
+    .specification ("HOL4.parmoveDefs." ++ n) [n ++ "_rules", n ++ "_ind", n ++ "_cases"]
+
+def articles : List Alignment.Article := [
+  ⟨"parmoveLibrary", Library.library, `Hol2Lean.Parmove.Inputs.Library, []⟩,
+  ⟨"parmoveDefs", Library.definitions, `Hol2Lean.Parmove.Inputs.Faithful,
+    ["path_def_primitive", "pmov_def_primitive"]⟩,
+  ⟨"parmoveReplay", Library.correctness, `Hol2Lean.Parmove.Inputs.Statement, []⟩]
+
+open Lean in
+run_cmd do
+  let T ← ofExcept (Library.table.table `Hol2Lean.Parmove.Inputs.Library.Table)
+  Alignment.audit T articles requirements
 
 end Hol2Lean.Parmove.Inputs.Statement

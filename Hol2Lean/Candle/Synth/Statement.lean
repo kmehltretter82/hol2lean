@@ -1,3 +1,4 @@
+import Hol2Lean.Candle.Mappings
 import Hol2Lean.Candle.Synth.Induction
 
 /- Independent of the handwritten holSyntax table. Every claim below is
@@ -28,12 +29,6 @@ def proofsFor (p : Definitions.Plan) : Check (List (String × String)) := do
   return extraProofs ++ (← Definitions.relationProofs p definitions) ++ inductionProofs p ++
     (p.defs.map fun d => (d.fact,d.proof)) ++ p.datatypes.flatMap Datatype.proofs
 
-def constructorsFor (p : Definitions.Plan) : List (String × String) :=
-  Faithful.constructors ++ [
-    ("HOL4.holSyntaxLib.Clash","holSyntaxLib_result_11"), ("HOL4.holSyntaxLib.Result","holSyntaxLib_result_11"),
-    ("HOL4.holSyntax.VARIANT_PRIMES","VARIANT_PRIMES_def")] ++
-  p.constructors
-
 namespace Library
 set_option linter.all false in
 set_option Elab.async false in
@@ -51,7 +46,11 @@ open Lean in
 run_cmd do
   let p ← ofExcept plan
   let T ← ofExcept (p.symbols.table `Hol2Lean.Candle.Synth.Table)
-  ofExcept (Statements.checkDefined T [library, definitions, termination] (constructorsFor p) ["=", "HOL4.min.==>"])
   Statements.proveAll definitions T (← ofExcept (proofsFor p)) internalFacts
+  Alignment.audit T [
+    ⟨"holSyntaxLibrary", library, `Hol2Lean.Candle.Synth.Library, []⟩,
+    ⟨"holSyntax", definitions, `Hol2Lean.Candle.Synth.Syntax, internalFacts⟩,
+    ⟨"holSyntaxTermination", termination, `Hol2Lean.Candle.Synth.Ends, []⟩]
+    (Mappings.generated p Mappings.syntaxRules) (generated := Mappings.inventory p)
 end Syntax
 end Hol2Lean.Candle.Synth

@@ -48,6 +48,11 @@ structure Config where
   /-- Library symbols only. Local symbols are derived from the signature. -/
   base : Symbols
   datatypes : List String
+  /-- Case combinators of already translated theories, in branch order. -/
+  importedCases : List (String × List String) := []
+  /-- For exports without termination facts, a Lean measure on x0, x1, ...
+      by local constant name. Lean must still prove every decrease. -/
+  measures : List (String × String) := []
   aliases : List (String × String) := []
   internal : List String := []
   /-- Equations which intentionally leave some patterns unspecified. -/
@@ -66,13 +71,14 @@ structure Candidate where
   deps : List String
   proof : String
   measure : Option String := none
+  partners : List String := []
   deriving Inhabited
 
 structure Plan where
   symbols : Symbols
   types : Array String
   datatypes : List Datatype
-  /-- Constructor symbols paired with the HOL4 injectivity fact. -/
+  /-- Constructor symbols paired with their HOL4 datatype names. -/
   constructors : List (String × String)
   defs : List Candidate
 
@@ -118,6 +124,7 @@ private partial def pattern (c : Render.Context) (depth : Nat) : Term → Check 
   | .const "HOL4.list.NIL" _ => return "[]"
   | .const "HOL4.list.CONS" _ => return "List.cons"
   | .declared "HOL4.pair.," .. => return "Prod.mk"
+  | .declared "HOL4.one.one" .. => return "Unit.unit"
   | .declared n .. => target c.interp n
   | t@(.app ..) => do
     let (h,xs) := spine t
@@ -140,24 +147,36 @@ private def project (a b depth : Nat) : Term → Term
 
 /-- Case combinators hide the subterms needed by the termination checker.
     Expose matches at the head of a recursive body. The source certificate
-    still uses the original combinators. -/
+    still uses the original combinators. Return the positions of outer
+    binders to split when proving the original equation. -/
 private partial def body (c : Render.Context) (ctors : List (String × List String))
-    (depth : Nat) (t : Term) : Check String := do
+    (depth : Nat) (t : Term) (outer : Nat) : Check (String × List Nat) := do
   let (hd, xs) := spine t
+  if let (.declared "HOL4.bool.COND" .., [p,a,b]) := (hd, xs) then
+    let (yes, left) ← body c ctors depth a outer
+    let (no, right) ← body c ctors depth b outer
+    return (s!"({← Render.term c depth hd} {← Render.term c depth p} {yes} {no})", left ++ right)
   if let (.declared "HOL4.pair.pair_CASE" ..,
           [.app (.app (.declared "HOL4.pair.," ..) a) b, .lam _ (.lam _ k)]) := (hd, xs) then
     if let (.bound u _, .bound v _) := (a,b) then
-      return ← body c ctors depth (project u v 0 k)
+      return ← body c ctors depth (project u v 0 k) outer
   if let some pats := ctors.lookup (symbol hd) then
     let x :: fs := xs | throw "missing case argument"
+    -- Only expose cases on the original arguments. Nested pattern
+    -- variables need no further reduction to justify a call on a child.
+    let .bound j _ := x | return (← Render.term c depth t, [])
+    if j + outer < depth then return (← Render.term c depth t, [])
+    let mut splits := [depth - 1 - j]
     unless pats.length == fs.length do throw "unsaturated case"
     let mut arms := ""
     for pat in pats, f in fs do
       let (fields, b) := lambdas f
       let vs := String.join ((List.range fields.length).map fun j => s!" _b{depth+j}")
-      arms := arms ++ s!" | {pat}{vs} => {← body c ctors (depth+fields.length) b}"
-    return s!"(match e{depth} : {← Render.term c depth x} with{arms})"
-  Render.term c depth t
+      let (rhs, more) ← body c ctors (depth+fields.length) b outer
+      splits := splits ++ more
+      arms := arms ++ s!" | {pat}{vs} => {rhs}"
+    return (s!"(match e{depth} : {← Render.term c depth x} with{arms})", splits.eraseDups)
+  return (← Render.term c depth t, [])
 
 /-- Accept just the two natural-number measures used by this exporter. -/
 def measure (goal : Term) : Check Term := do
@@ -168,15 +187,18 @@ def measure (goal : Term) : Check Term := do
   | .app (.app (.declared "HOL4.relation.inv_image" ..) (.declared "HOL4.prim_rec.<" ..)) f => return f
   | _ => throw "unsupported well-founded relation"
 
-private def equations (cfg : Config) (i : Render.Interpretation)
-    (ctors : List (String × List String)) (n : String) (s : Seq) (wf : Option Seq) :
-    Check Candidate := do
-  let c := {Render.context s with interp := i}
+private def equationGroup (cfg : Config) (i : Render.Interpretation)
+    (ctors : List (String × List String)) (n : String) (s : Seq) (wf : Option Seq)
+    (parts : List Term) (isMutual : Bool) : Check Candidate := do
+  let some first := parts.head? | throw "no equations"
+  let (lhs, _) ← (strip first).2.sides
+  let types := (spine lhs).1.ty.vars
+  let c := {Render.context s with interp := i, types}
   let mut clauses := ""
   let mut hd := default
   let mut arity := 0
   let mut splits := []
-  for part in conjuncts s.goal do
+  for part in parts do
     let (d, eq) := strip part
     let (l,r) ← eq.sides
     let (f, xs) := spine l
@@ -185,12 +207,12 @@ private def equations (cfg : Config) (i : Render.Interpretation)
     arity := xs.length
     let ps ← xs.mapM (pattern c d)
     let lhs := if ps.isEmpty then " :=" else "\n  | " ++ ", ".intercalate ps ++ " =>"
-    let rhs ← if wf.isSome then body c ctors d r else Render.term c d r
+    let recurs := isMutual || wf.isSome || (occurrences r).contains (symbol f)
+    let (rhs, cases) ← if recurs then body c ctors d r d else do pure (← Render.term c d r, [])
     clauses := clauses ++ lhs ++ " " ++ rhs
-    if wf.isSome && rhs.startsWith "(match " then
-      splits := xs.filterMap fun x => match x with
-        | .bound j (.list _) | .bound j (.named _) => some s!"v{d-1-j}"
-        | _ => none
+    if !cases.isEmpty then
+      unless parts.length == 1 && d == arity do throw s!"unsupported case split in {n}"
+      splits := cases.eraseDups.map (s!"v{·}")
   let name := symbol hd
   let fn ← target i name
   let binders := String.join (args c.types.length "a" |>.map fun x => " {" ++ x ++ " : Type _}")
@@ -209,13 +231,37 @@ private def equations (cfg : Config) (i : Render.Interpretation)
     let rendered ← Render.term c 0 f
     m := some rendered
     code := code ++ s!"\ntermination_by {" ".intercalate vs} => {rendered} ({", ".intercalate vs})"
+  else if let some localMeasure := cfg.measures.lookup ((name.drop (cfg.theory.length + 1)).toString) then
+    let vs := args arity
+    code := code ++ s!"\ntermination_by {" ".intercalate vs} => {localMeasure}"
   if let some t := tactic then code := code ++ "\ndecreasing_by\n  " ++ t
   let proof := if !splits.isEmpty then
       s!"intro {" ".intercalate (args arity "v")}\n  {" <;> ".intercalate (splits.map ("cases " ++ ·))} <;> rw [{fn}] <;> rfl"
     else if wf.isSome || tactic.isSome then
       s!"simp only [All]\n  repeat' apply And.intro\n  all_goals intros; rw [{fn}]"
-    else "clauses"
-  return ⟨n, name, code, deps, proof, m⟩
+    else "repeat' first | rfl | apply And.intro | intro"
+  return ⟨n, name, code, deps, proof, m, []⟩
+
+/-- HOL4 exports a mutually recursive block as one conjunction. Keep the
+    block atomic when sorting dependencies and split its proof by head. -/
+private def equations (cfg : Config) (i : Render.Interpretation)
+    (ctors : List (String × List String)) (n : String) (s : Seq) (wf : Option Seq) :
+    Check Candidate := do
+  let parts ← (conjuncts s.goal).mapM fun eq => do
+    let (l,_) ← (strip eq).2.sides
+    return (symbol (spine l).1, eq)
+  let heads := (parts.map Prod.fst).eraseDups
+  if heads.length == 1 then
+    return ← equationGroup cfg i ctors n s wf (parts.map Prod.snd) false
+  if wf.isSome then throw "unsupported joint HOL4 termination relation"
+  unless parts.length == heads.length do throw "expected one equation per mutual function"
+  let groups ← parts.mapM fun (_,eq) => equationGroup cfg i ctors n s none [eq] true
+  let some first := groups.head? | throw "missing equation"
+  let indent (x : String) := "  " ++ x.replace "\n" "\n  "
+  let code := "mutual\n" ++ "\n".intercalate (groups.map fun g => indent g.code) ++ "\nend"
+  let proof := "repeat' apply And.intro\n" ++ "\n".intercalate (groups.map fun g =>
+    "  · " ++ g.proof.replace "\n" "\n  ")
+  return {first with code, proof, partners := heads.tail}
 
 private def tuple (xs : List String) : String :=
   match xs with
@@ -277,7 +323,7 @@ private def relation (i : Render.Interpretation) (n : String) (s : Seq) : Check 
   let vs := " ".intercalate (args (domains ty).length)
   let typ ← Render.ty c ty
   let code := s!"def {fn} : {typ} := fun {vs} => ∀ p : {typ}, {← Render.term c 0 s.goal} → p {vs}"
-  return ⟨n, name, code, occurrences s.goal, "exact " ++ tuple proof, none⟩
+  return ⟨n, name, code, occurrences s.goal, "exact " ++ tuple proof, none, []⟩
 
 private def specification (cfg : Config) (i : Render.Interpretation) (n : String) (s : Seq) :
     Check Candidate := do
@@ -289,7 +335,7 @@ private def specification (cfg : Config) (i : Render.Interpretation) (n : String
   let constants := i.constants.map fun (k,a,v) => (k,a,if k == name then s!"(fun {vs} => z)" else v)
   let c := {Render.context s with interp := {i with constants}}
   let code := s!"noncomputable def {fn} : {← Render.ty c t} := fun {vs} => Classical.epsilon (fun z => {← Render.term c d pred})"
-  return ⟨n, name, code, occurrences s.goal, "", none⟩
+  return ⟨n, name, code, occurrences s.goal, "", none, []⟩
 
 private def sort (pending : List Candidate) : Check (List Candidate) := do
   let mut todo := pending
@@ -297,7 +343,7 @@ private def sort (pending : List Candidate) : Check (List Candidate) := do
   for _ in [:pending.length] do
     if todo.isEmpty then break
     let (ready, rest) := todo.partition fun x =>
-      !todo.any fun y => y.name != x.name && x.deps.contains y.name
+      !todo.any fun y => y.name != x.name && (y.name :: y.partners).any x.deps.contains
     if ready.isEmpty then throw s!"dependency cycle: {todo.map (·.name)}"
     result := result ++ ready
     todo := rest
@@ -305,7 +351,8 @@ private def sort (pending : List Candidate) : Check (List Candidate) := do
 
 /-- Derive the local vocabulary, datatypes, definitions and proof obligations.
     Nothing from the handwritten target vocabulary is used for local names. -/
-def generate (cfg : Config) (source termination : Statements.Export) : Check Plan := do
+def generate (cfg : Config) (source : Statements.Export)
+    (termination : Option Statements.Export := none) : Check Plan := do
   let pre := cfg.theory ++ "."
   let mut ops := cfg.base.operators
   for d in cfg.datatypes do ops := ops ++ [(pre ++ d, 0, "H_" ++ (← localName d))]
@@ -320,20 +367,20 @@ def generate (cfg : Config) (source termination : Statements.Export) : Check Pla
   let initial : Symbols := {cfg.base with operators := ops, constants := syms}
   let table ← initial.table .anonymous
   let all ← source.read table
-  let ends ← termination.read table
+  let ends ← match termination with | some e => e.read table | none => pure []
   unless (all.map Prod.fst).Nodup && (ends.map Prod.fst).Nodup do throw "duplicate HOL4 fact"
   let mut types := #[]
   let mut datas := []
   let mut bindings := []
   let mut constructors := []
-  let mut cases := [("HOL4.list.list_CASE", ["[]", "List.cons"])]
+  let mut cases := ("HOL4.list.list_CASE", ["[]", "List.cons"]) :: cfg.importedCases
   for stem in cfg.datatypes do
     let some s := all.lookup (stem ++ "_case_def") | throw s!"missing case equations for {stem}"
     let (d, cs, cmds) ← datatype table.interp s stem
     types := types ++ cmds
     datas := datas ++ [d]
     bindings := bindings ++ cs
-    constructors := constructors ++ cs.map (fun (n,_) => (n, stem ++ "_11"))
+    constructors := constructors ++ cs.map (fun (n,_) => (n, stem))
     cases := cases ++ [(pre ++ stem ++ "_CASE", cs.map Prod.snd)]
   let constants := syms.map fun (k,v) => (k, (bindings.lookup k).getD v)
   let symbols := {initial with constants}
@@ -352,7 +399,7 @@ def generate (cfg : Config) (source termination : Statements.Export) : Check Pla
       defs := (← (equations cfg i cases n s e).mapError (s!"{n}: " ++ ·)) :: defs
   for (k,v) in constants do
     if k.startsWith pre && v != "uninterpreted" && (bindings.lookup k).isNone then
-      unless (defs.filter (·.name == k)).length == 1 do throw s!"expected exactly one definition of {k}"
+      unless (defs.filter (fun d => d.name == k || d.partners.contains k)).length == 1 do throw s!"expected exactly one definition of {k}"
   for (n, _) in ends do
     if n.endsWith "_termination" then
       unless defs.any (fun d => d.measure.isSome && d.fact == (n.dropEnd 12).toString ++ "_def") do

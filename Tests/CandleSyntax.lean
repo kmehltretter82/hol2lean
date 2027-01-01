@@ -123,6 +123,7 @@ end Misrendered
 
 run_cmd do
   let T ← ofExcept (table.table `Hol2Lean.Candle.Faithful.Table)
-  rejects "no definition of HOL4" (Lean.ofExcept (Statements.checkDefined T [library] syntaxConstructors ["=", "HOL4.min.==>"]))
+  rejects "missing obligation VARIANT_PRIMES_def" (Alignment.audit T
+    [⟨"holSyntaxLibrary", library, `Hol2Lean.Candle.Faithful.Library, []⟩] Mappings.handwritten)
 
 end Hol2Lean.Candle.Faithful.Controls

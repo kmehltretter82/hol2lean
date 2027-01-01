@@ -5,8 +5,36 @@
 The [checked-in article](experiments/list-export/hol4/listPilot.art) now replays offline.
 [Results and trust boundaries](RESULTS.md) records the measurements and scope of the soundness theorem.
 The sections below retain the original goals and acceptance criteria. The [standard library replay](experiments/opentheory/) now covers Boolean definitions, functions,
-natural number theorems, list append and addition. The next foundational task is
-conservative type definitions with `defineTypeOp`.
+natural number theorems, list append and addition. Conservative type definitions
+with `defineTypeOp` remain a separate task for proof replay.
+
+## Current roadmap for Candle
+
+The [statement experiment](experiments/statements/) generates definitions for
+`holSyntax` and `holKernel`. Following the [hol2dk review](experiments/statements/HOL2DK.md),
+the first two milestones now apply to every statement translation.
+
+1. **Implemented — [shared mapping checks](Hol2Lean/Alignment.lean).** Require
+   proved equations, constructor laws, or an explicit set of specification
+   theorems. Record primitives and arbitrary choices separately. Check imports
+   across theories. The controls reject swapped comparisons, a missing sort law
+   and an obligation with a translation certificate but no proof.
+2. **Implemented — [coverage report](Tests/StatementCoverage.lean).** Record
+   generated definitions, mapping evidence, proved and open statements, excluded
+   encodings and axiom dependencies in `.replay/statements.json`. Check the
+   partition against each exported name file. [Reproduction commands](experiments/statements/#checking-library-mappings-and-coverage).
+3. **In progress — [`holKernelProof`](Hol2Lean/Candle/Monadic/Proof.lean).**
+   The pre-`REFL_thm` slice has eight local constants. Of 131 imported names,
+   126 were already present in the generated syntax and kernel tables. The
+   four additional mappings cover `ALOOKUP`, `list_compare`, `FREES` and
+   `VARIANT'`. Only the internal `term_type_def_primitive` needs `WFREC`.
+   Next, prove `term_type`, `type_of_thm` and `safe_mk_eq_thm` against the
+   generated state invariant. Connect the result to `REFL_thm` and extend
+   the export past the replay slice. For type definitions, account for the
+   local lemma `sort_type_vars_in_term`, which uses both sort laws.
+4. **Measure replay costs before optimizing.** Benchmark simplification, pruning
+   and file splitting on articles with proof bodies. Preserve the final sequents
+   and audit dependencies after each transformation.
 
 ## What the pilot tells us
 

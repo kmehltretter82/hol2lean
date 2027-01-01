@@ -29,6 +29,29 @@ Equations may leave values open, such as the head of an empty list. Any Lean cho
 
 A certificate cannot tell whether a HOL4 statement says what its authors intended.
 
+## Checking library mappings and coverage
+
+Run both commands from the repository root with the recorded articles.
+
+```sh
+~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic
+~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
+```
+
+[Alignment.lean](../../Hol2Lean/Alignment.lean) reads each exported sequent again. It checks the source term, the table named in the translation certificate and the exact type of each proof. A proposition with only a translation certificate is outstanding and cannot justify a mapping. The [Candle rules](../../Hol2Lean/Candle/Mappings.lean) apply to both syntax models.
+
+| Mapping | Required evidence |
+| --- | --- |
+| Equation | A proof of an equation with the symbol at the head of the left side. For generated functions the check requires the specific equation used to generate the body. |
+| Datatype | Each listed law for the constructor family, including induction where available. Each constructor must occur in the evidence. |
+| Specification | All listed theorems about the symbol. Each law must have a checked proof under this table. |
+| Import | The same HOL4 type scheme and a kernel proof of definitional equality with each supplying table. |
+| Primitive or arbitrary value | A recorded explanation of the interpretation or choice. |
+
+The [report command](../../Tests/StatementCoverage.lean) writes `.replay/statements.json`. Each entry in `models` contains the generated datatypes and constants, a mapping for each interpreted symbol, and the articles checked under that table. Follow a mapping's `providers` to its originating table and look up its `laws` in the articles' `axiomsByFact`. Those dependencies belong to the full `.holds` certificate, including its interpretation table. The `outstanding` and `excluded` arrays are separate. The command checks these lists and the proved names against each original `.names` file. Counts for different models can overlap.
+
+The choice of laws is subject to review. A proof that an implementation satisfies a specification only determines behavior constrained by those laws.
+
 ## Result for parmove
 
 One symbol table covers the definitions, the main theorem and the library constants they use. For each fact `n`, the build adds three declarations:
@@ -87,11 +110,59 @@ All 60 local constants are covered. This excludes the three symbols used only in
 
 The [comparison](../../Tests/CandleDefinitions.lean) checks that both interpretations certified identical source terms and proves agreement of `TYPE_SUBST` for every substitution and type after conversion. The tests reject missing well-foundedness, an unmatched termination theorem and an incorrect free-variable predicate in the emitted statement. This leaves room for different choices where HOL4 gives no equation. For example, the generated `dest_var` returns an arbitrary pair on non-variables. There is no general equality theorem for the two models.
 
-**Remaining manual work** includes the library interpretation, datatype order, names for two symbolic constants, special handling of partial equations and specifications, and tactics for the size measures. The [supporting proofs](../../Hol2Lean/Candle/Synth/Facts.lean) handle nested types and fresh names. A proof that renaming preserves size is needed before defining `INST_CORE`. Some [function induction proofs](../../Hol2Lean/Candle/Synth/Induction.lean) and other facts still use theory-specific tactics. Only this theory has been tried with the generator.
+**Remaining manual work** includes the library interpretation, datatype order, names for two symbolic constants, special handling of partial equations and specifications, and tactics for the size measures. The [supporting proofs](../../Hol2Lean/Candle/Synth/Facts.lean) handle nested types and fresh names. A proof that renaming preserves size is needed before defining `INST_CORE`. Some [function induction proofs](../../Hol2Lean/Candle/Synth/Induction.lean) and other facts still use theory-specific tactics.
+
+## Generating Candle's monadic kernel
+
+Run `~/.local/bin/leap build --wfail +Tests.CandleMonadic` from the repository root. The [kernel article](holKernel.art) and [library article](holKernelLibrary.art) contain statements without proofs. Lean constructs the definitions and checks new proofs against the exported terms.
+
+[Model.lean](../../Hol2Lean/Candle/Monadic/Model.lean) reuses the generated syntax. The generator reads the case equations for `thm`, `hol_refs` and `hol_exn` and creates their four constructors. It derives 134 more constants from 131 equation groups. Three groups define mutually recursive pairs operating on types and lists of types. This accounts for all 138 non-internal constants in [the kernel signature](holKernel.tsv).
+
+| Source | Facts proved and certified |
+| --- | ---: |
+| [Defining equations and datatype facts](../../Hol2Lean/Candle/Monadic/Definitions.lean) | 153 |
+| [Function induction principles](../../Hol2Lean/Candle/Monadic/Induction.lean) | 33 |
+| [Record laws and other theorems](../../Hol2Lean/Candle/Monadic/Facts.lean) | 24 |
+| **Total from `holKernel`** | **210 of 224** |
+| [Additional library facts](../../Hol2Lean/Candle/Monadic/Library.lean) | 28 of 28 |
+
+The 14 exclusions are nine facts about HOL4's internal representation of the three datatypes and five primitive encodings of recursive definitions. The derived equations and induction principles are checked.
+
+**Termination.** The ordinary kernel export lacks termination theorems. We supplied ten measure expressions in the configuration, and Lean proves the decreases. For [`variant`](../../Hol2Lean/Candle/Monadic/Recursion.lean), every unsuccessful attempt lengthens the candidate name and the free names in the input give a finite bound. For [`inst_aux`](../../Hol2Lean/Candle/Monadic/Instantiation.lean), renaming a variable preserves the size of the body, so retrying instantiation on that body still decreases the measure. These proofs and the tactics for several groups of facts are specific to this theory.
+
+**Library reuse.** [Alignment.lean](../../Hol2Lean/Candle/Monadic/Alignment.lean) checks that each imported operation has the same type scheme and definitionally equal Lean meaning in every table that certified it. The exception is `ARB`, for which HOL4 leaves the value open and we use `Lib.arb`. For `mllist.sort` we prove that Lean's `List.mergeSort` preserves the elements with multiplicity and sorts under a total transitive relation. These properties leave the order of tied elements open. See [the comparison with hol2dk](HOL2DK.md) for why these distinctions matter.
+
+**Behavior.** [Comparison.lean](../../Hol2Lean/Candle/Monadic/Comparison.lean) proves agreement with the handwritten `typeOf`, `safeMkEq` and `REFL` after converting the generated syntax. Both versions leave their states unchanged and return corresponding results, including exceptions, for every input. For a well-formed term in a valid standard context, `REFL_sound` proves that a successful result is derivable in the handwritten model. The [tests](../../Tests/CandleMonadic.lean) check the source terms, reject a swap of strict and non-strict string comparison, exercise oracle updates and keep the direct comparison proofs free of classical choice.
+
+To inspect the difference between a checked equation and a correctness theorem, use the following after building.
+
+```lean
+import Hol2Lean.Candle.Monadic.Comparison
+
+open Hol2Lean.Candle.Monadic
+#check Facts.REFL_def.holds
+#check REFL_agrees
+#check REFL_sound
+#print axioms REFL_sound
+```
+
+## Starting holKernelProof
+
+[Proof.lean](../../Hol2Lean/Candle/Monadic/Proof.lean) reads [the 65 facts](holKernelProof.names) stored in the Candle replay slice. The [preparation script](../candle/prepare.py) stops this theory just before `REFL_thm`, which is replayed separately. This slice is a prefix of the upstream theory.
+
+The generator defines `TYPE`, `TERM`, `CONTEXT`, `THM`, `STATE`, `lift_tm`, `sequent_ok_syn` and `term_type`. The table reuses the generated syntax and kernel, distinguishing the syntax operation `INST` on types and terms from the kernel operation `INST` on theorems. The additional library article supplies the equations for association-list lookup, list comparison, free variables and fresh names. We reuse the generated `frees` and `variant` for the latter two after checking the corresponding equations from `holSyntaxExtra`. This makes `frees_thm` and `variant_eq` reflexive in this model.
+
+Of the 65 facts, Lean proves **12** and certifies the translation of **52 open statements**. The sole internal exclusion is `term_type_def_primitive`, which uses HOL4's `WFREC` encoding. The 12 proofs cover all eight defining equations, the induction principle for `term_type`, and the three results `vfree_in_eq`, `variant_eq` and `frees_thm`. The report lists each open claim under `models.holKernelProof.articles`. For example, `type_of_thm.means` certifies its translation, and `type_of_thm` is a proposition awaiting proof. The model's total of 16 proofs includes the four library equations.
 
 ## Regenerating the articles
 
 `export.sh HOL_DIRECTORY CAKEML_DIRECTORY OUTPUT_DIRECTORY ARTICLE...` runs the export on built theories and copies the listed articles here. It takes about 20 seconds.
+
+For the monadic kernel and its proof slice, use the ordinary HOL4 build with the [Candle experiment's source revisions](../candle/#reproduce-the-export). Use the same cutoff before `REFL_thm` as [prepare.py](../candle/prepare.py) and build the ancestors listed in [statementsScript.sml](statementsScript.sml). The export reported zero unexpected oracle tags for all four articles.
+
+```sh
+experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY holKernel holKernelLibrary holKernelProof holKernelProofLibrary
+```
 
 To regenerate just the termination article, use the [termination exporter](terminationScript.sml) with the OpenTheory kernel of the patched HOL4. The local export used the Candle experiment's HOL4 base `b92a6db59ff2b41870fb3481adec0323bdb8803f` with the [save](https://github.com/kmehltretter82/HOL/commit/31eb53dad24f52ed317fecd68956330bd81e6153) and [nested recursion](https://github.com/kmehltretter82/HOL/commit/2603eb59b743312dbdecb91711bbcd0aef0473b1) changes backported. The local backport predates the last check for leftover support constants. Enable `HOLFlags.set_bflag (TotalDefn.save_termination, true)` in the slice's preamble before building `holSyntax`. The exporter requires 126 ordinary facts and nine termination theorems and rejects oracle tags.
 
@@ -103,9 +174,9 @@ A fresh export reproduced the article, names and signatures byte for byte. The S
 
 ## Limits
 
-- `REFL_thm` also uses definitions from `holKernel` and `holKernelProof`, such as the kernel state and its invariant. Those Lean versions have not been checked this way.
+- The `holKernelProof` slice contains open claims. Agreement for three operations leaves the rest of the handwritten kernel unexamined.
 - New theories may need additional library meanings, patterns, recursion schemes and proofs. The generator currently supports monomorphic datatypes and natural-number measures of the forms `measure f` and `inv_image (<) f`.
 - Still trusted: HOL4, the export script, the reader from article bytes to terms, `Meaning.lean`, and Lean.
 - Certificates cover types in `Type`. The emitted theorems are also stated for larger universes.
 - Lean does not prove that every HOL4 theorem holds under a table that satisfies the definitions. That step rests on the soundness of HOL's logic.
-- The other exported theories have no Lean definitions yet, and the type reader does not accept operators with three arguments.
+- The type reader does not accept operators with three arguments. For mutual recursion the generator currently expects one equation per function and no joint HOL4 termination theorem.

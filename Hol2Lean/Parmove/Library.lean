@@ -39,7 +39,6 @@ set_option Elab.async false in
 open Lean in
 run_cmd do
   let T ← ofExcept (Library.table.table `Hol2Lean.Parmove.Inputs.Library.Table)
-  ofExcept (Statements.checkDefined T [library, definitions] Lib.constructors ["=", "HOL4.min.==>"])
   Statements.proveAll library T Lib.proofs
 
 end Hol2Lean.Parmove.Inputs.Library
