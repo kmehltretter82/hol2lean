@@ -42,8 +42,10 @@ private def ty (c : Context) : Ty → Check String
     let some (0,name) := c.interp.operators.lookup n | throw s!"missing type interpretation: {n}"
     return name
   | .binary n a b => do
-    let some (2,name) := c.interp.operators.lookup n | throw s!"missing type interpretation: {n}/2"
-    return s!"({name} {← ty c a} {← ty c b})"
+    match c.interp.operators.lookup n with
+    | some (1,name) => return s!"({name} {← ty c a})"
+    | some (2,name) => return s!"({name} {← ty c a} {← ty c b})"
+    | _ => throw s!"missing type interpretation: {n}"
 
 private def constant (c : Context) : String → Ty → Check String
   | "=", .fn a _ => return s!"(@Eq {← ty c a})"
@@ -74,7 +76,9 @@ private def term (c : Context) (depth : Nat) : Term → Check String
       | throw s!"missing constant interpretation: {n}"
     unless scheme == expected do throw s!"wrong type scheme for {n}"
     let args ← (← scheme.instanceArgs a).mapM (ty c)
-    return s!"(@{name}{String.join (args.map (" " ++ ·))})"
+    -- A name ending in ! also takes a nonemptiness instance per type argument.
+    let inst := if name.endsWith "!" then " inferInstance" else ""
+    return s!"(@{(name.dropEndWhile '!').toString}{String.join (args.map (" " ++ · ++ inst))})"
   | .defined i args _ => do
     let actual ← args.mapM fun a => return s!" {← ty c a} inferInstance"
     return s!"(@d{i}{c.interp.arguments}{String.join actual})"

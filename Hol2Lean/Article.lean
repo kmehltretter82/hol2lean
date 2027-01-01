@@ -304,7 +304,7 @@ private def runMachine (cs : Array Command) (ds : List Definition) (v : Vocabula
   unless (v.operators.map Prod.fst).Nodup ∧ (v.constants.map Prod.fst).Nodup do
     throw "duplicate vocabulary entry"
   for (n,k) in v.operators do
-    if ![0,2].contains k ||
+    if ![0,1,2].contains k ||
         ["bool", "->", "HOL4.list.list", "Data.List.list", "Number.Natural.natural"].contains n then
       throw s!"unsupported or reserved vocabulary operator {n}/{k}"
   for (n,_) in v.constants do

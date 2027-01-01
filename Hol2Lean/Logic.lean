@@ -43,6 +43,8 @@ def Vocabulary.typeOfOp (v : Vocabulary) (name : String) (args : List Ty) : Chec
   match v.operators.lookup name, args with
   | none, _ => Ty.ofOp name args
   | some 0, [] => return .named name
+  -- A unary operator repeats its argument, which keeps the encoding injective.
+  | some 1, [a] => return .binary name a a
   | some 2, [a,b] => return .binary name a b
   | _, _ => throw s!"incorrect type operator arity: {name}/{args.length}"
 

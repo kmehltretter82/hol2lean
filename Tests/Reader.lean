@@ -116,4 +116,21 @@ private def checkVocabulary : Check (Array String) := do
 run_cmd elaborateDeclarations (← Lean.ofExcept checkVocabulary)
 
 example : emptyPair Nat = emptyPair Nat := rendered
+
+-- A unary operator applied to a type variable.
+private def unary : Render.Interpretation :=
+  { operators := [("Test.option", 1, "Option")]
+    constants := [("Test.none", .binary "Test.option" (.param "A") (.param "A"), "Option.none")] }
+
+private def checkUnary : Check (Array String) := do
+  let src := "6\nversion\n\"Test.none\"\nconst\n\"Test.option\"\ntypeOp\n\"A\"\nvarType\nnil\ncons\nopType\nconstTerm\nrefl\n"
+  let v := unary.vocabulary
+  reject (readArticle src [] {v with operators := [("Test.option",2)]}) "Test.option/1"
+  let n := (← readBytes src.toUTF8 [] v).machine.nodes[0]!
+  return #[← Render.node n (stem := "u") (interp := unary),
+    ← Render.output "renderedUnary" n.toFact (stem := "u") (interp := unary)]
+
+run_cmd elaborateDeclarations (← Lean.ofExcept checkUnary)
+
+example : (none : Option Nat) = none := renderedUnary Nat
 end Hol2Lean.VocabularyTest
