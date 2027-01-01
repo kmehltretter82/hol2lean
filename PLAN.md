@@ -75,8 +75,9 @@ proved Lean interpretation of the exact source sequent.
 
 - Generate declarations from checked sequents and their derivations. Use
   [Signatures.lean](experiments/list-export/Signatures.lean) only to check the
-  results. Reject a renamed target presented as an import. Audit transitive
-  axiom dependencies against `propext`, `Quot.sound` and `Classical.choice`.
+  results. Reject a renamed target presented as an import. Allow only
+  `propext` and `Quot.sound` in the transitive axiom dependencies of the
+  three exports and the downstream example.
 - Build the [downstream example](README.md#first-milestone--replay-three-list-theorems-from-a-current-prover)
   by explicit rewrites. Withhold each imported name in turn and check that
   the consumer fails at that reference.

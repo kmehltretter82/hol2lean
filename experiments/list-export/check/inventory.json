@@ -22,7 +22,6 @@
       "tree": 174390,
       "axioms": [
         "propext",
-        "Classical.choice",
         "Quot.sound"
       ]
     },
@@ -47,7 +46,6 @@
       "tree": 488466,
       "axioms": [
         "propext",
-        "Classical.choice",
         "Quot.sound"
       ]
     },
@@ -73,7 +71,6 @@
       "tree": 158117522,
       "axioms": [
         "propext",
-        "Classical.choice",
         "Quot.sound"
       ]
     }

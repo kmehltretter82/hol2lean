@@ -1,4 +1,4 @@
-import Hol2Lean
+import Tests.Consumer
 
 open Lean
 
@@ -10,7 +10,7 @@ private partial def dependencies (env : Environment) (todo : List Name)
   dependencies env (info.getUsedConstantsAsSet.toList ++ rest) (seen.insert n)
 
 private def audit (n : Name) (count : Nat) : CoreM Unit := do
-  let allowed := [``propext, ``Quot.sound, ``Classical.choice]
+  let allowed := [``propext, ``Quot.sound]
   let axioms ← collectAxioms n
   for a in axioms do
     unless allowed.contains a do throwError "disallowed axiom {a} in {n}"
@@ -22,7 +22,9 @@ private def audit (n : Name) (count : Nat) : CoreM Unit := do
               ``Hol2Lean.Imports.accumulator, ``Hol2Lean.Imports.i9] do
       unless deps.contains d do throwError "missing reverse dependency {d}"
   for d in deps do
-    if d.toString.startsWith "Hol2Lean.Replay.n" then steps := steps+1
+    if let .str ns id := d then
+      if ns == `Hol2Lean.Replay && id.startsWith "n" && (id.drop 1).toString.toNat?.isSome then
+        steps := steps+1
     if let some (.thmInfo _) := env.find? d then
       if (`List).isPrefixOf d then throwError "library list theorem {d} in {n}"
   unless steps == count do throwError "{n}: expected {count} steps, found {steps}"
@@ -30,7 +32,7 @@ private def audit (n : Name) (count : Nat) : CoreM Unit := do
 
 run_cmd do
   for (n,k) in [(``Hol2Lean.APPEND_NIL,355), (``Hol2Lean.APPEND_ASSOC,402),
-                (``Hol2Lean.REVERSE_APPEND,651)] do
+                (``Hol2Lean.REVERSE_APPEND,651), (``consumer,651)] do
     Lean.Elab.Command.liftCoreM (audit n k)
 
 #print axioms Hol2Lean.execute_sound

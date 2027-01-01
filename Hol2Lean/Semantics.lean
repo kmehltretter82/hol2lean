@@ -8,6 +8,16 @@ namespace Hol2Lean
 
 universe u v
 
+namespace Replay
+
+-- HOL function spaces are nondependent. A constant function witnesses
+-- nonemptiness without invoking choice for a family of codomains.
+scoped instance (priority := high) nonemptyFun {α : Type u} {β : Type v} [h : Nonempty β] :
+    Nonempty (α → β) :=
+  h.elim fun y => ⟨fun _ => y⟩
+
+end Replay
+
 /-- One step at a valuation. Its index is the proposition it establishes.
     The two directions of deduction get precisely their extra local assumption.
     In abstraction the context is fixed outside the quantifier. -/

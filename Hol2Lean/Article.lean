@@ -208,7 +208,9 @@ private def step (c : Command) : VM Unit := do
       push (.term (← liftM (Term.constant n t)))
     | "var" =>
       let a ← typeObj
-      push (.var ⟨← name, a⟩)
+      let n ← name
+      unless globalName n.toList do throw "expected global term variable"
+      push (.var ⟨n, a⟩)
     | "varTerm" => push (.term (.free (← var)))
     | "absTerm" =>
       let t ← term

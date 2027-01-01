@@ -18,8 +18,13 @@ private def checkReader : Check Unit := do
   reject (readArticle (start ++ "nil\nrefl")) "line 4 (refl): expected term"
   reject (readArticle (start ++ "\"bad\\q\"")) "expected quoted"
   reject (readArticle (start ++ "01")) "expected canonical decimal"
+  reject (readArticle (base.replace "\"x\"" "\"N.x\"")) "line 12 (var): expected global term variable"
+  let _ ← readArticle (base.replace "\"x\"" "\"N\\.x\"")
   let x := start ++ "\"x\"\n\"bool\"\ntypeOp\nnil\nopType\nvar\n0\ndef\nvarTerm\n1\ndef\n"
   let hyp := x ++ "assume\n"
+  let repeated := "1\nref\n1\nref\nnil\ncons\ncons\n1\nref\n"
+  reject (readArticle (x ++ repeated ++ "axiom")) "line 23 (axiom): expected distinct hypotheses"
+  reject (readArticle (hyp ++ repeated ++ "thm")) "line 24 (thm): expected distinct hypotheses"
   reject (readArticle (hyp ++ "nil\n1\nref\nthm")) "expected matching hypotheses and conclusion"
   let valid ← readArticle (hyp ++ "1\nref\nnil\ncons\n1\nref\nthm")
   unless valid.exports[0]!.proof.seq.hyps.length == 1 do throw "lost hypothesis"
@@ -35,6 +40,12 @@ private def checkReader : Check Unit := do
   reject shortcut.resolve "target presented as import"
   let v : Var := ⟨"x",.param "A"⟩
   let w : Var := ⟨"x",.bool⟩
+  let idEq := fun u : Var =>
+    let t := (Term.free u).abstractVar u
+    t.eq t
+  reject (Seq.mkChecked [idEq w, idEq ⟨"y",.bool⟩] (.free w)) "expected distinct hypotheses"
+  let distinct := [idEq w, idEq v]
+  unless (← Seq.mkChecked distinct (.free w)).hyps == distinct do throw "changed distinct hypotheses"
   let σ : Subst := ⟨[("A",.bool)], [(w,.free w)]⟩
   let input := (Term.free w).abstractVar v
   unless σ.term input == .lam .bool (.free w) do throw "type substitution captured a free variable"

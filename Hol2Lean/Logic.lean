@@ -132,7 +132,9 @@ structure Seq where
 
 def Seq.mkChecked (hs : List Term) (g : Term) : Check Seq := do
   unless (g :: hs).all (·.ty == .bool) do throw "expected boolean sequent"
-  return ⟨hs.eraseDups,g⟩
+  -- Bound indices make alpha-equivalent hypotheses structurally equal.
+  unless hs.Nodup do throw "expected distinct hypotheses"
+  return ⟨hs,g⟩
 
 def Seq.same (a b : Seq) : Bool :=
   a.goal == b.goal && a.hyps.all b.hyps.contains && b.hyps.all a.hyps.contains

@@ -68,6 +68,12 @@ def require_hash(path, digest):
     require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, f"Hash mismatch for {path}")
 
 
+def proof_audit(log, name):
+    match = re.search(rf"{re.escape(name)} uses (\d+) steps and axioms \[([^\]]*)\]", log)
+    require(match, f"Missing proof audit for {name}")
+    return dict(distinct=int(match[1]), axioms=match[2].split(", ") if match[2] else [])
+
+
 def verify_inventory(audit):
     data = json.loads((OUT / "inventory.json").read_text())
     for key, n in dict(tokens=7067, maxDepth=44, dictionary=1085, stack=0).items():
@@ -85,9 +91,9 @@ def verify_inventory(audit):
         require(actual == TARGETS[name], f"Wrong proof statistics for {name}")
         expected = [i for i in range(1, 11) if i != 9 or name == "REVERSE_APPEND"]
         require(e["imports"] == expected, f"Wrong imports for {name}")
-        match = re.search(rf"Hol2Lean\.{name} uses (\d+) steps and axioms \[([^\]]*)\]", audit)
-        require(match and int(match[1]) == e["distinct"], f"Missing proof audit for {name}")
-        e["axioms"] = match[2].split(", ") if match[2] else []
+        proof = proof_audit(audit, f"Hol2Lean.{name}")
+        require(proof["distinct"] == e["distinct"], f"Wrong proof step count for {name}")
+        e["axioms"] = proof["axioms"]
     require(data == json.loads((CHECK / "inventory.json").read_text()), "Inventory drift")
     return data["exports"]
 
@@ -185,7 +191,8 @@ def main():
     negatives()
     if args.scale:
         file_check("synthetic proof", "Tests/Scale.lean")
-    result = dict(leap=version.strip(), exports=exports, stages=measurements)
+    result = dict(leap=version.strip(), exports=exports, consumer=proof_audit(audit, "consumer"),
+                  stages=measurements)
     (OUT / "results.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     print("All checks passed. See .replay/results.json")
 

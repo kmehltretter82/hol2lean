@@ -14,9 +14,17 @@ The checked-in [article](experiments/list-export/hol4/listPilot.art) is the outp
 | `Hol2Lean.APPEND_ASSOC` | 5568 / 7067 | 402 / 133 | 1–8, 10 | pass |
 | `Hol2Lean.REVERSE_APPEND` | 7049 / 7055 | 651 / 163 | 1–10 | pass |
 
-The two append proofs share 269 steps. They require 488 declarations in total. The reversal proof uses all of those plus 163 more. The source orientation of associativity is `xs ++ (ys ++ zs) = (xs ++ ys) ++ zs`. Each declaration depends transitively on exactly `propext`, `Classical.choice` and `Quot.sound`. The [audit](Tests/Audit.lean) separately counts the actual theorem dependencies in Lean and rejects any library theorem under `List` in the proof closure.
+The two append proofs share 269 steps. They require 488 declarations in total. The reversal proof uses all of those plus 163 more. The source orientation of associativity is `xs ++ (ys ++ zs) = (xs ++ ys) ++ zs`. The [audit](Tests/Audit.lean) counts the actual replay steps in each Lean proof and rejects any library theorem under `List` in the proof closure.
 
 To trace a result, take its proof line in the [inventory](experiments/list-export/check/inventory.json) and look up that line in `edges`. Each row contains the line, command and operand lines in proof order. The corresponding declaration in `.replay/Generated.lean` is named `n` followed by the line number. For example, `n85` uses `n80` and `n77`. The `tree` count adds one plus the counts of all operands at each step. For reversal the result is 158,117,522. The implementation never constructs this tree.
+
+### Axiom dependencies
+
+The three exports and the [consumer](Tests/Consumer.lean) each depend transitively on exactly `propext` and `Quot.sound`. The audit rejects any other axiom. The consumer reaches all 651 replay steps.
+
+At commit `1ac6b3f`, instance synthesis for `Nonempty (α → β)` introduced `Classical.choice`. The [instance scoped to replay](Hol2Lean/Semantics.lean) now eliminates `Nonempty β` inside the proof of `Nonempty (α → β)`. Given `y : β`, the constant function `fun _ => y` suffices. The public signatures and proof graph are unchanged.
+
+The separate machine theorem `Hol2Lean.execute_sound` still depends on `Classical.choice`. One dependency path runs through the string equality instance used by [type substitution](Hol2Lean/Logic.lean) in Lean 4.36. The [renderer](Hol2Lean/Render.lean) also has a choice fallback for free variables that disappear during inference. The list proofs never use that fallback. The axiom audit alone does not establish derivability in intuitionistic Zermelo–Fraenkel set theory (IZF).
 
 ### Why the reverse proof is independent
 
@@ -24,6 +32,7 @@ The first article export is reversal. [Replay](Hol2Lean/Replay.lean) identifies 
 
 ### Rejection tests
 
+- The reader rejects qualified term variables such as `N.x` and accepts a literal escaped dot in `N\.x`. Both `axiom` and `thm` reject repeated hypotheses, including ones that differ only by renaming bound variables. Inference rules can still merge shared hypotheses.
 - [Reader tests](Tests/Reader.lean) exercise malformed literals and commands, dictionary misses, wrong operands, a corrupted inference, a renamed target used as an assumption, abstraction over a variable free in a hypothesis, and a dropped hypothesis. They check the diagnostic. The positive controls cover capture during type and term substitution, a handwritten reflexivity proof and an exported hypothesis that becomes an explicit Lean argument.
 - [Withholding import 9](Tests/WithoutReverse.lean) builds both append proofs, checks their signatures and verifies the absence of the reverse assumption, proof root and export.
 - [The driver](scripts/check.py) builds three temporary public modules. Each omits one declaration. The unchanged rewrites in the [consumer](Tests/Consumer.lean) must fail with an unknown identifier naming that declaration.
