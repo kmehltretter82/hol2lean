@@ -10,30 +10,6 @@ open Candle Candle.Faithful Classical
 
 variable {args : List Ty} {n k : Nat} {t : Ty}
 
-private noncomputable def envOf (xs : List MLString) (ts : List Ty) :=
-  fupdateList fempty (xs.zip ts).reverse
-
-private theorem envMap (xs : List MLString) (ts : List Ty) (x : MLString) :
-    flookup (envOf xs (ts.map (sub args))) x =
-      (flookup (envOf xs ts) x).map (sub args) := by
-  induction xs generalizing ts <;> cases ts <;>
-    simp [envOf,fupdateList,flookup_empty,flookup_update]
-  case cons.cons y ys ih a ts => split <;> first | rfl | simpa [envOf,fupdateList] using ih ts
-
-private theorem subField (xs : List MLString) (ts : List Ty) :
-    ∀ t, checkFree 0 xs t → sub args (substType (envOf xs ts) t) =
-      substType (envOf xs (ts.map (sub args))) t :=
-  tyInduct (P := fun t => checkFree 0 xs t → sub args (substType (envOf xs ts) t) =
-      substType (envOf xs (ts.map (sub args))) t)
-    (fun x _ => by
-      rw [substType,substType,envMap]
-      cases flookup (envOf xs ts) x <;> simp [optionCase,sub,instantiate])
-    (fun _ => by simp [checkFree])
-    (fun ts ih i h => by
-      simp only [substType,subApp,List.map_map]
-      rw [checkFree] at h
-      exact congrArg (fun l => Ty.app l i) (List.map_congr_left (fun x hx => ih x hx (h x hx))))
-
 def Retype : Related staticModel.Expr := fun k c m v t =>
   Has k c m v t ∧ ∀ {n : Nat} {args : List Ty}, k = args.length → ctOK c →
     (∀ a ∈ args, checkFree n [] a) → Has n c m v (sub args t)
@@ -68,11 +44,7 @@ theorem retypeRule {v : Value staticModel.Expr} (step : Rule staticModel Retype 
     rw [subApp]
     refine roll (.con ⟨List.forall_mem_map.mpr (fun x hx => subFree free _ (len ▸ valid x hx)),
       size.trans (List.length_map _).symm,?_,entry⟩)
-    have eq : (specialize names ts fields).map (sub args) =
-        specialize names (ts.map (sub args)) fields := by
-      rw [specialize,specialize,List.map_map]
-      exact List.map_congr_left (fun x hx => subField names ts x (ok.1 _ _ entry x hx))
-    exact eq ▸ subRel len ok free rel
+    exact subSpecialize names ts (ok.1 _ _ entry) ▸ subRel len ok free rel
   case tuple rel => simpa only [Ttup,subApp] using roll (S := staticModel) (.tuple (subRel len ok free rel))
   case ref h => simpa [Tref,subApp,subClosed _ h.1] using roll (S := staticModel) (n := n) (c := c) (.ref h)
   case array h => simpa [Tarray,subApp,subClosed _ h.1] using roll (S := staticModel) (n := n) (c := c) (.array h)

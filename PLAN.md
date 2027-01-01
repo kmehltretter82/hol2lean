@@ -200,14 +200,15 @@ values, and the expression conjunct of `exp_type_sound` for this fragment.
 Environments may contain polymorphic entries, and the value restriction governs
 generalization.
 
+**[Constructors, conditionals and exceptions](experiments/statements/#constructors-conditionals-and-exceptions) passed.**
+The same soundness statement now covers named constructors, tuples, `If`, `Log`
+and `Raise`, including the exception branch of the result.
+
 Next, extend the fragment toward the full expression language, in this order:
 
-1. Constructors and tuples, including the constructor environment.
-2. Booleans, `If` and `Log`.
-3. `Raise`, which adds the exception branch to the result.
-4. Patterns, guards, `Mat` and `Handle`, which bring in the `evaluate_match`
+1. Patterns, guards, `Mat` and `Handle`, which bring in the `evaluate_match`
    conjunct.
-5. Annotations, `Open`, `Assert` and the remaining operators.
+2. Annotations, `Open`, `Assert` and the remaining operators.
 
 Estimate the cost of whole-program soundness once both conjuncts cover enough
 of the language.

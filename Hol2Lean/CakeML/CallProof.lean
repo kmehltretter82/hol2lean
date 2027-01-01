@@ -12,10 +12,13 @@ private def proofs : List (String × String) := [
   ("value_instantiation","rintro n args k c m v t h ⟨len,ok,free,_⟩
   exact valueSubst h len ok free"),
   ("expression_type_sound","rintro c s env es r s' g d ts n m ⟨run,hg,hd,ok,z,he,hs,values,typed⟩
-  cases evaluateSound (d := d) (n := n) ok.1 ⟨hg,hd,z⟩ hs he values typed
+  cases evaluateSound (d := d) (n := n) ok ⟨hg,hd,z⟩ hs he values typed
   case success f store ticks vs ext out eq vals _ =>
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
     exact ⟨f,out,ext,rfl,rfl,vals⟩
+  case raised f store ticks v ext out eq hv _ =>
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
+    exact ⟨f,out,ext,rfl,rfl,hv⟩
   case timeout f store ext out eq _ =>
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
     exact ⟨f,out,ext,rfl,rfl,trivial⟩")]

@@ -68,14 +68,20 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
     unless provided == [("Hol2Lean.CakeML.Expressions","Hol2Lean.CakeML.Ref.expressions")] do
       throw <| IO.userError s!"unexpected provider instances {provided}"
     for (n,kind,laws) in [
-        ("HOL4.typeSystem.type_e","specification",["ref_type_app","call_type_letrec"]),
+        ("HOL4.typeSystem.type_e","specification",["ref_type_app","call_type_letrec","data_type_raise","data_type_con","data_type_tuple","data_type_log","data_type_if"]),
         ("HOL4.typeSystem.type_es","specification",["ref_type_es"]),
         ("HOL4.typeSystem.type_op","specification",["ref_type_op","call_type_op"]),
-        ("HOL4.typeSystem.is_value","specification",["call_is_value"]),
-        ("HOL4.evaluate.evaluate","specification",["ref_evaluate_app","call_evaluate","call_letrec"]),
+        ("HOL4.typeSystem.is_value","specification",["call_is_value","data_is_value"]),
+        ("HOL4.evaluate.evaluate","specification",["ref_evaluate_app","call_evaluate","call_letrec",
+          "data_evaluate_raise","data_evaluate_con","data_evaluate_log","data_evaluate_if"]),
         ("HOL4.evaluate.dec_clock","equation",["dec_clock_def"]),
         ("HOL4.semanticPrimitives.do_opapp","equation",["do_opapp_def"]),
-        ("HOL4.semanticPrimitives.build_rec_env","equation",["build_rec_env_def"])] do
+        ("HOL4.semanticPrimitives.build_rec_env","equation",["build_rec_env_def"]),
+        ("HOL4.semanticPrimitives.do_con_check","equation",["do_con_check_def"]),
+        ("HOL4.semanticPrimitives.build_conv","equation",["build_conv_def"]),
+        ("HOL4.semanticPrimitives.Boolv","equation",["Boolv_def"]),
+        ("HOL4.semanticPrimitives.do_log","equation",["do_log_def"]),
+        ("HOL4.semanticPrimitives.do_if","equation",["do_if_def"])] do
       let some m := mappings.lookup n | throw <| IO.userError s!"missing reference mapping for {n}"
       let used ← IO.ofExcept (m.getObjValAs? (List String) "laws")
       unless (m.getObjValAs? String "kind").toOption == some kind && laws.all used.contains do

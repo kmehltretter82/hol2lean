@@ -76,6 +76,26 @@ def callSoundness : Statements.Export where
   names := include_str "../../experiments/statements/callSoundness.names"
   schemes := include_str "../../experiments/statements/callSoundness.tsv"
 
+def dataSyntax : Statements.Export where
+  article := include_str "../../experiments/statements/dataSyntax.art"
+  names := include_str "../../experiments/statements/dataSyntax.names"
+  schemes := include_str "../../experiments/statements/dataSyntax.tsv"
+
+def dataTyping : Statements.Export where
+  article := include_str "../../experiments/statements/dataTyping.art"
+  names := include_str "../../experiments/statements/dataTyping.names"
+  schemes := include_str "../../experiments/statements/dataTyping.tsv"
+
+def dataRuntime : Statements.Export where
+  article := include_str "../../experiments/statements/dataRuntime.art"
+  names := include_str "../../experiments/statements/dataRuntime.names"
+  schemes := include_str "../../experiments/statements/dataRuntime.tsv"
+
+def dataEvaluation : Statements.Export where
+  article := include_str "../../experiments/statements/dataEvaluation.art"
+  names := include_str "../../experiments/statements/dataEvaluation.names"
+  schemes := include_str "../../experiments/statements/dataEvaluation.tsv"
+
 def setClock (f : Nat → Nat) (s : State α) := {s with clock := f s.clock}
 def setTypes (f : ValEnv → ValEnv) (g : TypeEnv) := {g with v := f g.v}
 
@@ -84,10 +104,12 @@ def articles := [("refBindings",refBindings), ("refSyntax",refSyntax),
   ("refPrimitives",refPrimitives), ("refEvaluation",refEvaluation),
   ("refConstructors",refConstructors), ("refSoundness",refSoundness),
   ("refArithmetic",refArithmetic), ("refReject",refReject),
-  ("callSyntax",callSyntax), ("callRuntime",callRuntime), ("callEvaluation",callEvaluation), ("callSoundness",callSoundness)]
+  ("callSyntax",callSyntax), ("callRuntime",callRuntime), ("callEvaluation",callEvaluation), ("callSoundness",callSoundness),
+  ("dataSyntax",dataSyntax), ("dataTyping",dataTyping), ("dataRuntime",dataRuntime), ("dataEvaluation",dataEvaluation)]
 
 def operators := Environment.operators ++ [
-  ("HOL4.ast.exp",0,"Ref.Expr"), ("HOL4.ast.op",0,"Op"),
+  ("HOL4.ast.exp",0,"Ref.Expr"), ("HOL4.ast.op",0,"Op"), ("HOL4.ast.lop",0,"LogOp"),
+  ("HOL4.semanticPrimitives.exp_or_val",0,"(Branch Ref.Expr Val)"),
   ("HOL4.semanticPrimitives.v",0,"Val"),
   ("HOL4.typeSoundInvariants.store_t",0,"CellType"),
   ("HOL4.ffi.ffi_state",1,"Foreign"), ("HOL4.ffi.final_event",0,"FinalEvent"),
@@ -100,13 +122,16 @@ def vocabulary :=
     | _ => (v.replace "model.Expr" "Ref.Expr").replace "model" "staticModel")) ++
   fromTheory "ast" [("Opapp","Op.call"), ("Letrec","Ref.Expr.letrec"), ("Opref","Op.alloc"), ("Opderef","Op.read"), ("Opassign","Op.write"),
     ("Lit","Ref.Expr.lit"), ("Ident","Ref.Expr.var"), ("Fun","Ref.Expr.fn"),
-    ("Let","Ref.Expr.letE"), ("App","Ref.Expr.app")] ++
+    ("Let","Ref.Expr.letE"), ("App","Ref.Expr.app"), ("Raise","Ref.Expr.raise"), ("Con","Ref.Expr.con"),
+    ("Log","Ref.Expr.log"), ("If","Ref.Expr.ifE"), ("Andalso","LogOp.both"), ("Orelse","LogOp.either")] ++
   fromTheory "typeSystem" [("is_value","isValue"), ("recordtype\\.type_env\\.seldef\\.v_fupd","setTypes"),
     ("type_op","typeOp"), ("type_es","TypedList"),
     ("deBruijn_inc","shift"), ("deBruijn_subst","Ref.instantiate"), ("opt_bind_name","optBind"),
     ("tveLookup","localLookup"), ("lookup_varE","lookupE"), ("lookup_var","lookupVar")] ++
   fromTheory "semanticPrimitives" ([
     ("find_recfun","findRec"), ("build_rec_env","buildRecEnv"), ("do_opapp","doOpApp"),
+    ("Boolv","boolV Ref.Expr"), ("do_con_check","conCheck Stamp"), ("build_conv","buildConv Ref.Expr"),
+    ("do_log","doLog Ref.Expr"), ("do_if","doIf Ref.Expr"), ("Exp","Branch.exp Ref.Expr Val"), ("Val","Branch.val Ref.Expr Val"), ("exp_or_val_CASE","branchCase Ref.Expr Val"),
     ("abort_CASE","abortCase"), ("error_result_CASE","errCase"), ("result_CASE","resultCase"),
     ("Rval","Result.val"), ("Rerr","failure"), ("Rraise","Err.raise"), ("Rabort","Err.abort"),
     ("Rtype_error","Abort.typeError"), ("Rtimeout_error","Abort.timeout"), ("Rffi_error","Abort.ffi"),

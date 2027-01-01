@@ -20,6 +20,15 @@ theorem seqAgree {f g : Recur α} {k : Nat} {es : List Expr}
     rw [← eq]
     rcases hr : sequence (es.map f) mid env with ⟨_,_|_⟩ <;> rw [hr] at lt <;> exact ⟨rfl,Nat.le_trans lt less⟩
 
+theorem thenAgree {a b : State α × Result A Val} {p q : State α → A → State α × Result B Val}
+    {n : Nat} (h : a = b ∧ a.1.clock ≤ n)
+    (rest : ∀ s v, s.clock ≤ n → p s v = q s v ∧ (p s v).1.clock ≤ s.clock) :
+    andThen a p = andThen b q ∧ (andThen a p).1.clock ≤ n := by
+  obtain ⟨rfl,le⟩ := h
+  rcases a with ⟨s,v|err⟩
+  · exact (rest s v le).imp_right (Nat.le_trans · le)
+  · exact ⟨rfl,le⟩
+
 theorem dispatchAgree {f g : Recur α} {k : Nat}
     (call : ∀ e s env, s.clock < k → f e s env = g e s env ∧ (f e s env).1.clock ≤ s.clock)
     (op vs) (s : State α) (le : s.clock ≤ k) :
@@ -39,10 +48,30 @@ theorem layerAgree {f g : Recur α} {k : Nat}
   refine Expr.rec (motive_1 := fun e => Agree k (layer f e) (layer g e))
     (motive_2 := fun es => ∀ e ∈ es, Agree k (layer f e) (layer g e))
     (motive_3 := fun _ => True) (motive_4 := fun _ => True) (motive_5 := fun _ => True)
-    ?_ ?_ ?_ ?_ ?_ ?_ (by simp) (fun _ _ h t => List.forall_mem_cons.mpr ⟨h,t⟩)
+    ?lit ?raise ?con ?var ?app ?fn ?log ?ifE ?letE ?letrec (by simp) (fun _ _ h t => List.forall_mem_cons.mpr ⟨h,t⟩)
     trivial (fun _ _ _ _ => trivial) (fun _ _ _ => trivial) (fun _ _ _ => trivial)
   all_goals intro; unfold Agree; intros; rw [layer,layer]
-  case refine_3 op es ih s env le =>
+  case raise ih s env le => exact thenAgree (ih s env le) fun _ _ _ => ⟨rfl,Nat.le_refl _⟩
+  case log ih jh s env le =>
+    refine thenAgree (ih s env le) fun t v lt => ?_
+    split <;> first | exact ⟨rfl,Nat.le_refl _⟩ | split
+    · exact jh t env (Nat.le_trans lt le)
+    · exact ⟨rfl,Nat.le_refl _⟩
+  case ifE ih jh kh s env le =>
+    refine thenAgree (ih s env le) fun t v lt => ?_
+    split <;> first | exact ⟨rfl,Nat.le_refl _⟩ | split
+    · exact jh t env (Nat.le_trans lt le)
+    · exact kh t env (Nat.le_trans lt le)
+  case con q es ih s env le =>
+    have args := seqAgree (f := layer f) (g := layer g) (es := es.reverse)
+      (fun x hx => ih x (List.mem_reverse.mp hx)) s env le
+    simp only [List.map_reverse] at args
+    dsimp only
+    split
+    · refine thenAgree args fun t vs _ => ?_
+      split <;> exact ⟨rfl,Nat.le_refl _⟩
+    · exact ⟨rfl,Nat.le_refl _⟩
+  case app op es ih s env le =>
     have args := seqAgree (f := layer f) (g := layer g) (es := es.reverse)
       (fun x hx => ih x (List.mem_reverse.mp hx)) s env le
     simp only [List.map_reverse] at args
@@ -50,13 +79,13 @@ theorem layerAgree {f g : Recur α} {k : Nat}
     rcases hv : sequence (es.map (layer f)).reverse s env with ⟨mid,vs|err⟩ <;> simp only [hv] at args ⊢
     · exact (dispatchAgree call op vs mid (Nat.le_trans args.2 le)).imp_right (Nat.le_trans · args.2)
     · exact ⟨trivial,args.2⟩
-  case refine_5 x bound body left right s env le =>
+  case letE x bound body left right s env le =>
     obtain ⟨eq,less⟩ := left s env le
     simp only [← eq]
     rcases hv : layer f bound s env with ⟨mid,v|err⟩ <;> simp only [hv] at less ⊢
     · exact (right mid _ (Nat.le_trans less le)).imp_right (Nat.le_trans · less)
     · exact ⟨trivial,less⟩
-  case refine_6 fs body _ ih s env le =>
+  case letrec fs body _ ih s env le =>
     dsimp only
     split <;> first | exact ih _ _ le | exact ⟨rfl,Nat.le_refl _⟩
   all_goals first | exact ⟨rfl,Nat.le_refl _⟩ | dsimp only; split <;> exact ⟨rfl,Nat.le_refl _⟩
@@ -86,6 +115,41 @@ theorem evalApp (op es) (s : State α) (env : Env) :
       | (t,.val vs) => dispatch evalOne op t vs := by
   rw [(unfoldClock s _ _).1,layer]
   simp only [← evalFixed,evaluate,List.map_reverse]
+  rfl
+
+theorem evalCon (q es) (s : State α) (env : Env) :
+    evalOne (.con q es) s env =
+      if conCheck env.c q es.length then
+        andThen (evaluate s env es.reverse) fun t vs =>
+          match buildConv env.c q vs.reverse with
+          | none => (t,.err (.abort .typeError))
+          | some v => (t,.val v)
+      else (s,.err (.abort .typeError)) := by
+  rw [(unfoldClock s _ _).1,layer]
+  simp only [← evalFixed,evaluate,List.map_reverse]
+  rfl
+
+theorem evalRaise (e) (s : State α) (env : Env) :
+    evalOne (.raise e) s env = andThen (evalOne e s env) fun t v => (t,.err (.raise v)) := by
+  rw [(unfoldClock s _ _).1,layer]
+  simp only [← evalFixed]
+
+theorem evalLog (op a b) (s : State α) (env : Env) :
+    evalOne (.log op a b) s env = andThen (evalOne a s env) fun t v =>
+      match asBool v with
+      | none => (t,.err (.abort .typeError))
+      | some x => if op.more x then evalOne b t env else (t,.val v) := by
+  rw [(unfoldClock s _ _).1,layer]
+  simp only [← evalFixed]
+  rfl
+
+theorem evalIf (a b e) (s : State α) (env : Env) :
+    evalOne (.ifE a b e) s env = andThen (evalOne a s env) fun t v =>
+      match asBool v with
+      | none => (t,.err (.abort .typeError))
+      | some x => if x then evalOne b t env else evalOne e t env := by
+  rw [(unfoldClock s _ _).1,layer]
+  simp only [← evalFixed]
   rfl
 
 end Hol2Lean.CakeML.Ref

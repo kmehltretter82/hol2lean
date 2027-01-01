@@ -134,6 +134,12 @@ def dispatch (recur : Recur α) (op : Op) (s : State α) (vs : List Val) :=
       else recur e (decClock s) env
   else applyOp op s vs
 
+def andThen (out : State α × Result A Val) (next : State α → A → State α × Result B Val) :
+    State α × Result B Val :=
+  match out with
+  | (s,.err e) => (s,.err e)
+  | (s,.val v) => next s v
+
 /-- Structural recursion evaluates arguments, lets and sequences.
     Only entry to a function body needs recursion on the clock. -/
 def layer (recur : Recur α) : Recur α
@@ -143,6 +149,22 @@ def layer (recur : Recur α) : Recur α
     | none => (s,.err (.abort .typeError))
     | some v => (s,.val v)
   | .fn x body => fun s env => (s,.val (.closure env x body))
+  | .raise e => fun s env => andThen (layer recur e s env) fun t v => (t,.err (.raise v))
+  | .con k es => fun s env =>
+    if conCheck env.c k es.length then
+      andThen (sequence (es.map (layer recur)).reverse s env) fun t vs =>
+        match buildConv env.c k vs.reverse with
+        | none => (t,.err (.abort .typeError))
+        | some v => (t,.val v)
+    else (s,.err (.abort .typeError))
+  | .log op a b => fun s env => andThen (layer recur a s env) fun t v =>
+    match asBool v with
+    | none => (t,.err (.abort .typeError))
+    | some x => if op.more x then layer recur b t env else (t,.val v)
+  | .ifE a b c => fun s env => andThen (layer recur a s env) fun t v =>
+    match asBool v with
+    | none => (t,.err (.abort .typeError))
+    | some x => if x then layer recur b t env else layer recur c t env
   | .letE x bound body => fun s env =>
     match (layer recur) bound s env with
     | (s',.err e) => (s',.err e)

@@ -1,8 +1,7 @@
 import Hol2Lean.CakeML.ReferenceEnv
 
 namespace Hol2Lean.CakeML.Ref
-open Candle (MLString)
-open Store Classical
+open Candle Candle.Faithful Store Classical
 
 variable {g : TypeEnv} {d : Context} {c : Ctors} {m : StoreTypes} {env : Env}
 
@@ -36,6 +35,10 @@ theorem subClosed : ∀ t, checkFree 0 [] t → sub args t = t :=
       exact (subApp ts i).trans (congrArg (fun l => Ty.app l i)
         ((List.map_congr_left (g := id) (fun a ha => ih a ha (h a ha))).trans (List.map_id _))))
 
+theorem subBool : sub args Tbool = Tbool := subClosed _ (by simp [Tbool,checkFree])
+
+theorem subExn : sub args Texn = Texn := subClosed _ (by simp [Texn,checkFree])
+
 theorem subCompose (ys : List Ty) :
     ∀ t, checkFree ys.length [] t → sub args (sub ys t) = sub (ys.map (sub args)) t :=
   tyInduct (P := fun t => checkFree ys.length [] t → sub args (sub ys t) = sub (ys.map (sub args)) t)
@@ -48,9 +51,45 @@ theorem subCompose (ys : List Ty) :
       rw [checkFree] at h
       exact congrArg (fun l => Ty.app l i) (List.map_congr_left (fun x hx => ih x hx (h x hx))))
 
+private noncomputable def envOf (xs : List MLString) (ts : List Ty) :=
+  fupdateList fempty (xs.zip ts).reverse
+
+private theorem envMap (xs : List MLString) (ts : List Ty) (x : MLString) :
+    flookup (envOf xs (ts.map (sub args))) x =
+      (flookup (envOf xs ts) x).map (sub args) := by
+  induction xs generalizing ts <;> cases ts <;>
+    simp [envOf,fupdateList,flookup_empty,flookup_update]
+  case cons.cons y ys ih a ts => split <;> first | rfl | simpa [envOf,fupdateList] using ih ts
+
+private theorem subField (xs : List MLString) (ts : List Ty) :
+    ∀ t, checkFree 0 xs t → sub args (substType (envOf xs ts) t) =
+      substType (envOf xs (ts.map (sub args))) t :=
+  tyInduct (P := fun t => checkFree 0 xs t → sub args (substType (envOf xs ts) t) =
+      substType (envOf xs (ts.map (sub args))) t)
+    (fun x _ => by
+      rw [substType,substType,envMap]
+      cases flookup (envOf xs ts) x <;> simp [optionCase,sub,instantiate])
+    (fun _ => by simp [checkFree])
+    (fun ts ih i h => by
+      simp only [substType,subApp,List.map_map]
+      rw [checkFree] at h
+      exact congrArg (fun l => Ty.app l i) (List.map_congr_left (fun x hx => ih x hx (h x hx))))
+
+theorem subSpecialize (xs : List MLString) (ts : List Ty) {fields : List Ty}
+    (free : ∀ t ∈ fields, checkFree 0 xs t) :
+    (specialize xs ts fields).map (sub args) = specialize xs (ts.map (sub args)) fields := by
+  rw [specialize,specialize,List.map_map]
+  exact List.map_congr_left (fun t ht => subField xs ts t (free t ht))
+
+mutual
 theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 0 [] t :=
   match typed with
   | .lit => freeLit _
+  | .raise free _ => h.zero ▸ free
+  | .con free _ _ _ => by simpa only [checkFree,h.zero] using free
+  | .tuple es => by simpa only [Ttup,checkFree] using es.closed h
+  | .log .. => by simp [Tbool,checkFree]
+  | .ifE _ yes _ => yes.closed h
   | .var (x := x) len free entry =>
     subFree (h.zero ▸ free) _ (len ▸ (h.lookup x).2 _ _ ((h.lookup x).1.symm.trans entry))
   | .app _ _ free => h.zero ▸ free
@@ -59,6 +98,13 @@ theorem Typed.closed {d e t} (typed : Typed g d e t) (h : Base g d) : checkFree 
   | .fn free body => by
     have fa : checkFree 0 [] _ := h.zero ▸ free
     simp [Tfn,checkFree,fa,body.closed (h.bind _ fa)]
+
+theorem TypedList.closed {d es ts} (typed : TypedList g d es ts) (h : Base g d) :
+    ∀ t ∈ ts, checkFree 0 [] t :=
+  match typed with
+  | .nil => by simp
+  | .cons e es => List.forall_mem_cons.mpr ⟨e.closed h,es.closed h⟩
+end
 
 theorem subOp {op ts} (ht : typeOp op ts t) :
     typeOp op (ts.map (sub args)) (sub args t) := by
@@ -75,6 +121,7 @@ theorem lookupBindings (args : List Ty) (bs : Bindings) (x : MLString) :
   split <;> rfl
 
 structure Subst (args : List Ty) (g : TypeEnv) (d d' : Context) : Prop where
+  ctors : okCtors g.c
   len : numTvs d = args.length
   free : ∀ a ∈ args, checkFree (numTvs d') [] a
   lookup : ∀ x ys u, lookupVar x d g = some (List.length ys,u) →
@@ -85,7 +132,7 @@ variable {d' : Context}
 
 theorem substitution (h : Base g d) (free : ∀ a ∈ args, checkFree n [] a) :
     Subst args g (bindTvar args.length d) (bindTvar n d) := by
-  refine ⟨?_,?_,?_⟩
+  refine ⟨h.globalOK.2.1,?_,?_,?_⟩
   case refine_3 =>
     intro x ys u entry
     rw [(bindMore h.localOK h.zero _).lookup,(h.lookup x).1] at entry
@@ -108,7 +155,7 @@ theorem lookupLocal (x : MLString) (i : Name) :
 
 theorem Subst.name (w : Subst args g d d') (x t) :
     Subst args g (.name x 0 t d) (.name x 0 (sub args t) d') := by
-  refine ⟨w.len,w.free,?_⟩
+  refine ⟨w.ctors,w.len,w.free,?_⟩
   intro i ys u
   simp only [lookupLocal]
   split
@@ -141,6 +188,15 @@ mutual
       Typed g d' e (sub args t) :=
     match h with
     | .lit => (subClosed _ (freeLit _)).symm ▸ Typed.lit
+    | .raise free e => .raise (w.check free) (subExn ▸ e.substitute w)
+    | .con (names := names) (args := ys) free len es entry => by
+      rw [subApp]
+      exact .con (List.forall_mem_map.mpr fun a ha => w.check (free a ha))
+        (len.trans (List.length_map _).symm)
+        (subSpecialize names ys (w.ctors _ _ entry) ▸ es.substitute w) entry
+    | .tuple es => by simpa only [Ttup,subApp] using Typed.tuple (es.substitute w)
+    | .log a b => subBool.symm ▸ .log (subBool ▸ a.substitute w) (subBool ▸ b.substitute w)
+    | .ifE a b e => .ifE (subBool ▸ a.substitute w) (b.substitute w) (e.substitute w)
     | .var len free entry => w.var len free entry
     | .app es op free => .app (es.substitute w) (subOp op) (w.check free)
     | .fn free body => by simpa only [subFn] using Typed.fn (w.check free) (body.substitute (w.name _ _))

@@ -44,6 +44,11 @@ mutual
   theorem Typed.weaken {d d' e t} (h : Typed g d e t) (w : Extends d d') : Typed g d' e t :=
     match h with
     | .lit => .lit
+    | .raise free e => .raise (freeMono w.more _ free) (e.weaken w)
+    | .con free len es entry => .con (fun a ha => freeMono w.more a (free a ha)) len (es.weaken w) entry
+    | .tuple es => .tuple (es.weaken w)
+    | .log a b => .log (a.weaken w) (b.weaken w)
+    | .ifE a b e => .ifE (a.weaken w) (b.weaken w) (e.weaken w)
     | .var len free entry =>
       .var len (fun a ha => freeMono w.more a (free a ha)) ((w.lookup _).trans entry)
     | .fn free body => .fn (freeMono w.more _ free) (body.weaken (w.name _ _ _))

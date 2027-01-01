@@ -12,10 +12,13 @@ private def proofs : List (String × String) := [
   obtain ⟨f,s,v,ext,typed,run,hv⟩ := primitive ffi ok.1 hs other hop free ordered
   exact ⟨f,s,ffi,.val v,ext,typed,run,hv⟩"),
   ("ref_evaluate_sound", "rintro s env es r s' g ts m c ⟨run,hg,ok,he,_,hs,typed⟩
-  cases evaluateSound (d := .empty) (n := 0) ok.1 ⟨hg,trivial,rfl⟩ hs he (fun ne => (ne rfl).elim) typed with
+  cases evaluateSound (d := .empty) (n := 0) ok ⟨hg,trivial,rfl⟩ hs he (fun ne => (ne rfl).elim) typed with
   | success f store ticks vs ext out eq values _ =>
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
     exact ⟨f,out,ext,rfl,rfl,nofun,fun _ e => Result.val.inj e ▸ values⟩
+  | raised f store ticks v ext out eq _ _ =>
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
+    exact ⟨f,out,ext,rfl,rfl,nofun,fun _ => nofun⟩
   | timeout f store ext out eq _ =>
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
     exact ⟨f,out,ext,rfl,rfl,nofun,fun _ => nofun⟩")]

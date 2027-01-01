@@ -1,7 +1,8 @@
 import Hol2Lean.CakeML.Functions
 
-/- CakeML references and higher-order functions. Variables use the general
-   instantiation rule, including de Bruijn shifting through local binders. -/
+/- CakeML references, higher-order functions, constructors, conditionals and
+   exceptions. Variables use the general instantiation rule, including
+   de Bruijn shifting through local binders. -/
 namespace Hol2Lean.CakeML.Ref
 open Candle (MLString)
 open Classical
@@ -12,11 +13,19 @@ inductive Op where
   | alloc | read | write | call
   deriving Inhabited, DecidableEq
 
+inductive LogOp where
+  | both | either
+  deriving Inhabited, DecidableEq
+
 inductive Expr where
   | lit (l : Literal)
+  | raise (e : Expr)
+  | con (name : Option Name) (args : List Expr)
   | var (x : Name)
   | app (op : Op) (args : List Expr)
   | fn (x : MLString) (body : Expr)
+  | log (op : LogOp) (left right : Expr)
+  | ifE (test yes no : Expr)
   | letE (x : Option MLString) (bound body : Expr)
   | letrec (fs : List (MLString × MLString × Expr)) (body : Expr)
   deriving Inhabited
@@ -59,12 +68,19 @@ noncomputable def lookupVar (x : Name) (d : Context) (g : TypeEnv) :=
 mutual
   inductive Typed (g : TypeEnv) : Context → Expr → Ty → Prop where
     | lit : Typed g d (.lit l) (literalType l)
+    | raise : checkFree (numTvs d) [] t → Typed g d e Texn → Typed g d (.raise e) t
+    | con : (∀ a ∈ args, checkFree (numTvs d) [] a) → List.length names = List.length args →
+        TypedList g d es (specialize names args fields) →
+        nsLookup g.c k = some (names,fields,i) → Typed g d (.con (some k) es) (.app args i)
+    | tuple : TypedList g d es ts → Typed g d (.con none es) (Ttup ts)
     | var : k = List.length args → (∀ a ∈ args, checkFree (numTvs d) [] a) →
         lookupVar x d g = some (k,u) → Typed g d (.var x) (instantiate 0 args u)
     | app : TypedList g d es ts → typeOp op ts t → checkFree (numTvs d) [] t →
         Typed g d (.app op es) t
     | fn : checkFree (numTvs d) [] a → Typed g (.name x 0 a d) e b →
         Typed g d (.fn x e) (Tfn a b)
+    | log : Typed g d a Tbool → Typed g d b Tbool → Typed g d (.log op a b) Tbool
+    | ifE : Typed g d a Tbool → Typed g d b t → Typed g d e t → Typed g d (.ifE a b e) t
     | letE : Typed g d e a → Typed g (optBind x 0 a d) body b → Typed g d (.letE x e body) b
     | letrec : TypedFuns g (bindVars 0 bs d) fs bs → Typed g (bindVars 0 bs d) body b →
         Typed g d (.letrec fs body) b
@@ -96,6 +112,7 @@ theorem typedFunsIff {g d} {fs : Funs expressions.Expr} {bs} :
 
 def isValue : Expr → Prop
   | .lit _ | .var _ | .fn .. => True
+  | .con _ es => ∀ e ∈ es, isValue e
   | _ => False
 
 end Hol2Lean.CakeML.Ref

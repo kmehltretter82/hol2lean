@@ -136,7 +136,7 @@ example := consume typedOrder orderRun
 example : ∃ f store vs, storeTypeExtension fempty f ∧ StoreOK initialCtors store f ∧
     evaluate machine values [program,orderTest] = ({machine with refs := store},.val vs) ∧
     listRel (Has 0 initialCtors f) vs [Tint,Tint] :=
-  callFreeSound initialGood.1 valid initialStore matched (.cons typedProgram (.cons typedOrder .nil))
+  callFreeSound initialGood valid initialStore matched (.cons typedProgram (.cons typedOrder .nil))
     (by simp [program,orderTest,quiet,writeSeven,readRef,refOne,one,seven,localRef])
 
 run_cmd do
@@ -232,8 +232,8 @@ private def polyContext := Context.name f 1 generalized .empty
 private def polyValues : Env := {values with v := nsBind f (.closure values x (useName x)) values.v}
 private def polyProgram := [call (useName f) one, call (useName f) refOne]
 
-private theorem localUse {d : Context} {t : Ty} {name : MLString}
-    (entry : lookupVar (.short name) d types = some (0,t)) : Typed types d (useName name) t :=
+private theorem localUse {g : TypeEnv} {d : Context} {t : Ty} {name : MLString}
+    (entry : lookupVar (.short name) d g = some (0,t)) : Typed g d (useName name) t :=
   subEmpty t ▸ Typed.var (args := []) rfl (fun _ => nofun) entry
 
 private theorem typedIdent : Typed types (bindTvar 1 .empty) ident generalized :=
@@ -349,7 +349,7 @@ example : ¬typeOp .call [Tfn Tint Tint,Tref Tint] Tint := by
 example (budget : Nat) :
     Checked initialCtors fempty (ticks budget) (quiet loop)
       (fun m v => Has 0 initialCtors m v Tint) (evalOne loop (ticks budget) values) :=
-  soundAt initialGood.1 budget (d := .empty) ⟨valid,trivial,rfl⟩ typedLoop (ticks budget) fempty values
+  soundAt initialGood budget (d := .empty) ⟨valid,trivial,rfl⟩ typedLoop (ticks budget) fempty values
     (Nat.le_refl _) initialStore matched
 
 open Lean in
@@ -361,6 +361,154 @@ run_cmd do
       (``polyPreserved,``expression_type_sound), (``timeoutPreserved,``expression_type_sound),
       (``generalizedResult,``expression_type_sound), (``expression_type_sound,``evaluateSound),
       (``opapp_type_sound,``opAppSound), (``value_instantiation,``valueSubst)] do
+    let proof := (← getConstInfo consumer).value! (allowOpaque := true)
+    unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
+
+
+-- Constructors, conditionals and exceptions. The environment offers three
+-- predefined constructors under their source names.
+private def yesName := lit "True"
+private def nilName := lit "[]"
+private def failName := lit "Bind"
+private def dataValues : Env := ⟨values.v,
+  nsBind yesName (0,.typeStamp (lit "True") 0 1)
+    (nsBind nilName (0,.typeStamp (lit "[]") 1 0) (nsBind failName (0,.exnStamp 0) values.c))⟩
+private def dataTypes : TypeEnv := ⟨types.v,
+  nsBind yesName ([],[],Tbool_num)
+    (nsBind nilName ([lit "'a"],[],Tlist_num) (nsBind failName ([],[],Texn_num) types.c)),types.t⟩
+
+private def build (k : MLString) (es : List Expr) := Expr.con (some (.short k)) es
+private def truth := build yesName []
+private def empty := build nilName []
+private def fail := Expr.raise (build failName [])
+private def pair (a b : Expr) := Expr.con none [a,b]
+
+private inductive Seen where
+  | int (i : Int) | bool (b : Bool) | raised | wrong | other
+  deriving DecidableEq
+
+private def look (e : Expr) (clock := 9) : Seen × Nat :=
+  match evaluate (ticks clock) dataValues [e] with
+  | (s,.val [.lit (.int i)]) => (.int i,s.refs.length)
+  | (s,.val [v]) => (((asBool v).map Seen.bool).getD .other,s.refs.length)
+  | (s,.err (.raise (.con (some (.exnStamp 0)) []))) => (.raised,s.refs.length)
+  | (s,.err (.abort .typeError)) => (.wrong,s.refs.length)
+  | (s,_) => (.other,s.refs.length)
+
+-- The right component runs first. Its exception leaves the left one alone.
+#guard look (pair refOne fail) == (.raised,0)
+#guard look (pair fail refOne) == (.raised,1)
+-- A wrong arity or an unknown name is rejected before the arguments run.
+#guard look (build yesName [refOne]) == (.wrong,0)
+#guard look (build (lit "None") [refOne]) == (.wrong,0)
+-- Connectives skip the right operand, conditionals the other branch.
+#guard look (.log .either truth fail) == (.bool true,0)
+#guard look (.log .both truth fail) == (.raised,0)
+#guard look (.log .both (.log .both truth truth) truth) == (.bool true,0)
+#guard look (.ifE truth one fail) == (.int 1,0)
+-- Only the two Boolean constructors can be tested.
+#guard look (.ifE one one one) == (.wrong,0)
+#guard look (.log .both empty truth) == (.wrong,0)
+-- An exception in a function body ends the computation around the call.
+#guard look (.letE none (call (.fn x (.letE none refOne fail)) one) one) == (.raised,1)
+
+example (b : Bool) : asBool (E := Expr) (if b then yes else no) = some b := (asBoolEq _ b).mpr rfl
+
+private theorem dataValid : okEnv dataTypes := by
+  refine ⟨valid.1,?_,valid.2.2⟩
+  intro i p h
+  simp only [dataTypes,types,lookupBind,absent] at h
+  split at h
+  · cases h; simp
+  · split at h
+    · cases h; simp
+    · split at h <;> cases h
+      simp
+
+private theorem dataMatched : typeEnv Has initialCtors fempty dataValues dataTypes := by
+  obtain ⟨_,bools,exns,lists⟩ := initialGood
+  have a : typeCtor initialCtors (.short failName : Name) (0,Stamp.exnStamp 0) ([],[],Texn_num) := ⟨exns.1,rfl⟩
+  have b : typeCtor initialCtors (.short nilName : Name) (0,Stamp.typeStamp (lit "[]") 1 0)
+      ([lit "'a"],[],Tlist_num) := ⟨lists.1,rfl⟩
+  have c : typeCtor initialCtors (.short yesName : Name) (0,Stamp.typeStamp (lit "True") 0 1)
+      ([],[],Tbool_num) := ⟨bools.1,rfl⟩
+  exact ⟨⟨bindSub (bindSub (bindSub matched.1.1 a) b) c,bindSub (bindSub (bindSub matched.1.2 a) b) c⟩,matched.2⟩
+
+private theorem typedTruth {d} : Typed dataTypes d truth Tbool :=
+  .con (names := []) (args := []) (fields := []) (by simp) rfl .nil (by simp [dataTypes,lookupBind])
+
+private theorem typedFail {d t} (free : checkFree (numTvs d) [] t) : Typed dataTypes d fail t :=
+  .raise free (.con (names := []) (args := []) (fields := []) (by simp) rfl .nil
+    (by simp [dataTypes,lookupBind,show failName ≠ yesName by decide,show failName ≠ nilName by decide]))
+
+private theorem typedNil {d a} (free : checkFree (numTvs d) [] a) : Typed dataTypes d empty (Tlist a) :=
+  .con (names := [lit "'a"]) (args := [a]) (fields := []) (by simpa) rfl .nil
+    (by simp [dataTypes,lookupBind,show nilName ≠ yesName by decide])
+
+-- The allocation in the test survives the exception in the chosen branch.
+private def guarded := Expr.ifE (.letE none refOne truth) fail one
+
+private theorem typedGuarded : Typed dataTypes .empty guarded Tint :=
+  .ifE (.letE (.app (.cons (t := Tint) .lit .nil) ⟨_,rfl,rfl⟩ (by simp [Tref,Tint,checkFree])) typedTruth)
+    (typedFail (freeLit (.int 1))) .lit
+
+private def exnValue : Val := .con (some (.exnStamp 0)) []
+
+private theorem evalLet (i : Option MLString) (a b : Expr) (s : State Unit) (e : Env) :
+    evalOne (.letE i a b) s e = andThen (evalOne a s e) fun t v =>
+      evalOne b t {e with v := nsOptBind i v e.v} := by
+  rw [(unfoldClock s _ _).1,layer]
+  simp only [← evalFixed]
+  rcases evalOne a s e with ⟨_,_|_⟩ <;> rfl
+
+private theorem evalFn (i : MLString) (b : Expr) (s : State Unit) (e : Env) :
+    evalOne (.fn i b) s e = (s,.val (.closure e i b)) := by
+  rw [(unfoldClock s _ _).1,layer]
+
+private theorem names : nilName ≠ yesName ∧ failName ≠ yesName ∧ failName ≠ nilName := by decide
+
+private theorem guardedRun : evaluate machine dataValues [guarded] =
+    (polyResult.1,.err (.raise exnValue)) := by
+  simp [guarded,truth,fail,build,dataValues,values,machine,one,refOne,polyResult,exnValue,
+    evaluate,sequence,andThen,evalIf,evalRaise,evalCon,evalLet,evalLit,evalApp,dispatch,applyOp,doApp,alloc,
+    conCheck,buildConv,asBool,nsOptBind,nsEmpty,nsBind,resolve,search,names.2.1.symm,names.2.2.symm]
+
+private theorem exceptionPreserved :
+    ∃ m, StoreOK initialCtors polyResult.1.refs m ∧ Has 0 initialCtors m exnValue Texn := by
+  obtain ⟨m,hs,_,_,_,hv⟩ :=
+    expression_type_sound Unit initialCtors machine dataValues [guarded] (.err (.raise exnValue))
+      polyResult.1 dataTypes .empty [Tint] 0 fempty
+      ⟨guardedRun,dataValid,trivial,initialGood,rfl,dataMatched,initialStore,fun no => (no rfl).elim,
+        .cons typedGuarded .nil⟩
+  exact ⟨m,hs,hv⟩
+
+-- Constructor arguments may be generalized when all of them are values.
+private def both := pair empty ident
+private def bothTy := Ttup [Tlist (.db 0),generalized]
+
+private theorem constructorScheme :
+    ∃ m v, evaluate machine dataValues [both] = (machine,.val [v]) ∧ Has 1 initialCtors m v bothTy := by
+  have typed : Typed dataTypes (bindTvar 1 .empty) both bothTy :=
+    .tuple (.cons (typedNil (by simp [bindTvar,numTvs,checkFree]))
+      (.cons (.fn (by simp [bindTvar,numTvs,checkFree]) (localUse (by simp [lookupLocal]))) .nil))
+  have run : evaluate machine dataValues [both] =
+      (machine,.val [.con none [.con (some (.typeStamp (lit "[]") 1 0)) [],.closure dataValues x (useName x)]]) := by
+    simp [both,pair,empty,ident,build,dataValues,values,evaluate,sequence,andThen,evalCon,evalFn,
+      conCheck,buildConv,nsEmpty,nsBind,resolve,search,names.1.symm]
+  obtain ⟨m,_,_,_,_,hv⟩ :=
+    expression_type_sound Unit initialCtors machine dataValues [both] _ machine dataTypes .empty [bothTy] 1 fempty
+      ⟨run,dataValid,trivial,initialGood,rfl,dataMatched,initialStore,by
+        simp [Imp,every,both,pair,empty,build,ident,isValue],.cons typed .nil⟩
+  exact ⟨m,_,run,(show listRel (Has 1 initialCtors m) [_] [bothTy] from hv).1⟩
+
+example : ¬isValue (pair empty refOne) ∧ ¬isValue truth.raise := by simp [pair,refOne,isValue]
+
+open Lean in
+run_cmd do
+  for n in [``exceptionPreserved,``constructorScheme,``data_evaluate_log.holds,``data_type_con.holds] do
+    discard <| Statements.checkedAxioms n
+  for (consumer,law) in [(``exceptionPreserved,``expression_type_sound),
+      (``constructorScheme,``expression_type_sound),(``boolCanonical,``asBoolYes)] do
     let proof := (← getConstInfo consumer).value! (allowOpaque := true)
     unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
 

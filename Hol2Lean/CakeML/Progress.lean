@@ -1,4 +1,5 @@
 import Hol2Lean.CakeML.Calls
+import Hol2Lean.CakeML.Booleans
 import Hol2Lean.CakeML.ValueSubstitution
 
 namespace Hol2Lean.CakeML.Ref
@@ -22,19 +23,26 @@ theorem consEval (e : Expr) (es : List Expr) (s : State α) (env : Env) :
   simp only [evaluate,List.map_cons,sequence]
   rcases h : evalOne e s env with ⟨_,_ | _⟩ <;> rfl
 
-/-- No function entry along the evaluated syntax. Creating a closure is free. -/
+/-- No function entry or exception along the evaluated syntax.
+    Creating a closure is free. -/
 def quiet : Expr → Prop
   | .app op es => op ≠ .call ∧ ∀ e ∈ es, quiet e
+  | .raise _ => False
+  | .con _ es => ∀ e ∈ es, quiet e
+  | .log _ a b => quiet a ∧ quiet b
+  | .ifE a b e => quiet a ∧ quiet b ∧ quiet e
   | .letE _ e body => quiet e ∧ quiet body
   | .letrec _ body => quiet body
   | _ => True
 
-/-- A timeout preserves all effects up to the failed call. Both outcomes
-    preserve stamps and the FFI. Call-free syntax always returns at full clock. -/
+/-- A timeout or an exception preserves all effects up to that point. All
+    outcomes preserve stamps and the FFI. Quiet syntax returns at full clock. -/
 inductive Checked (c : Ctors) (m : StoreTypes) (s : State α) (q : Prop)
     (R : StoreTypes → A → Prop) (out : State α × Result A Val) : Prop where
   | success (f refs k v) : storeTypeExtension m f → StoreOK c refs f →
       out = ({s with refs,clock := k},.val v) → R f v → (q → k = s.clock) → Checked c m s q R out
+  | raised (f refs k v) : storeTypeExtension m f → StoreOK c refs f →
+      out = ({s with refs,clock := k},.err (.raise v)) → Has 0 c f v Texn → ¬q → Checked c m s q R out
   | timeout (f refs) : storeTypeExtension m f → StoreOK c refs f →
       out = ({s with refs,clock := 0},.err (.abort .timeout)) → ¬q → Checked c m s q R out
 
@@ -59,8 +67,13 @@ theorem sequenceSound {α : Type u} {s : State α} {es ts} (args : listRel (Safe
       case success j rs last vs later out rest hvs remain =>
         exact .success j rs last (v::vs) (trans ext later) out (by simp only [rest]; rfl)
           ⟨keep later hv,hvs⟩ (fun q => (remain (fun x hx => q x (.tail e hx))).trans (time (q e (.head _))))
+      case raised j rs last x later out rest hx nq =>
+        exact .raised j rs last x (trans ext later) out (by simp only [rest]; rfl) hx
+          (fun q => nq (fun x hx => q x (.tail e hx)))
       case timeout j rs later out rest nq =>
         exact .timeout j rs (trans ext later) out (by simp only [rest]; rfl) (fun q => nq (fun x hx => q x (.tail e hx)))
+    case raised f refs ticks x ext typed run hx nq =>
+      exact .raised f refs ticks x ext typed (by rw [run]; rfl) hx (fun q => nq (q e (.head _)))
     case timeout f refs ext typed run nq =>
       exact .timeout f refs ext typed (by rw [run]; rfl) (fun q => nq (q e (.head _)))
   case nil.nil => exact .success m s.refs s.clock [] (refl m) hs rfl trivial (fun _ => rfl)
@@ -72,8 +85,33 @@ theorem Checked.chain {q p : Prop} {f refs ticks} {R : StoreTypes → A → Prop
   match h with
   | .success j rs k v later typed run hv eq =>
     .success j rs k v (trans ext later) typed run hv (fun a => (eq (implies a)).trans (time a))
+  | .raised j rs k x later typed run hx no =>
+    .raised j rs k x (trans ext later) typed run hx (fun a => no (implies a))
   | .timeout j rs later typed run no =>
     .timeout j rs (trans ext later) typed run (fun a => no (implies a))
+
+/-- Run a checked computation, then continue from its result and store. -/
+theorem Checked.andThen {q p r : Prop} {R : StoreTypes → A → Prop} {Q : StoreTypes → B → Prop}
+    {out : State α × Result A Val} {next : State α → A → State α × Result B Val}
+    (h : Checked c m s p R out) (less : out.1.clock ≤ s.clock) (first : q → p) (second : q → r)
+    (tail : ∀ f (refs : Memory Val) k v, StoreOK c refs f → storeTypeExtension m f → k ≤ s.clock → R f v →
+      Checked c f {s with refs,clock := k} r Q (next {s with refs,clock := k} v)) :
+    Checked c m s q Q (andThen out next) := by
+  cases h
+  case success f refs k v ext typed run hv time =>
+    subst run
+    exact (tail f refs k v typed ext less hv).chain ext (fun a => time (first a)) second
+  case raised f refs k v ext typed run hv no =>
+    subst run
+    exact .raised f refs k v ext typed rfl hv (fun a => no (first a))
+  case timeout f refs ext typed run no =>
+    subst run
+    exact .timeout f refs ext typed rfl (fun a => no (first a))
+
+/-- Finish without touching the state. -/
+theorem Checked.pure {q : Prop} {R : StoreTypes → A → Prop} {v} (hs : StoreOK c s.refs m) (hv : R m v) :
+    Checked c m s q R (s,.val v) :=
+  .success m s.refs s.clock v (refl m) hs rfl hv (fun _ => rfl)
 
 def SoundAt.{u} (c : Ctors) (k : Nat) :=
   ∀ ⦃g d e t⦄, Base g d → Typed g d e t → Safe.{u} k 0 c g d e t

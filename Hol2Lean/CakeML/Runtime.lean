@@ -29,4 +29,89 @@ theorem writeRefEq (k : Nat) (v : V) (s : Memory V) :
   unfold writeRef assign
   cases CakeML.lookup k s <;> first | rfl | cases ‹Cell V› <;> simp [sameKind]
 
+/-- Constructor applications check the arity before running the arguments. -/
+def conCheck (e : Names (Nat × S)) : Option Name → Nat → Prop
+  | none, _ => True
+  | some k, n => match resolve e k with | none => False | some (m,_) => n = m
+
+instance (e : Names (Nat × S)) (k n) : Decidable (conCheck e k n) := by
+  unfold conCheck
+  split <;> first | infer_instance | split <;> infer_instance
+
+def buildConv (e : Names (Nat × Stamp)) (k : Option Name) (vs : List (Value E)) : Option (Value E) :=
+  match k with
+  | none => some (.con none vs)
+  | some k => (resolve e k).map fun p => .con (some p.2) vs
+
+def yes : Value E := .con (some (.typeStamp (Candle.lit "True") 0 1)) []
+def no : Value E := .con (some (.typeStamp (Candle.lit "False") 0 0)) []
+
+noncomputable def boolV (b : Prop) : Value E := Lib.cond b yes no
+
+/-- HOL4 compares values with the two Boolean constructors. Inspecting the
+    stamp gives the same answer without deciding equality of closures. -/
+def asBool : Value E → Option Bool
+  | .con (some (.typeStamp x 0 p)) [] =>
+    if x = Candle.lit "True" ∧ p = 1 then some true
+    else if x = Candle.lit "False" ∧ p = 0 then some false else none
+  | _ => none
+
+theorem asBoolYes : asBool (yes : Value E) = some true := by simp [yes,asBool]
+
+theorem asBoolNo : asBool (no : Value E) = some false := by simp [no,asBool]
+
+theorem asBoolEq (v : Value E) (b : Bool) : asBool v = some b ↔ v = if b then yes else no := by
+  constructor
+  · unfold asBool
+    split
+    · split
+      · rename_i h
+        rintro ⟨rfl⟩
+        simp [yes,h.1,h.2]
+      · split
+        · rename_i h
+          rintro ⟨rfl⟩
+          simp [no,h.1,h.2]
+        · nofun
+    · nofun
+  · rintro rfl
+    cases b
+    · exact asBoolNo
+    · exact asBoolYes
+
+/-- The Boolean that makes a connective evaluate its second operand. -/
+def LogOp.more : LogOp → Bool → Bool
+  | .both, b => b
+  | .either, b => !b
+
+inductive Branch (E V : Type) where
+  | exp (e : E)
+  | val (v : V)
+  deriving Inhabited
+
+def branchCase (b : Branch E V) (f : E → α) (g : V → α) :=
+  match b with | .exp e => f e | .val v => g v
+
+def doLog (op : LogOp) (v : Value E) (e : E) : Option (Branch E (Value E)) :=
+  (asBool v).map fun b => if op.more b then .exp e else .val v
+
+def doIf (v : Value E) (a b : A) : Option A := (asBool v).map fun t => if t then a else b
+
+theorem doLogEq (op : LogOp) (v : Value E) (e : E) : doLog op v e =
+    Lib.cond (op = .both ∧ v = boolV True ∨ op = .either ∧ v = boolV False) (some (.exp e))
+      (Lib.cond (op = .both ∧ v = boolV False ∨ op = .either ∧ v = boolV True) (some (.val v)) none) := by
+  have t := asBoolEq v true
+  have f := asBoolEq v false
+  simp only [ite_true,Bool.false_eq_true,ite_false] at t f
+  simp only [doLog,boolV,Lib.cond,ite_true,ite_false,← t,← f]
+  cases op <;> rcases asBool v with _|_|_ <;> simp [LogOp.more]
+
+theorem doIfEq (v : Value E) (a b : A) : doIf v a b =
+    Lib.cond (v = boolV True) (some a) (Lib.cond (v = boolV False) (some b) none) := by
+  have t := asBoolEq v true
+  have f := asBoolEq v false
+  simp only [ite_true,Bool.false_eq_true,ite_false] at t f
+  simp only [doIf,boolV,Lib.cond,ite_true,ite_false,← t,← f]
+  rcases asBool v with _|_|_ <;> simp
+
 end Hol2Lean.CakeML.Ref

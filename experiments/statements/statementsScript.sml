@@ -4,7 +4,7 @@
 Theory statements
 Ancestors
   typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
-  referenceFragment callFragment
+  referenceFragment callFragment dataFragment
 Libs
   preamble
 
@@ -198,3 +198,10 @@ val _ = export "callEvaluation"
 val _ = export "callSoundness"
   (("opapp_type_sound",DB.fetch "typeSound" "opapp_type_sound") ::
    map (fn n => (n, DB.fetch "callFragment" n)) ["value_instantiation","expression_type_sound"])
+
+fun data name facts = selected "dataFragment" name facts
+val _ = data "dataSyntax" ["data_expr_injective","data_expr_distinct","data_lop_distinct","data_is_value"]
+val _ = data "dataTyping" ["data_type_raise","data_type_con","data_type_tuple","data_type_log","data_type_if"]
+val _ = selected "semanticPrimitives" "dataRuntime"
+  (dataFacts "exp_or_val" @ ["Boolv_def","do_con_check_def","build_conv_def","do_log_def","do_if_def"])
+val _ = data "dataEvaluation" ["data_evaluate_raise","data_evaluate_con","data_evaluate_log","data_evaluate_if"]
