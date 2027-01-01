@@ -23,7 +23,7 @@ private theorem varSelf (s) : ∀ {e}, Diagonal e → h_ORDAV e s s = .eq
     rw [h_ORDAV, h.head]
     by_cases k : s = y <;> simp [cond, k, varSelf s h.tail]
 
-private theorem ordaSelf : ∀ t {e}, Diagonal e → h_ORDA e t t = .eq
+theorem ordaSelf : ∀ t {e}, Diagonal e → h_ORDA e t t = .eq
   | .Var .., _, d => by rw [h_ORDA]; exact varSelf _ d
   | .Const .., _, _ => by rw [h_ORDA]; exact termSelf _
   | .Comb f x, _, d => by

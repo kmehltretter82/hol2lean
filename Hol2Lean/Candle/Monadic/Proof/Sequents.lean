@@ -46,14 +46,14 @@ private theorem either {P : H_term → Prop} {x y} (p : Prop) (l : every P x) (r
     every P (Lib.cond p x y) := by
   by_cases h : p <;> simp only [Lib.cond, h, ite_true, ite_false] <;> assumption
 
-private theorem union {P} : ∀ l r, every P l → every P r → every P (h_TERM_UNION l r)
+theorem unionEvery {P} : ∀ l r, every P l → every P r → every P (h_TERM_UNION l r)
   | [], _, _, hr => by rw [h_TERM_UNION]; exact hr
   | _::_, [], hl, _ => by rw [h_TERM_UNION]; exact hl
   | a::l, b::r, hl, hr => by
     rw [h_TERM_UNION]
-    exact either _ (cons (hl a List.mem_cons_self) (union l r (tail hl) (tail hr)))
-      (either _ (cons (hl a List.mem_cons_self) (union l _ (tail hl) hr))
-        (cons (hr b List.mem_cons_self) (union _ r hl (tail hr))))
+    exact either _ (cons (hl a List.mem_cons_self) (unionEvery l r (tail hl) (tail hr)))
+      (either _ (cons (hl a List.mem_cons_self) (unionEvery l _ (tail hl) hr))
+        (cons (hr b List.mem_cons_self) (unionEvery _ r hl (tail hr))))
 termination_by l r => l.length + r.length
 
 private theorem remove {P} (x) : ∀ l, every P l → every P (h_TERM_REMOVE x l)
@@ -67,7 +67,7 @@ private theorem image {s} {f} (step : ∀ t, Valid s t → Valid s (f t)) :
   | [], h => by rw [h_TERM_IMAGE]; exact h
   | x::l, h => by
     rw [h_TERM_IMAGE]
-    exact union [f x] _ (cons (step x (h _ List.mem_cons_self)) (fun _ m => nomatch m))
+    exact unionEvery [f x] _ (cons (step x (h _ List.mem_cons_self)) (fun _ m => nomatch m))
       (image step l (tail h))
 
 def GoodEnv (s : Sig) (i : Env) :=
@@ -136,11 +136,11 @@ theorem sequentTyped {j t} (h : h_proves j t) : SequentTyped j t :=
        ⟨k.1,makeEq std ((body.abs x ha).comb (x := .var x _) ⟨.var ha,.var⟩) body,fun _ m => nomatch m⟩,
      fun c d l r _ k =>
        ⟨k.1.1, makeEq k.1.1.2.2 k.1.2.1 k.2.2.1,
-        union _ _ (remove d l k.1.2.2) (remove c r k.2.2.2)⟩,
+        unionEvery _ _ (remove d l k.1.2.2) (remove c r k.2.2.2)⟩,
      fun l r _ _ q thy k =>
        let eq := (alphaType k.2.2).trans (Typed.type k.2.1.2.1)
        ⟨k.1.1, Eq.mp (congrArg (Typed (readSig thy.1) (readTerm q)) eq) (parts k.1.2.1).2,
-         union l r k.1.2.2 k.2.1.2.2⟩,
+         unionEvery l r k.1.2.2 k.2.1.2.2⟩,
      fun _ l i thy k =>
        let step := substValid (s := thy.1) (i := i) k.1
        ⟨k.2.1,step _ k.2.2.1,image step l k.2.2.2⟩,
@@ -148,7 +148,7 @@ theorem sequentTyped {j t} (h : h_proves j t) : SequentTyped j t :=
        let step := instValid (s := thy.1) (i := i) k.2.1.2.2 k.1
        ⟨k.2.1,step _ k.2.2.1,image step l k.2.2.2⟩,
      fun l r _ _ _ _ _ k =>
-       ⟨k.1.1,applyEq k.1.1.2.2 k.1.2.1 k.2.1.2.1 k.2.2,union l r k.1.2.2 k.2.1.2.2⟩,
+       ⟨k.1.1,applyEq k.1.1.2.2 k.1.2.1 k.2.1.2.1 k.2.2,unionEvery l r k.1.2.2 k.2.1.2.2⟩,
      fun t thy k =>
        let ht := (readOk thy.1 t).mp k.2
        let body : Typed (readSig thy.1) (readTerm t) _ := ⟨ht,(ht.inspect (readStd k.1.2.2)).1⟩

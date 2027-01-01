@@ -1,0 +1,35 @@
+{
+  "cakeML": "b149d738c9e784fde5ade985097bc26ec3ee19e6",
+  "hol4": "b92a6db59ff2b41870fb3481adec0323bdb8803f",
+  "scriptSHA256": "508bf66f3453e4703004eccab4ae0d65c478488f261d11885e129676f74ab3bb",
+  "theory": "holKernelProof",
+  "articles": {
+    "holKernelRefl": [
+      "REFL_thm"
+    ],
+    "holKernelTrans": [
+      "TRANS_thm"
+    ],
+    "holKernelRules": [
+      "SYM_thm",
+      "PROVE_HYP_thm",
+      "ASSUME_thm",
+      "MK_COMB_thm",
+      "ABS_thm",
+      "BETA_thm",
+      "EQ_MP_thm",
+      "DEDUCT_ANTISYM_RULE_thm",
+      "ALPHA_THM_thm",
+      "INST_thm",
+      "INST_TYPE_thm"
+    ],
+    "holKernelUpdates": [
+      "new_type_thm",
+      "new_constant_thm",
+      "new_axiom_thm",
+      "new_specification_thm",
+      "new_basic_definition_thm",
+      "new_basic_type_definition_thm"
+    ]
+  }
+}

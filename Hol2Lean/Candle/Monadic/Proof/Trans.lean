@@ -4,29 +4,60 @@ namespace Hol2Lean.Candle.Monadic.Proof
 open Faithful Standard
 open Synth (H_term H_type h_typeof h_equation h_proves h_term_CASE)
 
-private abbrev Op := M H_hol_refs H_thm H_hol_exn
+abbrev Op := M H_hol_refs H_thm H_hol_exn
 
-private def Correct (c : Ctx) (op : Op) :=
-  ∀ s r s', op s = (r,s') → s' = s ∧ ∀ th, r = .success th → h_THM c th
+/-- Every run from s keeps the state, and a successful result is derivable. -/
+def Safe (c : Ctx) (s : H_hol_refs) (op : Op) :=
+  ∀ r s', op s = (r,s') → s' = s ∧ ∀ th, r = .success th → h_THM c th
+
+def Correct (c : Ctx) (op : Op) := ∀ s, Safe c s op
 
 private noncomputable def failure : Op := h_raise_Failure (lit "TRANS")
 
-private theorem failed {c} : Correct c failure :=
+theorem failedWith {c} (msg : MLString) : Correct c (h_raise_Failure msg) :=
   fun _ _ _ e => ⟨(congrArg Prod.snd e).symm,fun _ h =>
     nomatch (congrArg Prod.fst e).trans h⟩
 
-private theorem returned {c t} (ok : h_THM c t) : Correct c (stExReturn t) :=
+theorem returned {c t} (ok : h_THM c t) : Correct c (stExReturn t) :=
   fun _ _ _ e => ⟨(congrArg Prod.snd e).symm,fun _ h =>
     Exc.success.inj ((congrArg Prod.fst e).trans h) ▸ ok⟩
 
-private theorem guardOk {c op} {p : Prop} (yes : p → Correct c op) :
-    Correct c (cond p op failure) := by
+private theorem failed {c} : Correct c failure := failedWith _
+
+theorem guardOk {c op msg} {p : Prop} (yes : p → Correct c op) :
+    Correct c (cond p op (h_raise_Failure msg)) := by
   by_cases h : p
   · rw [cond, ite_eq_left h]; exact yes h
-  · rw [cond, ite_eq_right h]; exact failed
+  · rw [cond, ite_eq_right h]; exact failedWith _
+
+/-- Run a step with a known result, such as a type inspection. -/
+theorem Safe.step {c s} {m : M H_hol_refs α H_hol_exn} {a : α} {f : α → Op}
+    (run : m s = (.success a,s)) (rest : Safe c s (f a)) : Safe c s (stExBind m f) :=
+  fun r s' e => rest r s' ((bindSuccess (op := m) run f).symm.trans e)
+
+/-- Compose two operations. A failure of the first is the final result. -/
+theorem Safe.bind {c s} {op : Op} {f : H_thm → Op} (first : Safe c s op)
+    (rest : ∀ th, h_THM c th → Safe c s (f th)) : Safe c s (stExBind op f) := by
+  intro r s' run
+  match e : op s with
+  | (.success th,t) =>
+    obtain ⟨same,ok⟩ := first _ _ e
+    subst same
+    exact Safe.step e (rest th (ok th rfl)) r s' run
+  | (.failure x,t) =>
+    obtain ⟨same,_⟩ := first _ _ e
+    subst same
+    have stop := (by rw [stExBind, e] : stExBind op f t = (.failure x,t)).symm.trans run
+    exact ⟨(congrArg Prod.snd stop).symm,fun _ h => nomatch (congrArg Prod.fst stop).trans h⟩
+
+theorem Safe.choose {c s} {p : Prop} {yes no : Op} (ok : p → Safe c s yes)
+    (other : ¬p → Safe c s no) : Safe c s (cond p yes no) := by
+  by_cases h : p
+  · rw [cond, ite_eq_left h]; exact ok h
+  · rw [cond, ite_eq_right h]; exact other h
 
 /-- HOL4 compiles the "=" pattern to tests on the bytes of the name. -/
-private theorem matchName (s : List UInt8) (yes no : Op) :
+theorem matchName (s : List UInt8) (yes no : Op) :
     listCase s no (fun b t => cond (b = UInt8.ofNat (id (bit1 (bit2 (bit2 (bit2 (bit2 0)))))))
         (listCase t yes fun _ _ => no) no) =
     cond (MLString.implode s = lit "=") yes no := by

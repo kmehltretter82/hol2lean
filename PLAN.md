@@ -26,6 +26,20 @@ two theorems, matches their middle terms up to renaming and merges their
 hypotheses. Both proofs use the same generated state and derivability
 relation. This is the reason to try a whole proof program next.
 
+### Progress since the baseline
+
+| Milestone | Checked in Lean | Still open |
+| --- | --- | --- |
+| [1. Five operations](#1-run-a-proof-through-five-operations) | Done. The [consumer](Tests/CandleProof.lean) proves the exact result, the unchanged state and derivability from the contracts. | |
+| [2. Inference interface](#2-cover-the-inference-interface-and-finish-the-prefix) | 11 of 13 contracts, with [accepted and rejected inputs](Tests/CandleRules.lean) for the six newest. The entire theory is exported, and the report accounts for all 132 facts. | `INST`, `INST_TYPE` and 38 prefix statements |
+| [3. Sessions](#3-prove-preservation-for-complete-sessions) | | All six update contracts and the theorem about traces |
+
+The [coverage report](Tests/StatementCoverage.lean) now counts 44 proofs and
+93 open statements. The open count grew from 41 because it covers the whole
+theory. Both numbers include facts outside the milestones above, such as 47
+open statements that mostly concern the `Clash` exception. The CakeML pilot
+from milestone 5 can start now.
+
 ### Baseline at `eec649f`
 
 | What Lean checks | Current result | Target |
@@ -36,8 +50,8 @@ relation. This is the reason to try a whole proof program next.
 | [Theory-changing operations][updates] | 0 of 6 operation contracts certified | All six, with failure and success tests |
 | Proof programs | Individual calls tested | A general preservation theorem and a separate Lean consumer |
 
-The [coverage report](Tests/StatementCoverage.lean) counts **29 proofs** for
-the `holKernelProof` table. These comprise the 23 prefix proofs, four library
+At the baseline the coverage report counted **29 proofs** for the
+`holKernelProof` table. These comprise the 23 prefix proofs, four library
 equations and two operation theorems. The 41 open statements belong to the
 prefix alone. The six operations implement five kinds of context update.
 [Preservation of theory validity](Hol2Lean/Candle/Monadic/Proof/Extension.lean)

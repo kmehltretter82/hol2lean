@@ -37,12 +37,12 @@ private theorem cmpName (x y) : nameCompare x y = compareName x y := by
 
 private theorem orderNext (a b) : orderCase a .lt b .gt = next a b := by cases a <;> rfl
 
-private theorem typeRead (x y) : h_TYPE_CMP x y = compareType (readType x) (readType y) := by
+theorem typeRead (x y) : h_TYPE_CMP x y = compareType (readType x) (readType y) := by
   unfold h_TYPE_CMP toOrdering
   rw [ltType, ← typeInj, ← compareType_eq, typeLt]
   cases compareType (readType x) (readType y) <;> simp
 
-private theorem termRead (x y) : h_TERM_CMP x y = compareTerm (readTerm x) (readTerm y) := by
+theorem termRead (x y) : h_TERM_CMP x y = compareTerm (readTerm x) (readTerm y) := by
   unfold h_TERM_CMP toOrdering
   rw [ltTerm, ← readInj, ← compareTerm_eq, termLt]
   cases compareTerm (readTerm x) (readTerm y) <;> simp

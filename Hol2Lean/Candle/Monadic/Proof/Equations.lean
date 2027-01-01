@@ -24,7 +24,7 @@ theorem eqHead {c a x} (std : Synth.h_is_std_sig (sigOf c))
   exact congrArg eqTy (typeInj.mp ((congrArg domain f.type).trans
     (arg.type.symm.trans (readTypeof x).symm)))
 
-private theorem sameType {s x y} (eq : Valid s (h_equation x y)) : h_typeof x = h_typeof y :=
+theorem sameType {s x y} (eq : Valid s (h_equation x y)) : h_typeof x = h_typeof y :=
   typeInj.mp ((readTypeof x).trans ((parts eq).2.type.symm.trans (readTypeof y).symm))
 
 private theorem unionNil (l) : h_TERM_UNION l [] = l := by cases l <;> rw [h_TERM_UNION]

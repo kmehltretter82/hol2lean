@@ -156,11 +156,14 @@ theorem eqTerm {c x y} (std : Synth.h_is_std_sig (sigOf c))
   let ok : h_TERM c (.Comb (equals a) x) := ⟨eqOK std tx.2, hx, _, typed⟩
   ⟨ok, hy, h_bool_ty, Synth.Syntax.has_type_rules.2.2.1 a _ _ _ ⟨typed, yTyped⟩⟩
 
-private theorem safeRun {c x s} (hx : h_TERM c x) (hs : h_STATE c s) (y : H_term) :
-    h_safe_mk_eq x y s = (.success (Synth.h_equation x y), s) :=
-  let ht := (typeOfOk c s x ⟨hx,hs⟩).trans
+theorem typeRun {c x s} (hx : h_TERM c x) (hs : h_STATE c s) :
+    h_type_of x s = (.success (h_typeof x), s) :=
+  (typeOfOk c s x ⟨hx,hs⟩).trans
     (congrArg (fun a => (Exc.success a,s)) (termTypeOk c x ⟨hs.2.1,hx⟩).1)
-  bindSuccess (op := h_type_of x) ht
+
+theorem safeRun {c x s} (hx : h_TERM c x) (hs : h_STATE c s) (y : H_term) :
+    h_safe_mk_eq x y s = (.success (Synth.h_equation x y), s) :=
+  bindSuccess (op := h_type_of x) (typeRun hx hs)
     (fun a => stExReturn (H_term.Comb (.Comb (equals a) x) y))
 
 theorem safeMkEqOk (x y : H_term) (s : H_hol_refs) (r : Exc H_term H_hol_exn)

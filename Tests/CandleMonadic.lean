@@ -86,24 +86,37 @@ example (r : H_hol_refs) (n : MLString) (a : H_type) (t : H_term) :
 run_cmd do
   let p ← ofExcept Proof.plan
   let T ← ofExcept (p.symbols.table `Hol2Lean.Candle.Monadic.Proof.Table)
-  let all ← ofExcept (Proof.source.read T)
-  unless all.length == 65 && p.defs.length == 8 do throwError "changed holKernelProof slice"
+  let earlier ← ofExcept (Proof.source.read T)
+  let all ← ofExcept (Proof.complete.read T)
+  unless earlier.length == 65 && all.length == 132 && p.defs.length == 8 do
+    throwError "changed holKernelProof inventory"
+  for (n,s) in earlier do
+    unless all.lookup n == some s do throwError "changed prefix sequent {n}"
   let proved := Proof.proofList p |>.map Prod.fst
   for n in ["term_type", "type_of_thm", "type_of_has_type", "safe_mk_eq_thm"] do
     unless proved.contains n do throwError "expected a checked typing proof for {n}"
   for n in ["TERM", "THM", "type_cmp_thm", "term_cmp_thm", "orda_eq_ORDA",
-            "term_union_eq_TERM_UNION", "aconv_thm"] do
+            "term_union_eq_TERM_UNION", "term_remove_eq_TERM_REMOVE", "aconv_thm",
+            "TYPE", "THM_sequent_ok_syn"] do
     unless proved.contains n do throwError "expected a checked proof of {n}"
+  -- INST and INST_TYPE remain open. The report counts all 13 contracts.
+  for n in ["REFL", "TRANS", "SYM", "ASSUME", "PROVE_HYP", "MK_COMB", "ABS", "BETA",
+            "EQ_MP", "DEDUCT_ANTISYM_RULE", "ALPHA_THM"] do
+    let thm := n ++ "_thm"
+    unless proved.contains thm do throwError "expected a certified contract {thm}"
+    let d := `Hol2Lean.Candle.Monadic.Proof.Facts ++ thm.toName
+    for a in [d, d ++ `holds] do discard <| Statements.checkedAxioms a
   let target ← ofExcept (Proof.reflExport.read T)
   unless target == [("REFL_thm", Source.expected)] do
     throwError "expected the original Candle REFL_thm sequent"
   let trans ← ofExcept (Proof.transExport.read T)
   unless trans == [("TRANS_thm", Source.expectedTrans)] do
     throwError "expected the original Candle TRANS_thm sequent"
-  checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts (target ++ trans)
+  for (n,s) in target ++ trans do
+    unless all.lookup n == some s do throwError "changed standalone export {n}"
   for n in [``Proof.reflResult, ``Proof.reflDerivable, ``Proof.contextTheoryOk,
-            ``Proof.Facts.REFL_thm, ``Proof.Facts.REFL_thm.holds, ``Proof.transDerivable,
-            ``Proof.Facts.TRANS_thm, ``Proof.Facts.TRANS_thm.holds] do
+            ``Proof.transDerivable, ``Proof.Facts.THM_sequent_ok_syn.holds, ``Proof.Facts.TYPE.holds,
+            ``Proof.Facts.term_remove_eq_TERM_REMOVE.holds] do
     discard <| Statements.checkedAxioms n
   checkFacts `Hol2Lean.Candle.Monadic.Proof.Facts (all.filter fun (n,_) => proved.contains n)
   for (n,_) in all do

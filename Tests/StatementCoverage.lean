@@ -48,6 +48,31 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
       discard <| IO.ofExcept (provider.getObjVal? "mappings" >>= (·.getObjVal? n))
   IO.println s!"{key}: {generated.length} generated constants, {mappings.length} mappings, {proved.length} proofs, {pending} open"
 
+/-- Count each operation exactly once in the full theory. A statement
+    translation by itself never contributes to the proved operation count. -/
+private def operations (model : Json) : IO Json := do
+  let articles ← IO.ofExcept (model.getObjValAs? (List Json) "articles")
+  let some all := articles.find? (fun a =>
+    (a.getObjValAs? String "article").toOption == some "holKernelComplete")
+    | throw <| IO.userError "missing full holKernelProof coverage"
+  let proved := (← fields all "axiomsByFact").map Prod.fst
+  let pending ← IO.ofExcept (all.getObjValAs? (List String) "outstanding")
+  let manifest ← IO.ofExcept (Json.parse (← IO.FS.readFile "experiments/statements/kernel.json"))
+  let groups ← IO.ofExcept (manifest.getObjVal? "articles")
+  let names (g : String) := IO.ofExcept (groups.getObjValAs? (List String) g)
+  let rules := (← names "holKernelRefl") ++ (← names "holKernelTrans") ++ (← names "holKernelRules")
+  let updates ← names "holKernelUpdates"
+  unless rules.length == 13 && updates.length == 6 && (rules ++ updates).Nodup do
+    throw <| IO.userError "unexpected operation inventory"
+  let count (label : String) (group : List String) : IO (String × Json) := do
+    let yes := group.filter proved.contains
+    let todo := group.filter pending.contains
+    unless yes.length + todo.length == group.length do
+      throw <| IO.userError s!"unaccounted {label} contract"
+    IO.println s!"{label}: {yes.length} of {group.length} certified"
+    return (label, Json.mkObj [("proved",toJson yes),("outstanding",toJson todo)])
+  return Json.mkObj [← count "inferences" rules, ← count "updates" updates]
+
 run_cmd do
   let reports ← models.mapM fun (key,n) => do
     let .defnInfo d ← getConstInfo n | throwError "expected audit {n}"
@@ -55,7 +80,9 @@ run_cmd do
     pure (key, ← ofExcept (Json.parse s))
   let tables ← reports.mapM fun (_,m) => do pure (← IO.ofExcept (m.getObjValAs? String "table"), m)
   for (key,m) in reports do check key m tables
-  let result := Json.mkObj [("version", toJson 1), ("models", Json.mkObj reports)]
+  let some kernel := reports.lookup "holKernelProof" | throwError "missing kernel proof model"
+  let result := Json.mkObj [("version", toJson 1), ("models", Json.mkObj reports),
+    ("operations", ← operations kernel)]
   IO.FS.createDirAll ".replay"
   IO.FS.writeFile ".replay/statements.json" (result.pretty ++ "\n")
 
