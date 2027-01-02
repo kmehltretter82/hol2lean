@@ -45,6 +45,72 @@ theorem writeRefEq (k : Nat) (v : V) (s : Memory V) :
   unfold writeRef assign
   cases CakeML.lookup k s <;> first | rfl | cases ‹Cell V› <;> simp [sameKind]
 
+def writeArray (k : Nat) (vs : List V) (s : Memory V) :=
+  match CakeML.lookup k s with
+  | some (.array _) => some (s.set k (.array vs))
+  | _ => none
+
+theorem writeArrayEq (k : Nat) (vs : List V) (s : Memory V) :
+    writeArray k vs s = assign k (.array vs) s := by
+  unfold writeArray assign
+  cases CakeML.lookup k s <;> first | rfl | cases ‹Cell V› <;> simp [sameKind]
+
+def writeBytes (k : Nat) (ws : List Byte) (s : Memory V) :=
+  match CakeML.lookup k s with
+  | some (.bytes _) => some (s.set k (.bytes ws))
+  | _ => none
+
+theorem writeBytesEq (k : Nat) (ws : List Byte) (s : Memory V) :
+    writeBytes k ws s = assign k (.bytes ws) s := by
+  unfold writeBytes assign
+  cases CakeML.lookup k s <;> first | rfl | cases ‹Cell V› <;> simp [sameKind]
+
+def absInt (i : Int) : Int := Int.ofNat i.natAbs
+
+theorem absIntEq (i : Int) : absInt i = if i < 0 then -i else i := by
+  cases i <;> simp [absInt] <;> omega
+
+def strlen (s : MLString) : Nat := s.bytes.length
+def strcat (a b : MLString) : MLString := .implode (a.bytes ++ b.bytes)
+
+def splitP (p : A → Bool) : List A → List A × List A
+  | [] => ([],[])
+  | x::xs => if p x then ([],x::xs) else let r := splitP p xs; (x::r.1,r.2)
+
+noncomputable def splitProp (p : A → Prop) : List A → List A × List A
+  | [] => ([],[])
+  | x::xs => Lib.cond (p x) ([],x::xs) (x :: (splitProp p xs).1, (splitProp p xs).2)
+
+theorem splitPEq {p : A → Bool} {q : A → Prop} (h : ∀ x, p x = true ↔ q x) :
+    ∀ xs, splitP p xs = splitProp q xs
+  | [] => rfl
+  | x::xs => by
+    rw [splitP,splitProp]
+    by_cases hx : q x
+    · simp [Lib.cond,hx,(h x).mpr hx]
+    · have nf : p x = false := by cases e : p x <;> first | rfl | exact absurd ((h x).mp e) hx
+      simp [Lib.cond,hx,nf,splitPEq h xs]
+
+def scanEq (start stop : Nat) (c : UInt8) (s : MLString) : Nat :=
+  if stop ≤ start then stop
+  else start + (splitP (· == c) ((s.bytes.take stop).drop start)).1.length
+
+def scanNeq (start stop : Nat) (c : UInt8) (s : MLString) : Nat :=
+  if stop ≤ start then stop
+  else start + (splitP (· != c) ((s.bytes.take stop).drop start)).1.length
+
+def copyArray (src : List A × Int) (len : Int) (dst : Option (List A × Int)) : Option (List A) :=
+  if src.2 < 0 ∨ len < 0 ∨ src.1.length < (src.2 + len).natAbs then none
+  else
+    let copied := (src.1.drop src.2.natAbs).take len.natAbs
+    match dst with
+    | none => some copied
+    | some (ds, dstoff) =>
+      if dstoff < 0 ∨ ds.length < (dstoff + len).natAbs then none
+      else some (ds.take dstoff.natAbs ++ copied ++ ds.drop (dstoff + len).natAbs)
+
+def shiftSeq (k : Nat) (s : Nat → A) : Nat → A := fun i => s (i + k)
+
 /-- Constructor applications check the arity before running the arguments. -/
 def conCheck (e : Names (Nat × S)) : Option Name → Nat → Prop
   | none, _ => True

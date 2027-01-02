@@ -96,6 +96,33 @@ theorem iteInhabited {p : Prop} [Decidable p] {a b : Type} (x : Nonempty a) (y :
     Nonempty (if p then a else b) := by
   split <;> assumption
 
+/- Comparing several hundred names pairwise can take the kernel gigabytes.
+   Give each name a number below `m` and tick it off in a bit mask. -/
+def key (m : Nat) (cs : List Char) : Nat := cs.foldl (fun n c => (n * 257 + c.toNat) % m) 0
+
+def fresh : List Nat → Nat → Bool
+  | [], _ => true
+  | k :: ks, seen => !seen.testBit k && fresh ks (seen ||| 1 <<< k)
+
+theorem freshNodup : ∀ {ks seen}, fresh ks seen = true → ks.Nodup ∧ ∀ k ∈ ks, seen.testBit k = false
+  | [], _, _ => ⟨.nil, nofun⟩
+  | k :: ks, seen, h => by
+    simp only [fresh, Bool.and_eq_true, Bool.not_eq_true'] at h
+    obtain ⟨nd, out⟩ := freshNodup h.2
+    have bits (j) (mem : j ∈ ks) : seen.testBit j = false ∧ (1 <<< k).testBit j = false := by
+      simpa only [Nat.testBit_or, Bool.or_eq_false_iff] using out j mem
+    refine ⟨List.nodup_cons.mpr ⟨fun mem => ?_, nd⟩, fun j mem => ?_⟩
+    · have := (bits k mem).2
+      simp at this
+    · rcases List.mem_cons.mp mem with rfl | mem
+      · exact h.1
+      · exact (bits j mem).1
+
+theorem distinctNames (m : Nat) (names : List (List Char)) (h : fresh (names.map (key m)) 0 = true) :
+    (names.map String.ofList).Nodup :=
+  List.pairwise_map.mpr <| (List.pairwise_map.mp (freshNodup h).1).imp fun ne e =>
+    ne (congrArg (key m) (by simpa using congrArg String.toList e))
+
 /-- Define the type operators, one `Constant` for each symbol, and the table.
     The generated names are `ops`, `d0`, `c0`, `m0`, ..., `table`, `distinct`. -/
 def defineTable (s : Symbols) : CommandElabM Unit := do
@@ -142,19 +169,17 @@ def defineTable (s : Symbols) : CommandElabM Unit := do
       name := space ++ .mkSimple s!"m{k}", levelParams := [], value := T.lambda proof
       type := T.forallModel <| mkApp5 (mkConst ``Membership.mem [1, 1]) C (mkApp (mkConst ``List [1]) C)
         (mkApp (mkConst ``List.instMembership [1]) C) (T.ref `table) c })
-  -- The decision procedure needs a closed list. For a family, supply
-  -- the names independently of the model and check equality by rfl.
-  -- Keep long lists out of the generated parser input.
-  if T.model.isSome then
-    liftCoreM <| addDecl (.defnDecl {
-      name := space ++ `symbolNames, levelParams := []
-      type := mkApp (mkConst ``List [.zero]) (mkConst ``String)
-      value := toExpr (T.constants.map nameOf), hints := .abbrev, safety := .safe })
-  let (tab,names) := if T.model.isSome then ("(table model)","symbolNames") else ("table","_")
-  elaborateDeclarations #[s!"theorem distinct{T.interp.binders} : ({tab}.map Meaning.Constant.name).Nodup := by
-  have : ∀ l : List String, l = {tab}.map Meaning.Constant.name → decide l.Nodup = true → l.Nodup :=
-    fun _ _ h => of_decide_eq_true h
-  exact this {names} rfl (by decide +kernel)"]
+  -- No name has two meanings. Search for a modulus that separates the names.
+  let names := T.constants.map fun t => (nameOf t).toList
+  let some m := (List.range 1000).map (names.length ^ 2 + 1 + ·) |>.find? fun m => fresh (names.map (key m)) 0
+    | throwError "duplicate name in the symbol table"
+  let tableNames := mkApp4 (mkConst ``List.map [1, 0]) C (mkConst ``String)
+    (mkApp (mkConst ``Meaning.Constant.name) O) (T.ref `table)
+  liftCoreM <| addDecl (.thmDecl {
+    name := space ++ `distinct, levelParams := []
+    type := T.forallModel (mkApp2 (mkConst ``List.Nodup [0]) (mkConst ``String) tableNames)
+    value := T.lambda <| mkApp3 (mkConst ``distinctNames) (toExpr m) (toExpr names)
+      (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)) })
   if (← get).messages.hasErrors then throwError "the symbol table does not type-check"
   onlyStandardAxioms table
 

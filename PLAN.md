@@ -215,10 +215,59 @@ All 16 expression forms are now present. Lean certified HOL4's original
 `type_e_ind`, `type_e_cases` and `shape_type_sound`, alongside both conjuncts
 of `exp_type_sound` over the complete expression syntax.
 
-Next, extend the fragment toward the full expression language:
+**[Collections, strings and equality](experiments/statements/#collections-strings-and-equality) passed.**
+Lean certified HOL4's original `op_type_sound` for 35 operators, 31 of them
+new. The evaluation state now has the oracle for pointer equality.
 
-1. The remaining operators (`Op` currently covers only function application and the three reference operations).
-2. Estimate the cost of whole-program soundness once both conjuncts cover enough of the language.
+**[Arithmetic, comparisons and foreign calls](experiments/statements/#arithmetic-comparisons-and-foreign-calls) passed.**
+The operator type now has all 44 operators that CakeML can type, and both
+soundness theorems cover them. Floating-point results are unspecified.
+
+Next, prove soundness for declarations and whole programs, in the order given below.
+
+### Cost of whole-program soundness
+
+The target is [`semantics_type_sound`][typesound]. Its HOL4 proof is a short
+step from `decs_type_sound`, which covers all nine forms of declaration.
+The constants were counted by exporting both theorems with the definitions they
+rest on and comparing the result with the certified tables. The proof lines are
+those of every theorem named, directly or indirectly, in the HOL4 proof scripts.
+Theorems used only through the simplifier's default set are not counted.
+
+| | HOL4 theorems | HOL4 proof lines | Constants to define | Net Lean lines |
+| --- | ---: | ---: | ---: | ---: |
+| Expression soundness, done | 192 | 4,820 | | 10,147 |
+| Declarations and programs | 38 | 1,231 | 59 | 2,000 to 3,000 (estimate) |
+| CakeML's initial state | 2 | 70 | 3 | 200 to 300 (estimate) |
+| The 15 operators without a type | 0 | 0 | 43 | 1,000 to 1,500 (estimate) |
+
+The Lean lines of the first row are everything in `Hol2Lean/CakeML`: the store
+pilot, definitions, proofs and certificates, without tests. They come to 2.1 per
+line of HOL4 proof. At that rate, declarations and programs would take about 2,600
+lines. For comparison, the two operator batches took 1,825 and 1,762 net lines.
+The last estimate is the least certain.
+
+1. **Declarations.** Define the declaration type, the typing rules `type_d` and
+   `type_ds`, the clauses of `evaluate_decs` and the program invariant. Another 19
+   constants are certified in other tables and can be imported. Use a separate table
+   that imports the expression table, so that changes do not rebuild the
+   expression proofs.
+2. **Soundness of declarations.** Datatype definitions are the largest part,
+   since new constructors must extend the constructor typing without clashes.
+   Exceptions, modules and local declarations follow. Let-declarations reuse
+   `exp_type_sound` and `pat_type_sound`.
+3. **Programs.** Define HOL4's lazy lists and least upper bounds of output
+   traces for diverging programs. The proof itself does not use them. Then certify
+   `semantics_type_sound` and `prim_type_sound_invariants`. Together they apply to
+   any well-typed program started in CakeML's initial state.
+4. **Operators without a type.** Well-typed programs cannot contain them, so they
+   add no cases to the soundness proof. They are still needed for HOL4's exact
+   types. `Eval` runs declarations, which makes the expression
+   and declaration evaluators mutually recursive.
+
+Steps 1 to 3 give soundness for every well-typed program. Only step 4 makes
+the types of the statement the same as in HOL4. IEEE arithmetic, the
+parser and the compiler are separate projects and not needed for either.
 
 ### How to evaluate each milestone
 

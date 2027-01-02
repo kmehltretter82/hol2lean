@@ -1,0 +1,38 @@
+HOL4.ast.Aalloc	0:HOL4.ast.op
+HOL4.ast.AallocEmpty	0:HOL4.ast.op
+HOL4.ast.Alength	0:HOL4.ast.op
+HOL4.ast.Asub	0:HOL4.ast.op
+HOL4.ast.Aupdate	0:HOL4.ast.op
+HOL4.ast.Aw8ScanEq	0:HOL4.ast.op
+HOL4.ast.Aw8ScanNeq	0:HOL4.ast.op
+HOL4.ast.Aw8alloc	0:HOL4.ast.op
+HOL4.ast.Aw8length	0:HOL4.ast.op
+HOL4.ast.Aw8sub	0:HOL4.ast.op
+HOL4.ast.Aw8update	0:HOL4.ast.op
+HOL4.ast.ConfigGC	0:HOL4.ast.op
+HOL4.ast.CopyArrArr	0:HOL4.ast.op
+HOL4.ast.CopyArrVec	0:HOL4.ast.op
+HOL4.ast.CopyAw8Aw8	0:HOL4.ast.op
+HOL4.ast.CopyStrStr	0:HOL4.ast.op
+HOL4.ast.CopyVecArr	0:HOL4.ast.op
+HOL4.ast.CopyVecVec	0:HOL4.ast.op
+HOL4.ast.Equality	0:HOL4.ast.op
+HOL4.ast.Explode	0:HOL4.ast.op
+HOL4.ast.Implode	0:HOL4.ast.op
+HOL4.ast.ListAppend	0:HOL4.ast.op
+HOL4.ast.Opapp	0:HOL4.ast.op
+HOL4.ast.Opassign	0:HOL4.ast.op
+HOL4.ast.Opderef	0:HOL4.ast.op
+HOL4.ast.Opref	0:HOL4.ast.op
+HOL4.ast.PtrEq	0:HOL4.ast.op
+HOL4.ast.StrScanEq	0:HOL4.ast.op
+HOL4.ast.StrScanNeq	0:HOL4.ast.op
+HOL4.ast.Strcat	0:HOL4.ast.op
+HOL4.ast.Strlen	0:HOL4.ast.op
+HOL4.ast.Strsub	0:HOL4.ast.op
+HOL4.ast.VfromList	0:HOL4.ast.op
+HOL4.ast.Vlength	0:HOL4.ast.op
+HOL4.ast.Vsub	0:HOL4.ast.op
+HOL4.list.ALL_DISTINCT	'a 1:HOL4.list.list 0:bool 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list

@@ -43,9 +43,10 @@ private def proofs : List (String × String) := [
   rcases h : evalOne a s env with ⟨mid,v|err⟩ <;> first | rfl | exact (single _ _ _).symm"),
   ("ref_evaluate_app","intro s env op es ops
   have other : op ≠ .call := by rcases ops with rfl | rfl | rfl <;> nofun
+  have notPtrEq : op ≠ .ptrEq := by rcases ops with rfl | rfl | rfl <;> nofun
   rw [single,evalApp]
   rcases h : evaluate s env es.reverse with ⟨mid,vs|err⟩
-  · simp only [dispatch,other,ite_false,applyOp,pairCase,resultCase]
+  · simp only [dispatch,other,notPtrEq,ite_false,applyOp,pairCase,resultCase]
     rcases hr : doApp (mid.refs,mid.ffi) op vs.reverse with _|⟨⟨_,_⟩,_⟩ <;> rfl
   · rfl"),
   ("ref_evaluate_length","exact fun _ _ _ _ _ h => evalLength h"),

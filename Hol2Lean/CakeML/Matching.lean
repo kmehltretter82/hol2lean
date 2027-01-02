@@ -15,9 +15,21 @@ def the [Nonempty α] : Option α → α
 
 private instance (p : Prop) : Nonempty (Decidable p) := ⟨Classical.propDecidable p⟩
 
+/-- Deciding a noncomputable proposition via an opaque placeholder. Proofs
+    split on the underlying `Decidable` witness; executing it does not terminate. -/
+def checkProp (p : Prop) : Bool := @decide p (missing ())
+
+theorem checkPropIff (p : Prop) : checkProp p = true ↔ p := by
+  unfold checkProp
+  cases (missing () : Decidable p) <;> simp
+
+@[simp] theorem checkPropTrue : checkProp True = true := (checkPropIff True).mpr trivial
+@[simp] theorem checkPropFalse : checkProp False = false :=
+  Bool.eq_false_iff.mpr fun h => (checkPropIff False).mp h
+
 /-- Words are functions into Prop, so no program can compare them. Results
     about word patterns are proved, but running one does not terminate. -/
-private def compareWords (a b : Cart Prop ι) : Bool := @decide (a = b) (missing ())
+private def compareWords (a b : Cart Prop ι) : Bool := checkProp (a = b)
 
 def litSame : Literal → Literal → Prop
   | .int _, .int _ | .char _, .char _ | .str _, .str _ => True
@@ -154,5 +166,144 @@ def checkShapes (e : Names (Nat × Stamp)) (ss : List Shape) (vs : List (Value E
 
 instance (e : Names (Nat × Stamp)) (s) (v : Value E) : Decidable (checkShape e s v) :=
   inferInstanceAs (Decidable (_ = true))
+
+/-- The Subscript exception value raised by out-of-bounds operations. -/
+def subscriptExn : Value E := .con (some (.exnStamp 3)) []
+
+def listToV : List (Value E) → Value E
+  | [] => .con (some (.typeStamp (Candle.lit "[]") 1 0)) []
+  | v::vs => .con (some (.typeStamp (Candle.lit "::") 1 1)) [v, listToV vs]
+
+def toCharList : Value E → Option (List UInt8)
+  | .con (some tag) [] => if tag = .typeStamp (Candle.lit "[]") 1 0 then some [] else none
+  | .con (some tag) [.lit (.char c), v] =>
+    if tag = .typeStamp (Candle.lit "::") 1 1 then (toCharList v).map (c :: ·) else none
+  | _ => none
+
+def vsToString : List (Value E) → Option MLString
+  | [] => some (Candle.lit "")
+  | .lit (.str s) :: vs => (vsToString vs).map (strcat s)
+  | _ :: _ => none
+
+def ctorSameType : Option Stamp → Option Stamp → Prop
+  | none, none => True
+  | some a, some b => sameType a b
+  | _, _ => False
+
+instance : ∀ a b, Decidable (ctorSameType a b)
+  | none, none => isTrue trivial
+  | some a, some b => inferInstanceAs (Decidable (sameType a b))
+  | none, some _ | some _, none => isFalse id
+
+inductive EqResult where
+  | val (b : Prop)
+  | typeError
+  deriving Inhabited
+
+def eqResultCase (r : EqResult) (f : Prop → α) (err : α) : α :=
+  match r with | .val b => f b | .typeError => err
+
+mutual
+  noncomputable def doEq : Value E → Value E → EqResult
+    | .lit l1, .lit l2 => Lib.cond (litSame l1 l2) (.val (l1 = l2)) .typeError
+    | .loc b1 l1, .loc b2 l2 => Lib.cond (b1 ∧ b2) (.val (l1 = l2)) .typeError
+    | .con c1 vs1, .con c2 vs2 =>
+      Lib.cond (c1 = c2 ∧ vs1.length = vs2.length) (doEqList vs1 vs2)
+        (Lib.cond (ctorSameType c1 c2) (.val False) .typeError)
+    | .vector vs1, .vector vs2 =>
+      Lib.cond (vs1.length = vs2.length) (doEqList vs1 vs2) (.val False)
+    | .closure .., .closure .. | .closure .., .recclosure ..
+    | .recclosure .., .closure .. | .recclosure .., .recclosure .. => .val True
+    | .env _ (g1,i1), .env _ (g2,i2) => .val (g1 = g2 ∧ i1 = i2)
+    | _, _ => .typeError
+
+  noncomputable def doEqList : List (Value E) → List (Value E) → EqResult
+    | [], [] => .val True
+    | v1::vs1, v2::vs2 =>
+      match doEq v1 v2 with
+      | .val r => Lib.cond (¬r) (.val False) (doEqList vs1 vs2)
+      | .typeError => .typeError
+    | _, _ => .val False
+end
+
+mutual
+  def checkEq : Value E → Value E → Option Bool
+    | .lit l1, .lit l2 => litCompare l1 l2
+    | .loc b1 l1, .loc b2 l2 => if checkProp (b1 ∧ b2) then some (l1 == l2) else none
+    | .con c1 vs1, .con c2 vs2 =>
+      if c1 = c2 ∧ vs1.length = vs2.length then checkEqList vs1 vs2
+      else if ctorSameType c1 c2 then some false
+      else none
+    | .vector vs1, .vector vs2 =>
+      if vs1.length = vs2.length then checkEqList vs1 vs2 else some false
+    | .closure .., .closure .. | .closure .., .recclosure ..
+    | .recclosure .., .closure .. | .recclosure .., .recclosure .. => some true
+    | .env _ (g1,i1), .env _ (g2,i2) => some (g1 == g2 && i1 == i2)
+    | _, _ => none
+
+  def checkEqList : List (Value E) → List (Value E) → Option Bool
+    | [], [] => some true
+    | v1::vs1, v2::vs2 =>
+      match checkEq v1 v2 with
+      | none => none
+      | some false => some false
+      | some true => checkEqList vs1 vs2
+    | _, _ => some false
+end
+
+def ofOptBool : Option Bool → EqResult
+  | none => .typeError
+  | some b => .val (b = true)
+
+mutual
+  theorem checkEqSpec : ∀ v1 v2 : Value E, ofOptBool (checkEq v1 v2) = doEq v1 v2
+    | .lit l1, .lit l2 => by
+      rw [checkEq,doEq,litCompareEq]
+      by_cases h : l1 = l2
+      · subst h
+        have same : litSame l1 l1 := by cases l1 <;> trivial
+        simp [Lib.cond,same,ofOptBool]
+      · by_cases same : litSame l1 l2 <;> simp [Lib.cond,h,same,ofOptBool]
+    | .loc b1 l1, .loc b2 l2 => by
+      rw [checkEq,doEq]
+      by_cases h : b1 ∧ b2 <;> simp [Lib.cond,h,ofOptBool]
+    | .con c1 vs1, .con c2 vs2 => by
+      rw [checkEq,doEq]
+      by_cases h : c1 = c2 ∧ vs1.length = vs2.length
+      · simp only [h,Lib.cond]
+        exact checkEqListSpec vs1 vs2
+      · by_cases same : ctorSameType c1 c2 <;> simp [h,same,Lib.cond,ofOptBool]
+    | .vector vs1, .vector vs2 => by
+      rw [checkEq,doEq]
+      by_cases h : vs1.length = vs2.length
+      · simp only [h,Lib.cond]
+        exact checkEqListSpec vs1 vs2
+      · simp [h,Lib.cond,ofOptBool]
+    | .closure .., .closure .. | .closure .., .recclosure ..
+    | .recclosure .., .closure .. | .recclosure .., .recclosure .. => by
+      simp [checkEq,doEq,ofOptBool]
+    | .env _ (g1,i1), .env _ (g2,i2) => by
+      simp [checkEq,doEq,ofOptBool]
+    | .lit _, .con .. | .lit _, .closure .. | .lit _, .recclosure .. | .lit _, .loc .. | .lit _, .vector _ | .lit _, .env ..
+    | .con .., .lit _ | .con .., .closure .. | .con .., .recclosure .. | .con .., .loc .. | .con .., .vector _ | .con .., .env ..
+    | .closure .., .lit _ | .closure .., .con .. | .closure .., .loc .. | .closure .., .vector _ | .closure .., .env ..
+    | .recclosure .., .lit _ | .recclosure .., .con .. | .recclosure .., .loc .. | .recclosure .., .vector _ | .recclosure .., .env ..
+    | .loc .., .lit _ | .loc .., .con .. | .loc .., .closure .. | .loc .., .recclosure .. | .loc .., .vector _ | .loc .., .env ..
+    | .vector _, .lit _ | .vector _, .con .. | .vector _, .closure .. | .vector _, .recclosure .. | .vector _, .loc .. | .vector _, .env ..
+    | .env .., .lit _ | .env .., .con .. | .env .., .closure .. | .env .., .recclosure .. | .env .., .loc .. | .env .., .vector _ =>
+      rfl
+
+  theorem checkEqListSpec : ∀ vs1 vs2 : List (Value E), ofOptBool (checkEqList vs1 vs2) = doEqList vs1 vs2
+    | [], [] => by simp [checkEqList,doEqList,ofOptBool]
+    | v1::vs1, v2::vs2 => by
+      rw [checkEqList,doEqList,← checkEqSpec v1 v2]
+      cases checkEq v1 v2 with
+      | none => rfl
+      | some b =>
+        cases b
+        · simp [ofOptBool,Lib.cond]
+        · simpa [ofOptBool,Lib.cond] using checkEqListSpec vs1 vs2
+    | [], _::_ | _::_, [] => by simp [checkEqList,doEqList,ofOptBool]
+end
 
 end Hol2Lean.CakeML.Ref

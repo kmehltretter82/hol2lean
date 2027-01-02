@@ -161,30 +161,30 @@ private def soundness : List (String × String) := [
   ("exp_type_sound","constructor
   · rintro s env es r s' g d ts n m ⟨run,hg,hd,ok,z,he,hs,values,typed⟩
     cases evaluateSound (d := d) (n := n) ok ⟨hg,hd,z⟩ hs he values typed
-    case success f store ticks vs ext out eq vals _ =>
+    case success f s'' vs ext out nt ne eq vals _ =>
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
-      exact ⟨f,out,ext,rfl,rfl,vals⟩
-    case raised f store ticks v ext out eq hv _ =>
+      exact ⟨f,out,ext,nt,ne,vals⟩
+    case raised f s'' v ext out nt ne eq hv _ =>
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
-      exact ⟨f,out,ext,rfl,rfl,hv⟩
-    case timeout f store ext out eq _ =>
+      exact ⟨f,out,ext,nt,ne,hv⟩
+    case stopped f s'' a ext out nt ne fine eq _ =>
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj (run.symm.trans eq)
-      exact ⟨f,out,ext,rfl,rfl,trivial⟩
+      exact ⟨f,out,ext,nt,ne,by cases a <;> first | trivial | exact (fine rfl).elim⟩
   · rintro s env v rows x r s' g d a t n m ⟨run,hg,hd,ok,z,he,hs,hv,hx,typed⟩
     unfold evaluateMatch at run
     cases evaluateMatchSound (d := d) ok ⟨hg,hd,z⟩ hs he hv hx typed
-    case success f store ticks w ext out eq hw _ =>
+    case success f s'' w ext out nt ne eq hw _ =>
       rw [eq] at run
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj run
-      exact ⟨f,out,ext,rfl,rfl,more hw⟩
-    case raised f store ticks w ext out eq hw _ =>
+      exact ⟨f,out,ext,nt,ne,more hw⟩
+    case raised f s'' w ext out nt ne eq hw _ =>
       rw [eq] at run
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj run
-      exact ⟨f,out,ext,rfl,rfl,hw⟩
-    case timeout f store ext out eq _ =>
+      exact ⟨f,out,ext,nt,ne,hw⟩
+    case stopped f s'' a ext out nt ne fine eq _ =>
       rw [eq] at run
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj run
-      exact ⟨f,out,ext,rfl,rfl,trivial⟩")]
+      exact ⟨f,out,ext,nt,ne,by cases a <;> first | trivial | exact (fine rfl).elim⟩")]
 
 set_option linter.all false in
 set_option Elab.async false in

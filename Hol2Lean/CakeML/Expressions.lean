@@ -1,4 +1,4 @@
-import Hol2Lean.CakeML.Shapes
+import Hol2Lean.CakeML.Operators
 
 /- CakeML references, higher-order functions, constructors, conditionals,
    exceptions and pattern matching. Variables use the general instantiation rule, including
@@ -9,6 +9,15 @@ open Classical
 
 inductive Op where
   | alloc | read | write | call
+  | listAppend
+  | vfromList | vsub | vlength | copyVecVec
+  | aalloc | aallocEmpty | asub | alength | aupdate | copyVecArr | copyArrVec | copyArrArr
+  | implode | explode | strsub | strlen | strcat | copyStrStr | strScanEq | strScanNeq
+  | aw8alloc | aw8sub | aw8length | aw8update | copyAw8Aw8 | aw8ScanEq | aw8ScanNeq
+  | configGC | equality | ptrEq
+  | arith (a : Arith) (p : Prim) | convert (p q : Prim) | test (o : Test) (p : Prim) | polyCompare
+  | ffi (name : MLString)
+  | aw8subBit | aw8updateBit | copyStrAw8 | copyAw8Str
   deriving Inhabited, DecidableEq
 
 inductive LogOp where
@@ -48,6 +57,43 @@ def typeOp : Op → List Ty → Ty → Prop
   | .alloc, ts, t => ∃ a, ts = [a] ∧ t = Tref a
   | .read, ts, t => ts = [Tref t]
   | .write, ts, t => ∃ a, ts = [Tref a,a] ∧ t = Ttup []
+  | .equality, ts, t | .ptrEq, ts, t => ∃ a, ts = [a,a] ∧ t = Tbool
+  | .listAppend, ts, t => ∃ a, ts = [Tlist a,Tlist a] ∧ t = Tlist a
+  | .vfromList, ts, t => ∃ a, ts = [Tlist a] ∧ t = Tvector a
+  | .vsub, ts, t => ts = [Tvector t,Tint]
+  | .vlength, ts, t => ∃ a, ts = [Tvector a] ∧ t = Tint
+  | .copyVecVec, ts, t => ∃ a, ts = [Tvector a,Tint,Tint] ∧ t = Tvector a
+  | .aalloc, ts, t => ∃ a, ts = [Tint,a] ∧ t = Tarray a
+  | .aallocEmpty, ts, t => ts = [Ttup []] ∧ ∃ a, t = Tarray a
+  | .asub, ts, t => ts = [Tarray t,Tint]
+  | .alength, ts, t => ∃ a, ts = [Tarray a] ∧ t = Tint
+  | .aupdate, ts, t => ∃ a, ts = [Tarray a,Tint,a] ∧ t = Ttup []
+  | .copyVecArr, ts, t => ∃ a, ts = [Tvector a,Tint,Tint,Tarray a,Tint] ∧ t = Ttup []
+  | .copyArrVec, ts, t => ∃ a, ts = [Tarray a,Tint,Tint] ∧ t = Tvector a
+  | .copyArrArr, ts, t => ∃ a, ts = [Tarray a,Tint,Tint,Tarray a,Tint] ∧ t = Ttup []
+  | .implode, ts, t => ts = [Tlist Tchar] ∧ t = Tstring
+  | .explode, ts, t => ts = [Tstring] ∧ t = Tlist Tchar
+  | .strsub, ts, t => ts = [Tstring,Tint] ∧ t = Tchar
+  | .strlen, ts, t => ts = [Tstring] ∧ t = Tint
+  | .strcat, ts, t => ts = [Tlist Tstring] ∧ t = Tstring
+  | .copyStrStr, ts, t => ts = [Tstring,Tint,Tint] ∧ t = Tstring
+  | .strScanEq, ts, t | .strScanNeq, ts, t => ts = [Tint,Tint,Tchar,Tstring] ∧ t = Tint
+  | .aw8alloc, ts, t => ts = [Tint,Tword8] ∧ t = Tword8array
+  | .aw8sub, ts, t => ts = [Tword8array,Tint] ∧ t = Tword8
+  | .aw8length, ts, t => ts = [Tword8array] ∧ t = Tint
+  | .aw8update, ts, t => ts = [Tword8array,Tint,Tword8] ∧ t = Ttup []
+  | .copyAw8Aw8, ts, t => ts = [Tword8array,Tint,Tint,Tword8array,Tint] ∧ t = Ttup []
+  | .aw8ScanEq, ts, t | .aw8ScanNeq, ts, t => ts = [Tint,Tint,Tword8,Tword8array] ∧ t = Tint
+  | .configGC, ts, t => ts = [Tint,Tint] ∧ t = Ttup []
+  | .arith a p, ts, t => (∀ u ∈ ts, u = primType p) ∧ t = primType p ∧ arity? a p = some ts.length
+  | .convert p q, ts, t => ts = [primType p] ∧ t = primType q ∧ convertible p q
+  | .test o p, ts, t => ts = [primType p,primType p] ∧ t = Tbool ∧ testable o p
+  | .polyCompare, ts, t => ∃ a, ts = [a,a] ∧ t = Tint
+  | .ffi _, ts, t => ts = [Tstring,Tword8array] ∧ t = Ttup []
+  | .aw8subBit, ts, t => ts = [Tword8array,Tint] ∧ t = Tbool
+  | .aw8updateBit, ts, t => ts = [Tword8array,Tint,Tbool] ∧ t = Ttup []
+  | .copyStrAw8, ts, t => ts = [Tstring,Tint,Tint,Tword8array,Tint] ∧ t = Ttup []
+  | .copyAw8Str, ts, t => ts = [Tword8array,Tint,Tint] ∧ t = Tstring
 
 def shift (skip inc : Nat) : Ty → Ty
   | .var x => .var x

@@ -1,0 +1,95 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.Aalloc	0:HOL4.ast.op
+HOL4.ast.AallocEmpty	0:HOL4.ast.op
+HOL4.ast.Absolute	0:HOL4.ast.arith
+HOL4.ast.Add	0:HOL4.ast.arith
+HOL4.ast.Alength	0:HOL4.ast.op
+HOL4.ast.AltCompare	0:HOL4.ast.opb 0:HOL4.ast.test 2:->
+HOL4.ast.And	0:HOL4.ast.arith
+HOL4.ast.Arith	0:HOL4.ast.arith 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.Asr	0:HOL4.ast.shift
+HOL4.ast.Asub	0:HOL4.ast.op
+HOL4.ast.Aupdate	0:HOL4.ast.op
+HOL4.ast.Aw8ScanEq	0:HOL4.ast.op
+HOL4.ast.Aw8ScanNeq	0:HOL4.ast.op
+HOL4.ast.Aw8alloc	0:HOL4.ast.op
+HOL4.ast.Aw8length	0:HOL4.ast.op
+HOL4.ast.Aw8sub	0:HOL4.ast.op
+HOL4.ast.Aw8subBit	0:HOL4.ast.op
+HOL4.ast.Aw8update	0:HOL4.ast.op
+HOL4.ast.Aw8updateBit	0:HOL4.ast.op
+HOL4.ast.BoolT	0:HOL4.ast.prim_type
+HOL4.ast.CharT	0:HOL4.ast.prim_type
+HOL4.ast.Compare	0:HOL4.ast.opb 0:HOL4.ast.test 2:->
+HOL4.ast.ConfigGC	0:HOL4.ast.op
+HOL4.ast.CopyArrArr	0:HOL4.ast.op
+HOL4.ast.CopyArrVec	0:HOL4.ast.op
+HOL4.ast.CopyAw8Aw8	0:HOL4.ast.op
+HOL4.ast.CopyAw8Str	0:HOL4.ast.op
+HOL4.ast.CopyStrAw8	0:HOL4.ast.op
+HOL4.ast.CopyStrStr	0:HOL4.ast.op
+HOL4.ast.CopyVecArr	0:HOL4.ast.op
+HOL4.ast.CopyVecVec	0:HOL4.ast.op
+HOL4.ast.Div	0:HOL4.ast.div_round 0:HOL4.ast.arith 2:->
+HOL4.ast.Equal	0:HOL4.ast.test
+HOL4.ast.Equality	0:HOL4.ast.op
+HOL4.ast.Explode	0:HOL4.ast.op
+HOL4.ast.FFI	0:HOL4.mlstring.mlstring 0:HOL4.ast.op 2:->
+HOL4.ast.FMA	0:HOL4.ast.arith
+HOL4.ast.Float64T	0:HOL4.ast.prim_type
+HOL4.ast.FromTo	0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.Geq	0:HOL4.ast.opb
+HOL4.ast.Gt	0:HOL4.ast.opb
+HOL4.ast.Implode	0:HOL4.ast.op
+HOL4.ast.IntT	0:HOL4.ast.prim_type
+HOL4.ast.Leq	0:HOL4.ast.opb
+HOL4.ast.ListAppend	0:HOL4.ast.op
+HOL4.ast.Lsl	0:HOL4.ast.shift
+HOL4.ast.Lsr	0:HOL4.ast.shift
+HOL4.ast.Lt	0:HOL4.ast.opb
+HOL4.ast.Mod	0:HOL4.ast.div_round 0:HOL4.ast.arith 2:->
+HOL4.ast.Mul	0:HOL4.ast.arith
+HOL4.ast.Neg	0:HOL4.ast.arith
+HOL4.ast.Not	0:HOL4.ast.arith
+HOL4.ast.Opapp	0:HOL4.ast.op
+HOL4.ast.Opassign	0:HOL4.ast.op
+HOL4.ast.Opderef	0:HOL4.ast.op
+HOL4.ast.Opref	0:HOL4.ast.op
+HOL4.ast.Or	0:HOL4.ast.arith
+HOL4.ast.PolyCompare	0:HOL4.ast.op
+HOL4.ast.PtrEq	0:HOL4.ast.op
+HOL4.ast.Ror	0:HOL4.ast.shift
+HOL4.ast.RoundDown	0:HOL4.ast.div_round
+HOL4.ast.Shift	0:HOL4.ast.shift 0:HOL4.ast.arith 2:->
+HOL4.ast.Sqrt	0:HOL4.ast.arith
+HOL4.ast.StrScanEq	0:HOL4.ast.op
+HOL4.ast.StrScanNeq	0:HOL4.ast.op
+HOL4.ast.StrT	0:HOL4.ast.prim_type
+HOL4.ast.Strcat	0:HOL4.ast.op
+HOL4.ast.Strlen	0:HOL4.ast.op
+HOL4.ast.Strsub	0:HOL4.ast.op
+HOL4.ast.Sub	0:HOL4.ast.arith
+HOL4.ast.Test	0:HOL4.ast.test 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.TowardsZero	0:HOL4.ast.div_round
+HOL4.ast.VfromList	0:HOL4.ast.op
+HOL4.ast.Vlength	0:HOL4.ast.op
+HOL4.ast.Vsub	0:HOL4.ast.op
+HOL4.ast.W64	0:HOL4.ast.word_size
+HOL4.ast.W8	0:HOL4.ast.word_size
+HOL4.ast.WordT	0:HOL4.ast.word_size 0:HOL4.ast.prim_type 2:->
+HOL4.ast.Xor	0:HOL4.ast.arith
+HOL4.ast.arith_CASE	0:HOL4.ast.arith 'a 'a 'a 0:HOL4.ast.div_round 'a 2:-> 0:HOL4.ast.div_round 'a 2:-> 'a 'a 'a 'a 'a 'a 'a 'a 0:HOL4.ast.shift 'a 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.div_round_CASE	0:HOL4.ast.div_round 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.ast.opb_CASE	0:HOL4.ast.opb 'a 'a 'a 'a 'a 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.prim_type_CASE	0:HOL4.ast.prim_type 'a 'a 'a 'a 0:HOL4.ast.word_size 'a 2:-> 'a 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.shift_CASE	0:HOL4.ast.shift 'a 'a 'a 'a 'a 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.word_size_CASE	0:HOL4.ast.word_size 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.list.ALL_DISTINCT	'a 1:HOL4.list.list 0:bool 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->

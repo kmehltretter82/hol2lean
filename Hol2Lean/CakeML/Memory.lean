@@ -7,7 +7,9 @@ open Candle Candle.Faithful Classical
 
 -- HOL4's word8 is a Boolean vector indexed by three doublings of one.
 abbrev Twice (α : Type) := Sum α α
-abbrev Cart (α ι : Type) := ι → α
+-- An infinite index type counts as a single element, as in HOL4.
+abbrev Index (ι : Type) := Quot fun _ _ : ι => ¬Lib.finite fun _ : ι => True
+abbrev Cart (α ι : Type) := Index ι → α
 abbrev Byte := Cart Prop (Twice (Twice (Twice Unit)))
 
 inductive ThunkMode where

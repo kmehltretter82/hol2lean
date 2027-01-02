@@ -1,0 +1,69 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.BIT1	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.BIT2	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.ZERO	0:HOL4.num.num
+HOL4.ast.Absolute	0:HOL4.ast.arith
+HOL4.ast.Add	0:HOL4.ast.arith
+HOL4.ast.AltCompare	0:HOL4.ast.opb 0:HOL4.ast.test 2:->
+HOL4.ast.And	0:HOL4.ast.arith
+HOL4.ast.Arith	0:HOL4.ast.arith 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.Asr	0:HOL4.ast.shift
+HOL4.ast.Aw8subBit	0:HOL4.ast.op
+HOL4.ast.Aw8updateBit	0:HOL4.ast.op
+HOL4.ast.BoolT	0:HOL4.ast.prim_type
+HOL4.ast.CharT	0:HOL4.ast.prim_type
+HOL4.ast.Compare	0:HOL4.ast.opb 0:HOL4.ast.test 2:->
+HOL4.ast.CopyAw8Str	0:HOL4.ast.op
+HOL4.ast.CopyStrAw8	0:HOL4.ast.op
+HOL4.ast.Div	0:HOL4.ast.div_round 0:HOL4.ast.arith 2:->
+HOL4.ast.Equal	0:HOL4.ast.test
+HOL4.ast.FFI	0:HOL4.mlstring.mlstring 0:HOL4.ast.op 2:->
+HOL4.ast.FMA	0:HOL4.ast.arith
+HOL4.ast.Float64T	0:HOL4.ast.prim_type
+HOL4.ast.FromTo	0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.IntT	0:HOL4.ast.prim_type
+HOL4.ast.Lsl	0:HOL4.ast.shift
+HOL4.ast.Lsr	0:HOL4.ast.shift
+HOL4.ast.Mod	0:HOL4.ast.div_round 0:HOL4.ast.arith 2:->
+HOL4.ast.Mul	0:HOL4.ast.arith
+HOL4.ast.Neg	0:HOL4.ast.arith
+HOL4.ast.Not	0:HOL4.ast.arith
+HOL4.ast.Or	0:HOL4.ast.arith
+HOL4.ast.PolyCompare	0:HOL4.ast.op
+HOL4.ast.Ror	0:HOL4.ast.shift
+HOL4.ast.RoundDown	0:HOL4.ast.div_round
+HOL4.ast.Shift	0:HOL4.ast.shift 0:HOL4.ast.arith 2:->
+HOL4.ast.Sqrt	0:HOL4.ast.arith
+HOL4.ast.StrT	0:HOL4.ast.prim_type
+HOL4.ast.Sub	0:HOL4.ast.arith
+HOL4.ast.Test	0:HOL4.ast.test 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.TowardsZero	0:HOL4.ast.div_round
+HOL4.ast.W64	0:HOL4.ast.word_size
+HOL4.ast.W8	0:HOL4.ast.word_size
+HOL4.ast.WordT	0:HOL4.ast.word_size 0:HOL4.ast.prim_type 2:->
+HOL4.ast.Xor	0:HOL4.ast.arith
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.IN	'a 'a 0:bool 2:-> 0:bool 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.LIST_TO_SET	'a 1:HOL4.list.list 'a 0:bool 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.typeSystem.Tbool	0:HOL4.typeSystem.t
+HOL4.typeSystem.Tint	0:HOL4.typeSystem.t
+HOL4.typeSystem.Tstring	0:HOL4.typeSystem.t
+HOL4.typeSystem.Ttup	0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.typeSystem.t 2:->
+HOL4.typeSystem.Tword8array	0:HOL4.typeSystem.t
+HOL4.typeSystem.supported_arith	0:HOL4.ast.arith 0:HOL4.ast.prim_type 0:HOL4.num.num 1:HOL4.option.option 2:-> 2:->
+HOL4.typeSystem.supported_conversion	0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 0:bool 2:-> 2:->
+HOL4.typeSystem.supported_test	0:HOL4.ast.test 0:HOL4.ast.prim_type 0:bool 2:-> 2:->
+HOL4.typeSystem.t_of	0:HOL4.ast.prim_type 0:HOL4.typeSystem.t 2:->
+HOL4.typeSystem.type_op	0:HOL4.ast.op 0:HOL4.typeSystem.t 1:HOL4.list.list 0:HOL4.typeSystem.t 0:bool 2:-> 2:-> 2:->
+Unwanted.id	0:HOL4.num.num 0:HOL4.num.num 2:->

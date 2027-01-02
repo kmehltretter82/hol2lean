@@ -7,24 +7,24 @@ variable {g : TypeEnv} {d : Context} {c : Ctors} {m : StoreTypes} {env : Env} {s
 
 variable {k n : Nat}
 
-theorem safeApp {es ts op t} (ok : ctOK c) (ih : ∀ l < k, SoundAt.{u} c l)
+theorem safeApp {es ts op t} (ok : good c) (ih : ∀ l < k, SoundAt.{u} c l)
     (args : listRel (Safe.{u} k 0 c g d) es ts) (hop : typeOp op ts t) (free : checkFree 0 [] t) :
     Safe.{u} k 0 c g d (.app op es) t := by
   intro α s m env le hs he
   rw [evalApp,quiet]
   cases sequenceSound (revRel args) le hs he
-  case success f refs ticks vs ext typed run values time =>
+  case success f s' vs ext typed nt ne run values time =>
     have lt := listClock s env es.reverse
     rw [run] at lt ⊢
     have ordered := revRel values
     rw [List.reverse_reverse] at ordered
-    have call := dispatchSound (s := {s with refs,clock := ticks}) ok ih (Nat.le_trans lt le) typed hop free ordered
-    exact Checked.chain call ext (fun h => time (fun e he => h.2 _ (List.mem_reverse.mp he))) And.left
-  case raised f refs ticks x ext typed run hx no =>
-    exact .raised f refs ticks x ext typed (by rw [run]; rfl) hx
+    have call := dispatchSound (s := s') ok ih (Nat.le_trans lt le) typed hop free ordered
+    exact Checked.chain call ext nt ne (fun h => time (fun e he => h.2 _ (List.mem_reverse.mp he))) And.left
+  case raised f s' x ext typed nt ne run hx no =>
+    exact .raised f s' x ext typed nt ne (by rw [run]; rfl) hx
       (fun h => no (fun e he => h.2 _ (List.mem_reverse.mp he)))
-  case timeout f refs ext typed run no =>
-    exact .timeout f refs ext typed (by rw [run]; rfl)
+  case stopped f s' a ext typed nt ne fine run no =>
+    exact .stopped f s' a ext typed nt ne fine (by rw [run]; rfl)
       (fun h => no (fun e he => h.2 _ (List.mem_reverse.mp he)))
 
 theorem safeCon {q es ts t} (args : listRel (Safe.{u} k n c g d) es ts) (build : Builds n c g q ts t) :
@@ -35,7 +35,7 @@ theorem safeCon {q es ts t} (args : listRel (Safe.{u} k n c g d) es ts) (build :
   simp only [size.1,ite_true]
   refine (sequenceSound (revRel args) le hs he).andThen (listClock s env es.reverse)
     (r := True) (fun h e he => h e (List.mem_reverse.mp he)) (fun _ => trivial) ?_
-  intro f refs ticks (vs : List Val) typed _ _ values
+  intro f s' (vs : List Val) typed _ _ values
   have ordered := revRel values
   rw [List.reverse_reverse] at ordered
   obtain ⟨v,run,hv⟩ : ∃ v : Val, buildConv env.c q vs.reverse = some v ∧ Has n c f v t := size.2 ordered
@@ -47,19 +47,19 @@ theorem safeRaise {e t} (body : Safe.{u} k 0 c g d e Texn) : Safe.{u} k n c g d 
   intro α s m env le hs he
   rw [evalRaise,quiet]
   refine (body s m env le hs he).andThen (r := False) (unfoldClock s e env).2 False.elim id ?_
-  exact fun f refs ticks v typed _ _ hv => .raised f refs ticks v (refl f) typed rfl hv id
+  exact fun f s' v typed _ _ hv => .raised f s' v (refl f) typed rfl rfl rfl hv id
 
 theorem safeLog {op a b} (ok : good c) (left : Safe.{u} k 0 c g d a Tbool)
     (right : Safe.{u} k 0 c g d b Tbool) : Safe.{u} k 0 c g d (.log op a b) Tbool := by
   intro α s m env le hs he
   rw [evalLog,quiet]
   refine (left s m env le hs he).andThen (unfoldClock s a env).2 And.left And.right ?_
-  intro f refs ticks (v : Val) typed ext less hv
+  intro f s' (v : Val) typed ext less hv
   obtain ⟨x,eq⟩ : ∃ x, asBool (E := Expr) v = some x := boolCanonical ok.1 ok.2.1 hv
   generalize asBool v = test at eq ⊢
   subst eq
   cases op <;> cases x <;>
-    first | exact right _ f env (Nat.le_trans less le) typed (he.weaken ext) | exact .pure typed hv
+    first | exact right s' f env (Nat.le_trans less le) typed (he.weaken ext) | exact .pure typed hv
 
 theorem safeIf {a b e t} (ok : good c) (test : Safe.{u} k 0 c g d a Tbool)
     (yes : Safe.{u} k 0 c g d b t) (no : Safe.{u} k 0 c g d e t) :
@@ -67,13 +67,13 @@ theorem safeIf {a b e t} (ok : good c) (test : Safe.{u} k 0 c g d a Tbool)
   intro α s m env le hs he
   rw [evalIf,quiet]
   refine (test s m env le hs he).andThen (unfoldClock s a env).2 And.left And.right ?_
-  intro f refs ticks (v : Val) typed ext less hv
+  intro f s' (v : Val) typed ext less hv
   obtain ⟨x,eq⟩ : ∃ x, asBool (E := Expr) v = some x := boolCanonical ok.1 ok.2.1 hv
   generalize asBool v = test at eq ⊢
   subst eq
   cases x
-  · exact (no _ f env (Nat.le_trans less le) typed (he.weaken ext)).chain (refl f) (fun _ => rfl) And.right
-  · exact (yes _ f env (Nat.le_trans less le) typed (he.weaken ext)).chain (refl f) (fun _ => rfl) And.left
+  · exact (no s' f env (Nat.le_trans less le) typed (he.weaken ext)).chain (refl f) rfl rfl (fun _ => rfl) And.right
+  · exact (yes s' f env (Nat.le_trans less le) typed (he.weaken ext)).chain (refl f) rfl rfl (fun _ => rfl) And.left
 
 theorem safeLet {x a b e body} (bound : Safe.{u} k 0 c g d e a)
     (tail : Safe.{u} k 0 c g (optBind x 0 a d) body b) :
@@ -82,15 +82,15 @@ theorem safeLet {x a b e body} (bound : Safe.{u} k 0 c g d e a)
   rw [(unfoldClock s _ _).1,layer,quiet]
   simp only [← evalFixed]
   cases bound s m env le hs he
-  case success f refs ticks v ext typed run hv time =>
+  case success f s' v ext typed nt ne run hv time =>
     have lt := (unfoldClock s e env).2
     rw [run] at lt ⊢
-    exact Checked.chain (tail {s with refs,clock := ticks} f _
-      (Nat.le_trans lt le) typed ((he.weaken ext).opt x hv)) ext (fun h => time h.1) And.right
-  case raised f refs ticks v ext typed run hv no =>
-    exact .raised f refs ticks v ext typed (by rw [run]; rfl) hv (fun h => no h.1)
-  case timeout f refs ext typed run no =>
-    exact .timeout f refs ext typed (by rw [run]; rfl) (fun h => no h.1)
+    exact Checked.chain (tail s' f _
+      (Nat.le_trans lt le) typed ((he.weaken ext).opt x hv)) ext nt ne (fun h => time h.1) And.right
+  case raised f s' v ext typed nt ne run hv no =>
+    exact .raised f s' v ext typed nt ne (by rw [run]; rfl) hv (fun h => no h.1)
+  case stopped f s' a ext typed nt ne fine run no =>
+    exact .stopped f s' a ext typed nt ne fine (by rw [run]; rfl) (fun h => no h.1)
 
 theorem safeRec {fs bs body t} (h : Base g d) (funcs : TypedFuns g (bindVars 0 bs d) fs bs)
     (tail : Safe.{u} k 0 c g (bindVars 0 bs d) body t) : Safe.{u} k 0 c g d (.letrec fs body) t := by
@@ -123,7 +123,7 @@ theorem safeAssert {e shape t} (ok : good c) (typed : typeShape 0 g shape t) (bo
   intro α s m env le hs he
   rw [evalAssert,quiet]
   refine (body s m env le hs he).andThen (unfoldClock s e env).2 id (r := True) (fun _ => trivial) ?_
-  intro f refs ticks (v : Val) store ext _ hv
+  intro f s' (v : Val) store ext _ hv
   have holds : checkShape env.c shape v := shapeSound ok.1 ok.2.1 ok.2.2.2 he.1 shape t v typed hv
   rw [ite_eq_left holds]
   exact .pure store hv
@@ -149,7 +149,7 @@ theorem rowsSound {α : Type u} {rows a t} (ok : good c) (rs : RowsSafe.{u} k n 
   induction rows generalizing s m with
   | nil =>
     rw [rowsNil]
-    exact .raised m s.refs s.clock x (refl m) hs rfl hx id
+    exact .raised m s x (refl m) hs rfl rfl rfl hx id
   | cons row rows ih =>
     have rest : RowsSafe.{u} k n c g d rows a t := fun r hr => rs r (.tail _ hr)
     obtain ⟨p,guard,body⟩ := row
@@ -163,7 +163,7 @@ theorem rowsSound {α : Type u} {rows a t} (ok : good c) (rs : RowsSafe.{u} k n 
       · rw [miss]
         exact ih rest le hs he hv hx
       · rw [hit]
-        exact (tail s m _ le hs (he.binds hb)).chain (refl m) False.elim False.elim
+        exact (tail s m _ le hs (he.binds hb)).chain (refl m) rfl rfl False.elim False.elim
     | some guard =>
       rw [rowsGuard,ite_eq_left nd]
       rcases fits with miss | ⟨b,hit,hb⟩
@@ -172,17 +172,17 @@ theorem rowsSound {α : Type u} {rows a t} (ok : good c) (rs : RowsSafe.{u} k n 
       rw [hit]
       refine (test guard rfl s m _ le hs (he.binds hb)).andThen (unfoldClock s guard _).2
         False.elim (r := False) id ?_
-      intro f refs ticks (w : Val) typed ext less hw
+      intro f s' (w : Val) typed ext less hw
       obtain ⟨y,eq⟩ : ∃ y, asBool (E := Expr) w = some y := boolCanonical ok.1 ok.2.1 hw
       have low := Nat.le_trans less le
-      dsimp only
+      change Checked c f s' False (fun f (w : Val) => Has 0 c f w t) _
       generalize asBool w = result at eq ⊢
       subst eq
       cases y
       · dsimp only
         rw [ite_eq_left (rest.canMatch ok typed (he.weaken ext) (keep ext hv))]
         exact ih rest low typed (he.weaken ext) (keep ext hv) (keep ext hx)
-      · exact (tail _ f _ low typed ((he.binds hb).weaken ext)).chain (refl f) False.elim False.elim
+      · exact (tail s' f _ low typed ((he.binds hb).weaken ext)).chain (refl f) rfl rfl False.elim False.elim
 
 theorem bindException (ok : good c) : Has n c m bindExn Texn :=
   by refine roll (.con ⟨nofun,?_,?_,ok.2.2.1.1⟩) <;> trivial
@@ -192,7 +192,7 @@ theorem safeMat {e rows a t} (ok : good c) (body : Safe.{u} k 0 c g d e a)
   intro α s m env le hs he
   rw [evalMat,quiet]
   refine (body s m env le hs he).andThen (unfoldClock s e env).2 False.elim (r := False) id ?_
-  intro f refs ticks v typed ext less hv
+  intro f s' v typed ext less hv
   rw [ite_eq_left (rs.canMatch ok typed (he.weaken ext) hv)]
   exact rowsSound ok rs (Nat.le_trans less le) typed (he.weaken ext) hv (bindException ok)
 
@@ -201,7 +201,7 @@ theorem safeHandle {e rows t} (ok : good c) (body : Safe.{u} k 0 c g d e t)
   intro α s m env le hs he
   rw [evalHandle,quiet]
   refine (body s m env le hs he).rescue (unfoldClock s e env).2 ?_
-  intro f refs ticks v typed ext less hv
+  intro f s' v typed ext less hv
   rw [ite_eq_left (rs.canMatch ok typed (he.weaken ext) hv)]
   exact rowsSound ok rs (Nat.le_trans less le) typed (he.weaken ext) hv hv
 
@@ -269,7 +269,7 @@ mutual
     | .tuple es => safeCon (es.safe ok ih h) (buildsTuple _)
     | .log a b => safeLog ok (a.safe ok ih h) (b.safe ok ih h)
     | .ifE a b e => safeIf ok (a.safe ok ih h) (b.safe ok ih h) (e.safe ok ih h)
-    | .app args op free => safeApp ok.1 ih (args.safe ok ih h) op (h.zero ▸ free)
+    | .app args op free => safeApp ok ih (args.safe ok ih h) op (h.zero ▸ free)
     | .letE bound body =>
       safeLet (bound.safe ok ih h) (body.safe ok ih (h.opt _ (bound.closed h)))
     | .letrec fs body =>
@@ -336,9 +336,9 @@ theorem callFreeSound {es ts} (ok : good c) (hg : okEnv g)
     ∃ f store vs, storeTypeExtension m f ∧ StoreOK c store f ∧
       evaluate s env es = ({s with refs := store}, .val vs) ∧ listRel (Has 0 c f) vs ts := by
   cases evaluateSound (n := 0) ok (d := .empty) ⟨hg,trivial,rfl⟩ hs he (fun ne => (ne rfl).elim) typed
-  case success f refs k vs ext out run hv time =>
-    exact ⟨f,refs,vs,ext,out,time q ▸ run,hv⟩
+  case success f s' vs ext out _ _ run hv time =>
+    exact ⟨f,s'.refs,vs,ext,out,time q ▸ run,hv⟩
   case raised no => exact (no q).elim
-  case timeout no => exact (no q).elim
+  case stopped no => exact (no q).elim
 
 end Hol2Lean.CakeML.Ref

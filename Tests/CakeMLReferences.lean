@@ -7,6 +7,11 @@ open Candle Candle.Faithful Store Article.Facts
 example : Meaning.Holds Article.Table.table ref_evaluate_sound.source := ref_evaluate_sound.holds
 example : Meaning.Holds Article.Table.table ref_op_sound.source := ref_op_sound.holds
 
+-- Every name has one meaning, in this closed table and in a family of tables.
+example : (Article.Table.table.map Meaning.Constant.name).Nodup := Article.Table.distinct
+example (model) : ((Weakening.Table.table model).map Meaning.Constant.name).Nodup :=
+  Weakening.Table.distinct model
+
 -- Both binder expansion proofs are supplied by the concrete typing rules.
 example : Meaning.Holds (Weakening.Table.table withWeakening) Weakening.type_v_weakening.source :=
   Weakening.type_v_weakening.holds withWeakening
@@ -26,7 +31,7 @@ private def orderTest : Expr :=
   .letE (some r) refOne (.letE none (.app .write [.letE none writeSeven localRef,readRef]) readRef)
 
 private def machine : State Unit :=
-  ⟨[],⟨fun _ _ _ _ => .inr .failed,(),[]⟩,13,9,0⟩
+  ⟨[],⟨fun _ _ _ _ => .final .failed,(),[]⟩,13,9,0,fun _ _ => true⟩
 
 private def values : Env := ⟨nsEmpty,nsEmpty⟩
 private def types : TypeEnv := ⟨nsEmpty,nsEmpty,nsEmpty⟩
@@ -878,6 +883,297 @@ run_cmd do
     discard <| Statements.checkedAxioms n
   for (consumer,law) in [(``openPreserved,``exp_type_sound), (``assertPreserved,``exp_type_sound),
       (``shapeChecked,``shape_type_sound), (``shape_type_sound,``shapeSound)] do
+    let proof := (← getConstInfo consumer).value! (allowOpaque := true)
+    unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
+
+
+-- Collection, string, core byte-array, equality, pointer-equality and GC operators.
+private def strE (s : String) : Expr := .lit (.str (lit s))
+private def charE (c : UInt8) : Expr := .lit (.char c)
+private def zeroByte : Byte := fun _ => False
+private def oneByte : Byte := fun _ => True
+private def w8E (w : Byte) : Expr := .lit (.word8 w)
+private def listE (xs : List Expr) : Expr := xs.foldr consExpr empty
+
+private def raisedSubscript (e : Expr) : Bool :=
+  match evaluate (ticks 9) openValues [e] with
+  | (_, .err (.raise (.con (some (.exnStamp 3)) []))) => true
+  | _ => false
+
+private def vec17 : Expr := .app .vfromList [.app .listAppend [listE [one],listE [seven]]]
+#guard lookOpen (.app .vlength [vec17]) == (.int 2,0)
+#guard lookOpen (.app .vsub [vec17,int 0]) == (.int 1,0)
+#guard lookOpen (.app .vsub [vec17,int 1]) == (.int 7,0)
+#guard raisedSubscript (.app .vsub [vec17,int (-1)])
+#guard raisedSubscript (.app .vsub [vec17,int 2])
+#guard lookOpen (.app .vsub [.app .copyVecVec [vec17,int 1,int 1],int 0]) == (.int 7,0)
+#guard raisedSubscript (.app .copyVecVec [vec17,int 2,int 1])
+#guard raisedSubscript (.app .copyVecVec [vec17,int (-1),int 1])
+
+-- Arrays, in-place update and array/vector copies.
+private def arrName := lit "a"
+private def arr2Name := lit "b"
+private def arrVar := useName arrName
+private def arr2Var := useName arr2Name
+#guard lookOpen (.letE (some arrName) (.app .aalloc [int 3,seven])
+  (.letE none (.app .aupdate [arrVar,int 1,one]) (.app .asub [arrVar,int 1]))) == (.int 1,1)
+#guard lookOpen (.letE (some arrName) (.app .aalloc [int 3,seven]) (.app .alength [arrVar])) == (.int 3,1)
+#guard raisedSubscript (.app .aalloc [int (-1),seven])
+#guard raisedSubscript (.letE (some arrName) (.app .aalloc [int 2,seven]) (.app .asub [arrVar,int 2]))
+#guard lookOpen (.letE (some arrName) (.app .aallocEmpty [.con none []]) (.app .alength [arrVar])) == (.int 0,1)
+#guard raisedSubscript (.letE (some arrName) (.app .aallocEmpty [.con none []]) (.app .asub [arrVar,int 0]))
+#guard lookOpen (.letE (some arrName) (.app .aalloc [int 3,int 0])
+  (.letE none (.app .copyVecArr [vec17,int 0,int 2,arrVar,int 1]) (.app .asub [arrVar,int 2]))) == (.int 7,1)
+#guard lookOpen (.letE (some arrName) (.app .aalloc [int 3,seven])
+  (.letE none (.app .aupdate [arrVar,int 1,one])
+    (.app .vsub [.app .copyArrVec [arrVar,int 1,int 2],int 0]))) == (.int 1,1)
+#guard lookOpen (.letE (some arrName) (.app .aalloc [int 2,one])
+  (.letE (some arr2Name) (.app .aalloc [int 3,seven])
+    (.letE none (.app .copyArrArr [arrVar,int 0,int 2,arr2Var,int 1]) (.app .asub [arr2Var,int 1])))) == (.int 1,2)
+
+-- Strings, slicing, scanning and implode/explode round-trip.
+#guard lookOpen (.app .strlen [strE "abcd"]) == (.int 4,0)
+#guard match evaluate (ticks 9) openValues [.app .strsub [strE "abcd",int 2]] with
+  | (_, .val [.lit (.char c)]) => c == 99
+  | _ => false
+#guard raisedSubscript (.app .strsub [strE "abcd",int 4])
+#guard raisedSubscript (.app .strsub [strE "abcd",int (-1)])
+#guard lookOpen (.app .strlen [.app .strcat [listE [strE "ab",strE "cd"]]]) == (.int 4,0)
+#guard match evaluate (ticks 9) openValues [.app .strsub [.app .copyStrStr [strE "abcd",int 1,int 2],int 0]] with
+  | (_, .val [.lit (.char c)]) => c == 98
+  | _ => false
+#guard match evaluate (ticks 9) openValues [.app .strsub [.app .implode [.app .explode [strE "ab"]],int 1]] with
+  | (_, .val [.lit (.char c)]) => c == 98
+  | _ => false
+#guard lookOpen (.app .strScanEq [int 0,int 4,charE 99,strE "abcd"]) == (.int 2,0)
+#guard lookOpen (.app .strScanEq [int 0,int 4,charE 122,strE "abcd"]) == (.int 4,0)
+#guard lookOpen (.app .strScanNeq [int 0,int 4,charE 97,strE "aabc"]) == (.int 2,0)
+#guard lookOpen (.app .strScanEq [int 3,int 1,charE 97,strE "abcd"]) == (.int 1,0)
+#guard raisedSubscript (.app .strScanEq [int 0,int 5,charE 97,strE "abcd"])
+
+-- Core Word8Array operations and ConfigGC.
+#guard lookOpen (.letE (some arrName) (.app .aw8alloc [int 3,w8E zeroByte]) (.app .aw8length [arrVar])) == (.int 3,1)
+#guard match evaluate (ticks 9) openValues
+    [.letE (some arrName) (.app .aw8alloc [int 2,w8E zeroByte])
+      (.letE none (.app .aw8update [arrVar,int 1,w8E oneByte]) (.app .aw8sub [arrVar,int 1]))] with
+  | (s,.val [.lit (.word8 _)]) => s.refs.length == 1
+  | _ => false
+#guard raisedSubscript (.letE (some arrName) (.app .aw8alloc [int 2,w8E zeroByte]) (.app .aw8sub [arrVar,int 2]))
+#guard match evaluate (ticks 9) openValues
+    [.letE (some arrName) (.app .aw8alloc [int 2,w8E oneByte])
+      (.letE (some arr2Name) (.app .aw8alloc [int 3,w8E zeroByte])
+        (.app .copyAw8Aw8 [arrVar,int 0,int 2,arr2Var,int 1]))] with
+  | (s,.val [.con none []]) => s.refs.length == 2
+  | _ => false
+#guard match evaluate (ticks 9) openValues [.app .configGC [one,seven]] with
+  | (s,.val [.con none []]) => s.refs.length == 0
+  | _ => false
+
+-- Polymorphic equality and pointer-equality oracle shifting.
+#guard lookOpen (.app .equality [seven,seven]) == (.bool true,0)
+#guard lookOpen (.app .equality [one,seven]) == (.bool false,0)
+#guard lookOpen (.app .equality [strE "ab",strE "ab"]) == (.bool true,0)
+#guard lookOpen (.app .equality [ident,.fn x one]) == (.bool true,0)
+#guard lookOpen (.app .equality [vec17,vec17]) == (.bool true,0)
+#guard lookOpen (.app .equality [listE [one],listE [seven]]) == (.bool false,0)
+#guard lookOpen (.app .equality [one,strE "a"]) == (.wrong,0)
+#guard lookOpen (.app .ptrEq [one,one]) == (.bool true,0)
+#guard lookOpen (.app .ptrEq [one,seven]) == (.bool false,0)
+
+private def alternatingMachine : State Unit := {machine with ptrEq := fun _ j => j % 2 == 0}
+#guard match evaluate alternatingMachine openValues [.app .ptrEq [one,one],.app .ptrEq [one,one]] with
+  | (s,.val [v1,v2]) => asBool v1 == some true && asBool v2 == some false && s.ptrEq 0 0 == true
+  | _ => false
+
+-- Byte-array scanning compares opaque Word8 predicates in the kernel.
+example : doApp ([.bytes [zeroByte,oneByte,zeroByte]],machine.ffi) .aw8ScanEq
+    [.lit (.int 0),.lit (.int 3),.lit (.word8 oneByte),.loc True 0] =
+    some (([.bytes [zeroByte,oneByte,zeroByte]],machine.ffi),.val (.lit (.int 1))) := by
+  have ne : zeroByte ≠ oneByte := fun h => by
+    have := congrFun h (Quot.mk _ (.inl (.inl (.inl ()))))
+    simp [zeroByte,oneByte] at this
+  have h0 : checkProp (zeroByte = oneByte) = false :=
+    Bool.eq_false_iff.mpr fun h => ne ((checkPropIff _).mp h)
+  simp [doApp,CakeML.lookup,splitP,h0]
+
+-- Integer arithmetic. Div and Mod round down or towards zero.
+private def arith (o : Arith) (a b : Int) := lookOpen (.app (.arith o .int) [int a,int b])
+private def raisedBy (k : Nat) (e : Expr) : Bool :=
+  match evaluate (ticks 9) openValues [e] with
+  | (_, .err (.raise (.con (some (.exnStamp i)) []))) => i == k
+  | _ => false
+
+#guard arith .add 5 7 == (.int 12,0)
+#guard arith .sub 5 7 == (.int (-2),0)
+#guard arith .mul (-5) 7 == (.int (-35),0)
+#guard [7,-7].flatMap (fun a => [2,-2].map fun b => arith (.div .down) a b) ==
+  [(.int 3,0),(.int (-4),0),(.int (-4),0),(.int 3,0)]
+#guard [7,-7].flatMap (fun a => [2,-2].map fun b => arith (.mod .down) a b) ==
+  [(.int 1,0),(.int (-1),0),(.int 1,0),(.int (-1),0)]
+#guard [7,-7].flatMap (fun a => [2,-2].map fun b => arith (.div .towardZero) a b) ==
+  [(.int 3,0),(.int (-3),0),(.int (-3),0),(.int 3,0)]
+#guard [7,-7].flatMap (fun a => [2,-2].map fun b => arith (.mod .towardZero) a b) ==
+  [(.int 1,0),(.int 1,0),(.int (-1),0),(.int (-1),0)]
+#guard [Arith.div .down,.mod .down,.div .towardZero,.mod .towardZero].all fun o =>
+  raisedBy 2 (.app (.arith o .int) [one,int 0])
+
+-- Negative integers behave as infinite two's complement bit strings.
+#guard arith .and (-4) 7 == (.int 4,0)
+#guard arith .or (-4) 1 == (.int (-3),0)
+#guard arith .xor (-1) 5 == (.int (-6),0)
+#guard arith .and 12 10 == (.int 8,0)
+#guard arith (.shift .left) 3 4 == (.int 48,0)
+#guard arith (.shift .right) 48 4 == (.wrong,0)
+#guard lookOpen (.app (.arith .not .bool) [.app .equality [one,one]]) == (.bool false,0)
+#guard lookOpen (.app (.arith .add .int) [one]) == (.wrong,0)
+#guard lookOpen (.app (.arith .add .int) [one,strE "a"]) == (.wrong,0)
+#guard lookOpen (.app (.arith .add .char) [charE 1,charE 2]) == (.wrong,0)
+
+-- Characters convert to integers and back. Values outside 0..255 raise Chr.
+#guard lookOpen (.app (.convert .char .int) [charE 200]) == (.int 200,0)
+#guard lookOpen (.app (.convert .char .int) [.app (.convert .int .char) [int 65]]) == (.int 65,0)
+#guard raisedBy 1 (.app (.convert .int .char) [int 256])
+#guard raisedBy 1 (.app (.convert .int .char) [int (-1)])
+#guard lookOpen (.app (.convert .int .str) [one]) == (.wrong,0)
+
+-- Compare orders strings as in a dictionary, AltCompare by length first.
+#guard [Order.lt,.gt,.le,.ge].map (fun o => lookOpen (.app (.test (.compare o) .int) [int 3,int 3])) ==
+  [(.bool false,0),(.bool false,0),(.bool true,0),(.bool true,0)]
+#guard lookOpen (.app (.test (.compare .lt) .int) [int (-5),int 3]) == (.bool true,0)
+#guard lookOpen (.app (.test (.compare .lt) .char) [charE 97,charE 98]) == (.bool true,0)
+#guard lookOpen (.app (.test (.compare .lt) .str) [strE "ab",strE "b"]) == (.bool true,0)
+#guard lookOpen (.app (.test (.altCompare .lt) .str) [strE "ab",strE "b"]) == (.bool false,0)
+#guard lookOpen (.app (.test (.altCompare .gt) .str) [strE "ab",strE "b"]) == (.bool true,0)
+#guard lookOpen (.app (.test .equal .str) [strE "ab",strE "ab"]) == (.bool true,0)
+#guard lookOpen (.app (.test .equal .int) [one,seven]) == (.bool false,0)
+#guard lookOpen (.app (.test (.compare .lt) .bool) [.app .equality [one,one],.app .equality [one,one]]) == (.wrong,0)
+#guard lookOpen (.app (.test (.altCompare .lt) .int) [one,seven]) == (.wrong,0)
+
+-- Structural comparison yields -1, 0 or 1. Functions compare equal.
+#guard lookOpen (.app .polyCompare [one,seven]) == (.int (-1),0)
+#guard lookOpen (.app .polyCompare [listE [one,seven],listE [one,one]]) == (.int 1,0)
+#guard lookOpen (.app .polyCompare [listE [],listE [one]]) == (.int (-1),0)
+#guard lookOpen (.app .polyCompare [vec17,vec17]) == (.int 0,0)
+#guard lookOpen (.app .polyCompare [ident,.fn x one]) == (.int 0,0)
+#guard lookOpen (.app .polyCompare [one,strE "a"]) == (.wrong,0)
+
+-- A bit index selects byte i / 8. Only the bounds can be run, since bytes are propositions.
+private def bytes (n : Int) (e : Expr) : Expr := .letE (some arrName) (.app .aw8alloc [int n,w8E zeroByte]) e
+#guard raisedSubscript (bytes 2 (.app .aw8subBit [arrVar,int 16]))
+#guard raisedSubscript (bytes 2 (.app .aw8subBit [arrVar,int (-1)]))
+#guard raisedSubscript (bytes 2 (.app .aw8updateBit [arrVar,int 16,.app .equality [one,one]]))
+#guard lookOpen (bytes 2 (.app .aw8updateBit [arrVar,int 15,.app .equality [one,one]])) == (.other,1)
+#guard lookOpen (bytes 2 (.app .aw8updateBit [arrVar,int 15,one])) == (.wrong,1)
+#guard raisedSubscript (bytes 0 (.app .copyStrAw8 [strE "ab",int 1,int 2,arrVar,int 0]))
+#guard raisedSubscript (bytes 2 (.app .copyAw8Str [arrVar,int 1,int 2]))
+#guard lookOpen (.app .strlen [bytes 2 (.app .copyAw8Str [arrVar,int 2,int 0])]) == (.int 0,1)
+
+-- An oracle may answer, answer with the wrong length, or stop the program.
+private def foreignCall (name : String) := bytes 3 (.app (.ffi (lit name)) [strE "conf",arrVar])
+private def foreign (oracle : Channel → Unit → List Byte → List Byte → Answer Unit) (name : String) :=
+  let (s,r) := evaluate {ticks 9 with ffi := ⟨oracle,(),[]⟩} openValues [foreignCall name]
+  let log := s.ffi.events.map fun (e : Event) => (e.config.length,e.bytes.length)
+  match r with
+  | .val [.con none []] => some (log,none)
+  | .err (.abort (.ffi e)) => some (log,some e.outcome)
+  | _ => none
+#guard (foreign (fun _ u _ ws => .back u ws) "print" matches some ([(4,3)],none))
+#guard (foreign (fun _ u _ _ => .back u []) "print" matches some ([],some .failed))
+#guard (foreign (fun _ _ _ _ => .final .diverged) "print" matches some ([],some .diverged))
+-- The empty name never reaches the oracle.
+#guard (foreign (fun _ _ _ _ => .final .diverged) "" matches some ([],none))
+
+-- Words have the expected width and bits.
+example : Words.size (Twice (Twice (Twice Unit))) = 8 := by
+  have unit : Lib.finite fun _ : Unit => True := ⟨[()],fun _ _ => by simp⟩
+  have two := Words.finiteTwice.mpr unit
+  rw [Words.sizeTwice (Words.finiteTwice.mpr two),Words.sizeTwice two,Words.sizeTwice unit,Words.sizeUnit]
+
+example (i : Nat) (h : i < Words.size (Twice (Twice (Twice Unit)))) :
+    Words.component (Words.ofNat 5 : Byte) i = Words.testBit i 5 := Words.componentTabulate _ h
+
+example : Words.testBit 0 5 ∧ ¬Words.testBit 1 5 ∧ Words.testBit 2 5 := by
+  simp [Words.testBit,Words.bitRange,Words.mod2,Words.div2]
+
+-- Apply HOL4's original op_type_sound to allocation, raised Subscript and raised Div.
+private theorem opSoundAlloc :
+    ∃ f s' r, storeTypeExtension fempty f ∧ StoreOK initialCtors s' f ∧
+      doApp ([],machine.ffi) .aalloc [.lit (.int 1),.lit (.int 7)] = some ((s',machine.ffi),r) ∧
+      r = .val (.loc True 0) ∧ Has 0 initialCtors f (.loc True 0) (Tarray Tint) := by
+  have args : listRel (Has 0 initialCtors fempty) [.lit (.int 7),.lit (.int 1)] [Tint,Tint].reverse :=
+    ⟨roll .int,roll .int,trivial⟩
+  obtain ⟨f,s',ffi',r,ext,typed,run,hr⟩ :=
+    op_type_sound Unit initialCtors fempty [.lit (.int 7),.lit (.int 1)] .aalloc [Tint,Tint]
+      (Tarray Tint) [] machine.ffi
+      ⟨initialGood,nofun,nofun,initialStore,⟨Tint,rfl,rfl⟩,by simp [Tarray,Tint,checkFree],args⟩
+  have eval : doApp ([],machine.ffi) .aalloc [.lit (.int 1),.lit (.int 7)] =
+      some (([.array [.lit (.int 7)]],machine.ffi),.val (.loc True 0)) := by
+    simp [doApp,alloc]
+  simp only [List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append] at run
+  obtain ⟨pairEq,rEq⟩ := Prod.mk.inj (Option.some.inj (run.symm.trans eval))
+  obtain ⟨rfl,rfl⟩ := Prod.mk.inj pairEq
+  subst rEq
+  exact ⟨f,_, _,ext,typed,eval,rfl,hr⟩
+
+private theorem opSoundSubscript :
+    ∃ f, storeTypeExtension fempty f ∧ Has 0 initialCtors f subscriptExn Texn := by
+  have hv : Has 0 initialCtors fempty (.vector []) (Tvector Tint) :=
+    roll (.vector ⟨by simp [Tint,checkFree],nofun⟩)
+  have args : listRel (Has 0 initialCtors fempty) [.lit (.int (-1)),.vector []] [Tvector Tint,Tint].reverse :=
+    ⟨roll .int,hv,trivial⟩
+  obtain ⟨f,s',ffi',r,ext,_,run,hr⟩ :=
+    op_type_sound Unit initialCtors fempty [.lit (.int (-1)),.vector []] .vsub [Tvector Tint,Tint]
+      Tint [] machine.ffi
+      ⟨initialGood,nofun,nofun,initialStore,rfl,by simp [Tint,checkFree],args⟩
+  have eval : doApp ([],machine.ffi) .vsub [.vector [],.lit (.int (-1))] =
+      some (([],machine.ffi),.err (.raise subscriptExn)) := by
+    simp [doApp]
+  simp only [List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append] at run
+  obtain ⟨_,rEq⟩ := Prod.mk.inj (Option.some.inj (run.symm.trans eval))
+  subst rEq
+  exact ⟨f,ext,hr⟩
+
+private theorem opSoundDiv :
+    ∃ f, storeTypeExtension fempty f ∧ Has 0 initialCtors f divExn Texn := by
+  have args : listRel (Has 0 initialCtors fempty) [.lit (.int 0),.lit (.int 7)] [Tint,Tint].reverse :=
+    ⟨roll .int,roll .int,trivial⟩
+  obtain ⟨f,s',ffi',r,ext,_,run,hr⟩ :=
+    op_type_sound Unit initialCtors fempty [.lit (.int 0),.lit (.int 7)] (.arith (.div .down) .int) [Tint,Tint]
+      Tint [] machine.ffi
+      ⟨initialGood,nofun,nofun,initialStore,by simp [typeOp,arity?,primType],by simp [Tint,checkFree],args⟩
+  have eval : doApp ([],machine.ffi) (.arith (.div .down) .int) [.lit (.int 7),.lit (.int 0)] =
+      some (([],machine.ffi),.err (.raise divExn)) := by
+    simp [doApp,doArith,intArith,checkPrim,theInt]
+  simp only [List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append] at run
+  obtain ⟨_,rEq⟩ := Prod.mk.inj (Option.some.inj (run.symm.trans eval))
+  subst rEq
+  exact ⟨f,ext,hr⟩
+
+private theorem ptrEqPreserved :
+    ∃ m, Has 0 initialCtors m yes Tbool := by
+  have typed : Typed openTypesEnv .empty (.app .ptrEq [one,one]) Tbool :=
+    .app (.cons .lit (.cons .lit .nil)) ⟨Tint,rfl,rfl⟩ (by simp [Tbool,checkFree])
+  have run : evaluate alternatingMachine openValues [.app .ptrEq [one,one]] =
+      ({alternatingMachine with ptrEq := fun i j => if i = 0 then alternatingMachine.ptrEq 0 (j + 1) else alternatingMachine.ptrEq i j},
+        .val [yes]) := by
+    simp [one,alternatingMachine,machine,evaluate,sequence,evalApp,evalLit,dispatch,checkEq,litCompare]
+  obtain ⟨m,_,_,_,_,hv⟩ :=
+    (exp_type_sound Unit initialCtors).1 alternatingMachine openValues [.app .ptrEq [one,one]] (.val [yes]) _
+      openTypesEnv .empty [Tbool] 0 fempty
+      ⟨run,openValid,trivial,initialGood,rfl,openMatched,initialStore,fun no => (no rfl).elim,.cons typed .nil⟩
+  exact ⟨m,(show listRel (Has 0 initialCtors m) [yes] [Tbool] from hv).1⟩
+
+open Lean in
+run_cmd do
+  for n in [``opSoundAlloc,``opSoundSubscript,``opSoundDiv,``ptrEqPreserved,``op_type_sound.holds,
+      ``ops_op_distinct.holds,``ops_type_op.holds,``ops_do_app_misc.holds,``ops_do_app_vec.holds,
+      ``ops_do_app_arr.holds,``ops_do_app_str.holds,``ops_do_app_w8.holds,
+      ``ops_evaluate_ptreq.holds,``ops_evaluate_app.holds,``do_eq_def.holds,``copy_array_def.holds,
+      ``prim_type_op.holds,``prim_do_app.holds,``prim_do_app_bytes.holds,``prim_evaluate_app.holds,
+      ``do_arith_def.holds,``do_conversion_def.holds,``do_test_def.holds,``do_compare_def.holds,``call_FFI_def.holds] do
+    discard <| Statements.checkedAxioms n
+  for (consumer,law) in [(``opSoundAlloc,``op_type_sound), (``opSoundSubscript,``op_type_sound), (``opSoundDiv,``op_type_sound),
+      (``op_type_sound,``opSound), (``ptrEqPreserved,``exp_type_sound)] do
     let proof := (← getConstInfo consumer).value! (allowOpaque := true)
     unless proof.getUsedConstants.contains law do throwError "{consumer} bypassed {law}"
 

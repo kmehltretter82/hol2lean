@@ -1,0 +1,36 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.combin.K	'a 'b 'a 2:-> 2:->
+HOL4.ffi.ExtCall	0:HOL4.mlstring.mlstring 0:HOL4.ffi.ffiname 2:->
+HOL4.ffi.FFI_diverged	0:HOL4.ffi.ffi_outcome
+HOL4.ffi.FFI_failed	0:HOL4.ffi.ffi_outcome
+HOL4.ffi.FFI_final	0:HOL4.ffi.final_event 'ffi 1:HOL4.ffi.ffi_result 2:->
+HOL4.ffi.FFI_return	'ffi 1:HOL4.ffi.ffi_state 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_result 2:-> 2:->
+HOL4.ffi.Final_event	0:HOL4.ffi.ffiname 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:HOL4.ffi.ffi_outcome 0:HOL4.ffi.final_event 2:-> 2:-> 2:-> 2:->
+HOL4.ffi.IO_event	0:HOL4.ffi.ffiname 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.ffi.io_event 2:-> 2:-> 2:->
+HOL4.ffi.MappedRead	0:HOL4.ffi.shmem_op
+HOL4.ffi.MappedWrite	0:HOL4.ffi.shmem_op
+HOL4.ffi.Oracle_final	0:HOL4.ffi.ffi_outcome 'ffi 1:HOL4.ffi.oracle_result 2:->
+HOL4.ffi.Oracle_return	'ffi 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.oracle_result 2:-> 2:->
+HOL4.ffi.SharedMem	0:HOL4.ffi.shmem_op 0:HOL4.ffi.ffiname 2:->
+HOL4.ffi.call_FFI	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.ffiname 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_result 2:-> 2:-> 2:-> 2:->
+HOL4.ffi.ffi_result_CASE	'ffi 1:HOL4.ffi.ffi_result 'ffi 1:HOL4.ffi.ffi_state 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.ffi.final_event 'a 2:-> 'a 2:-> 2:-> 2:->
+HOL4.ffi.oracle_result_CASE	'ffi 1:HOL4.ffi.oracle_result 'ffi 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.ffi.ffi_outcome 'a 2:-> 'a 2:-> 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.ffi_state	'ffi 1:HOL4.ffi.ffi_state 'ffi 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.ffi_state_fupd	'ffi 'ffi 2:-> 'ffi 1:HOL4.ffi.ffi_state 'ffi 1:HOL4.ffi.ffi_state 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.io_events	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.io_event 1:HOL4.list.list 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.io_events_fupd	0:HOL4.ffi.io_event 1:HOL4.list.list 0:HOL4.ffi.io_event 1:HOL4.list.list 2:-> 'ffi 1:HOL4.ffi.ffi_state 'ffi 1:HOL4.ffi.ffi_state 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.oracle	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.ffiname 'ffi 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.oracle_result 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.list.APPEND	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.ZIP	'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:HOL4.pair.prod 'a 'b 2:HOL4.pair.prod 1:HOL4.list.list 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.mlstring.implode	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.mlstring.mlstring 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->

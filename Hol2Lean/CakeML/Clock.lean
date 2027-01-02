@@ -39,8 +39,10 @@ theorem dispatchAgree {f g : Recur α} {k : Nat}
     rename_i env e _ nz
     exact ⟨(call e (decClock s) env (by simp [decClock]; omega)).1,
       Nat.le_trans (call e (decClock s) env (by simp [decClock]; omega)).2 (Nat.sub_le _ _)⟩
-  · unfold applyOp
-    split <;> exact ⟨rfl,Nat.le_refl _⟩
+  · split
+    · split <;> first | exact ⟨rfl,Nat.le_refl _⟩ | split <;> exact ⟨rfl,Nat.le_refl _⟩
+    · unfold applyOp
+      split <;> exact ⟨rfl,Nat.le_refl _⟩
 
 theorem raiseAgree {a b : State α × Result A Val} {p q : State α → Val → State α × Result A Val}
     {n : Nat} (h : a = b ∧ a.1.clock ≤ n)

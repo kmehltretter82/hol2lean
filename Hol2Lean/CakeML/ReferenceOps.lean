@@ -34,32 +34,30 @@ theorem revRel {r : A → B → Prop} {xs ys} (h : listRel r xs ys) :
 /-- Reference operations always return a value. The foreign state is unchanged.
     Values and types are both in argument order in this lemma. -/
 theorem primitive {op : Op} {ts vs} (ffi : Foreign α) (ok : ctOK c) (hs : StoreOK c s m)
-    (other : op ≠ .call) (ht : typeOp op ts t) (free : checkFree 0 [] t) (args : listRel (Has 0 c m) vs ts) :
+    (ops : op = .alloc ∨ op = .read ∨ op = .write) (ht : typeOp op ts t) (free : checkFree 0 [] t)
+    (args : listRel (Has 0 c m) vs ts) :
     ∃ f s' v, storeTypeExtension m f ∧ StoreOK c s' f ∧
       doApp (s,ffi) op vs = some ((s',ffi),.val v) ∧ Has 0 c f v t := by
-  cases op <;> simp only [typeOp] at ht
-  case call => contradiction
-  case write =>
-    obtain ⟨a,rfl,rfl⟩ := ht
+  rcases ops with rfl | rfl | rfl <;> simp only [typeOp] at ht
+  · obtain ⟨a,rfl,rfl⟩ := ht
+    rcases vs with _ | ⟨v,_|_⟩ <;> simp [listRel] at args
+    obtain ⟨s',f,k,ext,ha,typed,hk⟩ :=
+      store_alloc_type_sound staticModel c m s (.ref v) (.ref a) ⟨ok,hs,args⟩
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj ha
+    exact ⟨f,_,.loc True s.length,ext,typed,rfl,
+      roll (.ref ⟨by simpa [Tref,checkFree] using free,hk⟩)⟩
+  · subst ts
+    rcases vs with _ | ⟨v,_|_⟩ <;> simp [listRel] at args
+    obtain ⟨k,rfl,hk⟩ := location args ok
+    obtain ⟨w,hw,typed⟩ := type_s_reference staticModel c s m k t ⟨hs,hk⟩
+    exact ⟨m,s,w,store_type_extension_refl Nat CellType _,hs,
+      by simp only [doApp]; erw [hw]; rfl,typed⟩
+  · obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_|⟨w,_|_⟩⟩ <;> simp [listRel] at args
     obtain ⟨k,rfl,hk⟩ := location args.1 ok
     obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s (.ref w) (.ref a) k
       ⟨hs,hk,args.2⟩
     exact ⟨m,s',.con none [],store_type_extension_refl Nat CellType _,typed,
       by simp only [doApp]; erw [writeRefEq,ha]; rfl,roll (.tuple True.intro)⟩
-  case read =>
-    subst ts
-    rcases vs with _ | ⟨v,_|_⟩ <;> simp [listRel] at args
-    obtain ⟨k,rfl,hk⟩ := location args ok
-    obtain ⟨w,hw,typed⟩ := type_s_reference staticModel c s m k t ⟨hs,hk⟩
-    exact ⟨m,s,w,store_type_extension_refl Nat CellType _,hs,
-      by simp only [doApp]; erw [hw]; rfl,typed⟩
-  obtain ⟨a,rfl,rfl⟩ := ht
-  rcases vs with _ | ⟨v,_|_⟩ <;> simp [listRel] at args
-  obtain ⟨s',f,k,ext,ha,typed,hk⟩ :=
-    store_alloc_type_sound staticModel c m s (.ref v) (.ref a) ⟨ok,hs,args⟩
-  obtain ⟨rfl,rfl⟩ := Prod.mk.inj ha
-  exact ⟨f,_,.loc True s.length,ext,typed,rfl,
-    roll (.ref ⟨by simpa [Tref,checkFree] using free,hk⟩)⟩
 
 end Hol2Lean.CakeML.Ref

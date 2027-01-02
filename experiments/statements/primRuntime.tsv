@@ -1,0 +1,206 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.<=	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.arithmetic.>	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.arithmetic.>=	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.arithmetic.BIT1	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.BIT2	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.DIV	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.MOD	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.ZERO	0:HOL4.num.num
+HOL4.ast.AltCompare	0:HOL4.ast.opb 0:HOL4.ast.test 2:->
+HOL4.ast.Arith	0:HOL4.ast.arith 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.Aw8subBit	0:HOL4.ast.op
+HOL4.ast.Aw8updateBit	0:HOL4.ast.op
+HOL4.ast.BoolT	0:HOL4.ast.prim_type
+HOL4.ast.Char	0:HOL4.string.char 0:HOL4.ast.lit 2:->
+HOL4.ast.CharT	0:HOL4.ast.prim_type
+HOL4.ast.Compare	0:HOL4.ast.opb 0:HOL4.ast.test 2:->
+HOL4.ast.CopyAw8Str	0:HOL4.ast.op
+HOL4.ast.CopyStrAw8	0:HOL4.ast.op
+HOL4.ast.Equal	0:HOL4.ast.test
+HOL4.ast.FFI	0:HOL4.mlstring.mlstring 0:HOL4.ast.op 2:->
+HOL4.ast.Float64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.Float64T	0:HOL4.ast.prim_type
+HOL4.ast.FromTo	0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.Geq	0:HOL4.ast.opb
+HOL4.ast.Gt	0:HOL4.ast.opb
+HOL4.ast.IntLit	0:HOL4.integer.int 0:HOL4.ast.lit 2:->
+HOL4.ast.IntT	0:HOL4.ast.prim_type
+HOL4.ast.Leq	0:HOL4.ast.opb
+HOL4.ast.Lt	0:HOL4.ast.opb
+HOL4.ast.PolyCompare	0:HOL4.ast.op
+HOL4.ast.StrLit	0:HOL4.mlstring.mlstring 0:HOL4.ast.lit 2:->
+HOL4.ast.StrT	0:HOL4.ast.prim_type
+HOL4.ast.Test	0:HOL4.ast.test 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.W64	0:HOL4.ast.word_size
+HOL4.ast.W8	0:HOL4.ast.word_size
+HOL4.ast.Word64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.Word8	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.WordT	0:HOL4.ast.word_size 0:HOL4.ast.prim_type 2:->
+HOL4.ast.arith_CASE	0:HOL4.ast.arith 'a 'a 'a 0:HOL4.ast.div_round 'a 2:-> 0:HOL4.ast.div_round 'a 2:-> 'a 'a 'a 'a 'a 'a 'a 'a 0:HOL4.ast.shift 'a 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.div_round_CASE	0:HOL4.ast.div_round 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.ast.lit_CASE	0:HOL4.ast.lit 0:HOL4.integer.int 'a 2:-> 0:HOL4.string.char 'a 2:-> 0:HOL4.mlstring.mlstring 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.opb_CASE	0:HOL4.ast.opb 'a 'a 'a 'a 'a 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.prim_type_CASE	0:HOL4.ast.prim_type 'a 'a 'a 'a 0:HOL4.ast.word_size 'a 2:-> 'a 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.shift_CASE	0:HOL4.ast.shift 'a 'a 'a 'a 'a 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.word_size_CASE	0:HOL4.ast.word_size 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.binary_ieee.roundTiesToEven	0:HOL4.binary_ieee.rounding
+HOL4.binary_ieee.roundTowardNegative	0:HOL4.binary_ieee.rounding
+HOL4.binary_ieee.roundTowardPositive	0:HOL4.binary_ieee.rounding
+HOL4.binary_ieee.roundTowardZero	0:HOL4.binary_ieee.rounding
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.LET	'a 'b 2:-> 'a 'b 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.combin.o	'c 'b 2:-> 'a 'c 2:-> 'a 'b 2:-> 2:-> 2:->
+HOL4.fcp.:+	0:HOL4.num.num 'a 'a 'b 2:HOL4.fcp.cart 'a 'b 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.fcp.fcp_index	'a 'b 2:HOL4.fcp.cart 0:HOL4.num.num 'a 2:-> 2:->
+HOL4.ffi.ExtCall	0:HOL4.mlstring.mlstring 0:HOL4.ffi.ffiname 2:->
+HOL4.ffi.call_FFI	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.ffiname 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_result 2:-> 2:-> 2:-> 2:->
+HOL4.ffi.ffi_result_CASE	'ffi 1:HOL4.ffi.ffi_result 'ffi 1:HOL4.ffi.ffi_state 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.ffi.final_event 'a 2:-> 'a 2:-> 2:-> 2:->
+HOL4.fpSem.fix_NaN	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:->
+HOL4.fpSem.fp_cmp	0:HOL4.ast.opb 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 2:-> 2:-> 2:->
+HOL4.int_bitwise.int_and	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.int_bitwise.int_or	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.int_bitwise.int_shift	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.int_bitwise.int_xor	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.ABS	0:HOL4.integer.int 0:HOL4.integer.int 2:->
+HOL4.integer.Num	0:HOL4.integer.int 0:HOL4.num.num 2:->
+HOL4.integer.int_add	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_div	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_ge	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_gt	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_le	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_lt	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_mod	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_mul	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_neg	0:HOL4.integer.int 0:HOL4.integer.int 2:->
+HOL4.integer.int_of_num	0:HOL4.num.num 0:HOL4.integer.int 2:->
+HOL4.integer.int_quot	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_rem	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_sub	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer_word.i2w	0:HOL4.integer.int 0:bool 'a 2:HOL4.fcp.cart 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EL	0:HOL4.num.num 'a 1:HOL4.list.list 'a 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.LUPDATE	'a 0:HOL4.num.num 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:-> 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.NULL	'a 1:HOL4.list.list 0:bool 2:->
+HOL4.list.list_CASE	'a 1:HOL4.list.list 'b 'a 'a 1:HOL4.list.list 'b 2:-> 2:-> 'b 2:-> 2:-> 2:->
+HOL4.machine_ieee.fp64_abs	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:->
+HOL4.machine_ieee.fp64_add	0:HOL4.binary_ieee.rounding 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.machine_ieee.fp64_div	0:HOL4.binary_ieee.rounding 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.machine_ieee.fp64_equal	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 2:-> 2:->
+HOL4.machine_ieee.fp64_greaterEqual	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 2:-> 2:->
+HOL4.machine_ieee.fp64_greaterThan	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 2:-> 2:->
+HOL4.machine_ieee.fp64_isNan	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 2:->
+HOL4.machine_ieee.fp64_lessEqual	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 2:-> 2:->
+HOL4.machine_ieee.fp64_lessThan	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 2:-> 2:->
+HOL4.machine_ieee.fp64_mul	0:HOL4.binary_ieee.rounding 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.machine_ieee.fp64_mul_add	0:HOL4.binary_ieee.rounding 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:-> 2:-> 2:->
+HOL4.machine_ieee.fp64_negate	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:->
+HOL4.machine_ieee.fp64_sqrt	0:HOL4.binary_ieee.rounding 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.machine_ieee.fp64_sub	0:HOL4.binary_ieee.rounding 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.mlstring.char_to_word8	0:HOL4.string.char 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:->
+HOL4.mlstring.explode	0:HOL4.mlstring.mlstring 0:HOL4.string.char 1:HOL4.list.list 2:->
+HOL4.mlstring.fast_ge	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.fast_gt	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.fast_le	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.fast_lt	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.implode	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.mlstring.mlstring 2:->
+HOL4.mlstring.mlstring_ge	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.mlstring_gt	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.mlstring_le	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.mlstring_lt	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:->
+HOL4.mlstring.word8_to_char	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.string.char 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.prim_rec.<	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.Boolv	0:bool 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.Closure	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 0:HOL4.semanticPrimitives.v 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Cmp_type_error	0:HOL4.semanticPrimitives.cmp_result
+HOL4.semanticPrimitives.Cmp_val	0:HOL4.integer.int 0:HOL4.semanticPrimitives.cmp_result 2:->
+HOL4.semanticPrimitives.Conv	0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.Env	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.Eq_type_error	0:HOL4.semanticPrimitives.eq_result
+HOL4.semanticPrimitives.Eq_val	0:bool 0:HOL4.semanticPrimitives.eq_result 2:->
+HOL4.semanticPrimitives.ExnStamp	0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:->
+HOL4.semanticPrimitives.Litv	0:HOL4.ast.lit 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.Loc	0:bool 0:HOL4.num.num 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.Rabort	0:HOL4.semanticPrimitives.abort 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Recclosure	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.semanticPrimitives.v 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Rerr	'b 1:HOL4.semanticPrimitives.error_result 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.Rffi_error	0:HOL4.ffi.final_event 0:HOL4.semanticPrimitives.abort 2:->
+HOL4.semanticPrimitives.Rraise	'a 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rval	'a 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.TypeStamp	0:HOL4.mlstring.mlstring 0:HOL4.num.num 0:HOL4.num.num 0:HOL4.semanticPrimitives.stamp 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Vectorv	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.W8array	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.chars_to_ws	0:HOL4.string.char 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 2:->
+HOL4.semanticPrimitives.check_type	0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.chr_exn_v	0:HOL4.semanticPrimitives.v
+HOL4.semanticPrimitives.chr_stamp	0:HOL4.semanticPrimitives.stamp
+HOL4.semanticPrimitives.cmp_result_CASE	0:HOL4.semanticPrimitives.cmp_result 0:HOL4.integer.int 'a 2:-> 'a 'a 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.compare_int	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.semanticPrimitives.compare_lit	0:HOL4.ast.lit 0:HOL4.ast.lit 0:HOL4.semanticPrimitives.cmp_result 2:-> 2:->
+HOL4.semanticPrimitives.compare_stamp	0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.cmp_result 2:-> 2:->
+HOL4.semanticPrimitives.copy_array	'a 1:HOL4.list.list 0:HOL4.integer.int 2:HOL4.pair.prod 0:HOL4.integer.int 'a 1:HOL4.list.list 0:HOL4.integer.int 2:HOL4.pair.prod 1:HOL4.option.option 'a 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.ctor_same_type	0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.dest_Litv	0:HOL4.semanticPrimitives.v 0:HOL4.ast.lit 1:HOL4.option.option 2:->
+HOL4.semanticPrimitives.div_exn_v	0:HOL4.semanticPrimitives.v
+HOL4.semanticPrimitives.div_stamp	0:HOL4.semanticPrimitives.stamp
+HOL4.semanticPrimitives.do_app	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.ast.op 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_arith	0:HOL4.ast.arith 0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.sum.sum 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_compare	0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.cmp_result 2:-> 2:->
+HOL4.semanticPrimitives.do_compare_list	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.cmp_result 2:-> 2:->
+HOL4.semanticPrimitives.do_conversion	0:HOL4.semanticPrimitives.v 0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.sum.sum 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_eq	0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.eq_result 2:-> 2:->
+HOL4.semanticPrimitives.do_test	0:HOL4.ast.test 0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.eq_result 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.eq_result_CASE	0:HOL4.semanticPrimitives.eq_result 0:bool 'a 2:-> 'a 'a 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.int_cmp	0:HOL4.ast.opb 0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.num_cmp	0:HOL4.ast.opb 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.shift64_lookup	0:HOL4.ast.shift 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.num.num 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.shift8_lookup	0:HOL4.ast.shift 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.num.num 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.store_assign	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.store_lookup	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.store_v_CASE	'a 1:HOL4.semanticPrimitives.store_v 'a 'b 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'b 2:-> 'a 1:HOL4.list.list 'b 2:-> 0:HOL4.ast.thunk_mode 'a 'b 2:-> 2:-> 'b 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.str_cmp	0:bool 0:HOL4.ast.opb 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.sub_exn_v	0:HOL4.semanticPrimitives.v
+HOL4.semanticPrimitives.the_Boolv	0:HOL4.semanticPrimitives.v 0:bool 2:->
+HOL4.semanticPrimitives.the_Litv_Char	0:HOL4.semanticPrimitives.v 0:HOL4.string.char 2:->
+HOL4.semanticPrimitives.the_Litv_Float64	0:HOL4.semanticPrimitives.v 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:->
+HOL4.semanticPrimitives.the_Litv_IntLit	0:HOL4.semanticPrimitives.v 0:HOL4.integer.int 2:->
+HOL4.semanticPrimitives.the_Litv_Word64	0:HOL4.semanticPrimitives.v 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:->
+HOL4.semanticPrimitives.the_Litv_Word8	0:HOL4.semanticPrimitives.v 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 2:->
+HOL4.semanticPrimitives.v_CASE	0:HOL4.semanticPrimitives.v 0:HOL4.ast.lit 'a 2:-> 0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 'a 2:-> 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 'a 2:-> 2:-> 2:-> 0:bool 0:HOL4.num.num 'a 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 'a 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 'a 2:-> 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.ws_to_chars	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:HOL4.string.char 1:HOL4.list.list 2:->
+HOL4.string.CHR	0:HOL4.num.num 0:HOL4.string.char 2:->
+HOL4.string.ORD	0:HOL4.string.char 0:HOL4.num.num 2:->
+HOL4.sum.INL	'a 'a 'b 2:HOL4.sum.sum 2:->
+HOL4.sum.INR	'b 'a 'b 2:HOL4.sum.sum 2:->
+HOL4.sum.sum_CASE	'a 'b 2:HOL4.sum.sum 'a 'c 2:-> 'b 'c 2:-> 'c 2:-> 2:-> 2:->
+HOL4.words.n2w	0:HOL4.num.num 0:bool 'a 2:HOL4.fcp.cart 2:->
+HOL4.words.w2n	0:bool 'a 2:HOL4.fcp.cart 0:HOL4.num.num 2:->
+HOL4.words.word_2comp	0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 2:->
+HOL4.words.word_add	0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_and	0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_asr	0:bool 'a 2:HOL4.fcp.cart 0:HOL4.num.num 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_lsl	0:bool 'a 2:HOL4.fcp.cart 0:HOL4.num.num 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_lsr	0:bool 'a 2:HOL4.fcp.cart 0:HOL4.num.num 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_or	0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_ror	0:bool 'a 2:HOL4.fcp.cart 0:HOL4.num.num 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_sub	0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+HOL4.words.word_xor	0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+Unwanted.id	0:HOL4.num.num 0:HOL4.num.num 2:->

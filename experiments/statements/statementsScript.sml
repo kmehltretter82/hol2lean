@@ -4,7 +4,7 @@
 Theory statements
 Ancestors
   typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
-  referenceFragment callFragment dataFragment matchFragment openFragment
+  referenceFragment callFragment dataFragment matchFragment openFragment opsFragment primFragment
 Libs
   preamble
 
@@ -238,3 +238,77 @@ val _ = selected "semanticPrimitives" "openRuntime" ["recordtype_sem_env_seldef_
   "check_type_def","con_arity_def","check_shape_def"]
 val _ = selected "openFragment" "openEvaluation" ["open_evaluate_open","open_evaluate_assert"]
 val _ = selected "typeSound" "openSoundness" ["shape_type_sound"]
+
+fun ops name facts = selected "opsFragment" name facts
+val _ = library "opsLibrary" [
+  ("combin",["UPDATE_def"]),
+  ("arithmetic",["GREATER_EQ"]),
+  ("list",["TAKE_def","DROP_def"]),
+  ("rich_list",["SPLITP"]),
+  ("integer",["int_cases","INT_INJ","int_eq_calculate","INT_LT_CALCULATE","INT_LE_LT","INT_ADD_CALCULATE","INT_ABS","Num"]),
+  ("mlstring",["LENGTH_explode","strcat_thm","scan_eq_def","scan_neq_def"]),
+  ("misc",["shift_seq_def"])]
+val _ = ops "opsSyntax" ["ops_op_distinct"]
+val _ = ops "opsTyping" ["ops_type_op"]
+val _ = export "opsRuntime" (
+  map (fn n => (n, DB.fetch "semanticPrimitives" n))
+    (dataFacts "eq_result" @ ["sub_exn_v_def","list_to_v_def","v_to_char_list_def","vs_to_string_def",
+      "copy_array_def","ctor_same_type_def","do_eq_def"]) @
+  map (fn n => (n, DB.fetch "opsFragment" n))
+    ["ops_do_app_misc","ops_do_app_vec","ops_do_app_arr","ops_do_app_str","ops_do_app_w8","ops_state_ptreq"])
+val _ = ops "opsEvaluation" ["ops_evaluate_ptreq","ops_evaluate_app"]
+val _ = selected "typeSound" "opsSoundness" ["op_type_sound"]
+
+(* The remaining typed operators. Their word operations come from HOL4's
+   finite Cartesian products, so the defining equations are exported too. *)
+fun prims name facts = selected "primFragment" name facts
+val enumFacts = ["distinct","induction","case_def"]
+val basicEnum = ["distinct","induction"]
+fun facts kinds t = map (fn f => t ^ "_" ^ f) kinds
+val _ = library "primLibrary" [
+  ("bool",["ITSELF_UNIQUE"]),
+  ("sum",["INR_INL_11","sum_distinct","sum_INDUCT","sum_case_def"]),
+  ("arithmetic",["MULT","GREATER_DEF","EXP","ODD","DIVISION","DIV_0","MOD_0"]),
+  ("pred_set",["UNIV_DEF","CARD_DEF"]),
+  ("integer",["int_sub","int_gt","int_ge","INT_MUL_CALCULATE","int_exp","int_div","int_mod","int_quot","int_rem"]),
+  ("mlstring",["mlstring_lt_inv_image","mlstring_le_thm","mlstring_gt_thm","mlstring_ge_thm",
+    "fast_lt_def","fast_le_def","fast_gt_def","fast_ge_def"])]
+val _ = library "primWords" [
+  ("fcp",["dimindex_def","index_one","index_bit0","finite_bit0","CART_EQ","FCP_BETA","FCP_UPDATE_def"]),
+  ("bit",["MOD_2EXP_def","DIV_2EXP_def","BITS_def","BIT_def","SBIT_def"]),
+  ("sum_num",["SUM_def"]),
+  ("words",["dimword_def","w2n_def","n2w_def","word_2comp_def","word_add_def","word_sub_def",
+    "word_and_def","word_or_def","word_xor_def","word_msb_def","word_lsl_def","word_lsr_def",
+    "word_asr_def","word_ror_def"]),
+  ("integer_word",["i2w_def"]),
+  ("mlstring",["char_to_word8_def","word8_to_char_def"])]
+val _ = selected "int_bitwise" "primBits" ["int_not_def","bits_of_num_def","bits_of_int_def",
+  "num_of_bits_def","int_of_bits_def","bits_bitwise_def","int_bitwise_def","int_and_def","int_or_def",
+  "int_xor_def","int_shift_def"]
+val _ = export "primSyntax"
+  (map (fn n => (n, DB.fetch "ast" n))
+    (List.concat (map (facts enumFacts) ["shift","div_round","opb"] @ [dataFacts "arith", facts basicFacts "test"]) @
+      ["word_size_case_def","prim_type_case_def"]) @
+   map (fn n => (n, DB.fetch "primFragment" n)) ["prim_op_injective","prim_op_distinct"])
+val _ = export "primTyping"
+  (map (fn n => (n, DB.fetch "typeSystem" n))
+    ["supported_test_def","supported_arith_def","supported_conversion_def"] @
+   [("prim_type_op", DB.fetch "primFragment" "prim_type_op")])
+val _ = export "primForeign"
+  (map (fn n => (n, DB.fetch "ffi" n))
+    (List.concat (map (facts basicEnum) ["ffi_outcome","shmem_op"] @
+      map (facts basicFacts) ["ffiname"] @
+      map dataFacts ["oracle_result","ffi_result"]) @
+      ["io_event_11","io_event_induction","final_event_11","final_event_induction","call_FFI_def"]) @
+   map (fn n => (n, DB.fetch "primFragment" n)) ["prim_ffi_updates","prim_ffi_equal"])
+val _ = export "primRuntime"
+  (map (fn n => (n, DB.fetch "binary_ieee" n)) ["rounding_distinct","rounding_induction"] @
+   map (fn n => (n, DB.fetch "fpSem" n)) ["fix_NaN_def","fp_cmp_def"] @
+   map (fn n => (n, DB.fetch "semanticPrimitives" n))
+    (dataFacts "cmp_result" @ ["chr_exn_v_def","div_exn_v_def","compare_int_def","compare_lit_def",
+      "compare_stamp_def","do_compare_def","ws_to_chars_def","chars_to_ws_def","shift8_lookup_def",
+      "shift64_lookup_def","dest_Litv_def","the_Litv_IntLit_def","the_Litv_Word8_def",
+      "the_Litv_Word64_def","the_Litv_Float64_def","the_Litv_Char_def","the_Boolv_def","num_cmp_def",
+      "int_cmp_def","str_cmp_def","do_test_def","do_arith_def","do_conversion_def"]) @
+   map (fn n => (n, DB.fetch "primFragment" n)) ["prim_do_app","prim_do_app_bytes"])
+val _ = prims "primEvaluation" ["prim_evaluate_app"]

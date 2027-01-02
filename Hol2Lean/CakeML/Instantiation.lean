@@ -118,11 +118,31 @@ theorem TypedList.closed {g d es ts} (typed : TypedList g d es ts) (h : Base g d
   | .cons e es => List.forall_mem_cons.mpr ⟨e.closed h,es.closed h⟩
 end
 
+theorem subPrim (p : Prim) : sub args (primType p) = primType p := by
+  cases p <;> (try cases ‹WordSize›) <;>
+    simp [primType,Tint,Tbool,Tchar,Tstring,Tword8,Tword64,Tdouble,subApp]
+
 theorem subOp {op ts} (ht : typeOp op ts t) :
     typeOp op (ts.map (sub args)) (sub args t) := by
   cases op <;> simp only [typeOp] at *
-  all_goals first | obtain ⟨a,rfl,rfl⟩ := ht | obtain ⟨a,rfl⟩ := ht | subst ts
-  all_goals simp [Tref,Ttup,subApp,subFn]
+  case arith o p =>
+    obtain ⟨same,rfl,count⟩ := ht
+    refine ⟨fun u hu => ?_,subPrim p,by rwa [List.length_map]⟩
+    obtain ⟨w,hw,rfl⟩ := List.mem_map.mp hu
+    rw [same w hw,subPrim]
+  case convert p q =>
+    obtain ⟨rfl,rfl,h⟩ := ht
+    exact ⟨by simp [subPrim],subPrim q,h⟩
+  case test o p =>
+    obtain ⟨rfl,rfl,h⟩ := ht
+    exact ⟨by simp [subPrim],subPrim .bool,h⟩
+  all_goals first
+    | obtain ⟨rfl,a,rfl⟩ := ht
+    | obtain ⟨rfl,rfl⟩ := ht
+    | obtain ⟨a,rfl,rfl⟩ := ht
+    | obtain ⟨a,rfl⟩ := ht
+    | subst ts
+  all_goals simp [Tref,Ttup,Tbool,Tint,Tchar,Tstring,Tword8,Tword8array,Tlist,Tvector,Tarray,subApp,subFn]
 
 noncomputable def subBindings (args : List Ty) (bs : Bindings) : Bindings :=
   bs.map (fun p => (p.1,sub args p.2))

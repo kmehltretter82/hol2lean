@@ -1,0 +1,42 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.*	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.+	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.BIT1	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.BIT2	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.DIV	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.ODD	0:HOL4.num.num 0:bool 2:->
+HOL4.arithmetic.ZERO	0:HOL4.num.num
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.LET	'a 'b 2:-> 'a 'b 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.int_bitwise.bits_bitwise	'b 'c 'a 2:-> 2:-> 'b 1:HOL4.list.list 'b 2:HOL4.pair.prod 'c 1:HOL4.list.list 'c 2:HOL4.pair.prod 'a 1:HOL4.list.list 'a 2:HOL4.pair.prod 2:-> 2:-> 2:->
+HOL4.int_bitwise.bits_of_int	0:HOL4.integer.int 0:bool 1:HOL4.list.list 0:bool 2:HOL4.pair.prod 2:->
+HOL4.int_bitwise.bits_of_num	0:HOL4.num.num 0:bool 1:HOL4.list.list 2:->
+HOL4.int_bitwise.int_and	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.int_bitwise.int_bitwise	0:bool 0:bool 0:bool 2:-> 2:-> 0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:-> 2:->
+HOL4.int_bitwise.int_not	0:HOL4.integer.int 0:HOL4.integer.int 2:->
+HOL4.int_bitwise.int_of_bits	0:bool 1:HOL4.list.list 0:bool 2:HOL4.pair.prod 0:HOL4.integer.int 2:->
+HOL4.int_bitwise.int_or	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.int_bitwise.int_shift	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.int_bitwise.int_xor	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.int_bitwise.num_of_bits	0:bool 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.integer.Num	0:HOL4.integer.int 0:HOL4.num.num 2:->
+HOL4.integer.int_div	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_exp	0:HOL4.integer.int 0:HOL4.num.num 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_le	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_lt	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_mul	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_of_num	0:HOL4.num.num 0:HOL4.integer.int 2:->
+HOL4.integer.int_sub	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.num.0	0:HOL4.num.num
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+Unwanted.id	0:HOL4.num.num 0:HOL4.num.num 2:->
