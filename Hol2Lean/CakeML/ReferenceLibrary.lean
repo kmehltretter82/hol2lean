@@ -18,16 +18,16 @@ private def proofs : List (String × String) := [
   ("result_case_def",compute), ("recordtype_sem_env_seldef_v_fupd_def",compute),
   ("ref_allocate",compute),
   ("ref_read","intro s ffi b n
-  simp only [doApp]
+  simp only [doApp,doTyped]
   cases CakeML.lookup n s <;> first | rfl | cases ‹Cell Val› <;> rfl"),
   ("ref_write","intro s ffi b n v
-  simp only [doApp,writeRefEq]
+  simp only [doApp,doTyped,writeRefEq]
   cases assign n (.ref v) s <;> rfl"),
   ("ref_state_updates",compute),
   ("ref_bad_args","repeat' apply And.intro
   all_goals
     intro s ffi vs h
-    rcases vs with _ | ⟨v,_|⟨w,_|_⟩⟩ <;> first | rfl | cases v <;> simp_all [All,doApp]
+    rcases vs with _ | ⟨v,_|⟨w,_|_⟩⟩ <;> first | rfl | cases v <;> simp_all [All,doApp,doTyped]
   all_goals exact False.elim (h _ Iff.rfl)")] ++
   (["bind_stamp_def","chr_stamp_def","div_stamp_def","subscript_stamp_def","bool_type_num_def",
     "list_type_num_def","ctMap_has_exns_def","ctMap_has_bools_def","ctMap_has_lists_def",

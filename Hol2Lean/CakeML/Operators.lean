@@ -25,6 +25,11 @@ inductive Test where
   | equal | compare (o : Order) | altCompare (o : Order)
   deriving Inhabited, DecidableEq
 
+-- Thunks delay a computation. Forcing one runs it and keeps the value.
+inductive ThunkOp where
+  | alloc (m : ThunkMode) | update (m : ThunkMode) | force
+  deriving Inhabited, DecidableEq
+
 def shiftCase (s : Shift) (a b c d : α) : α :=
   match s with | .left => a | .right => b | .signed => c | .rotate => d
 def roundingCase (r : Rounding) (a b : α) : α := match r with | .towardZero => a | .down => b

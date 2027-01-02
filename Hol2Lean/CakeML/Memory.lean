@@ -14,7 +14,7 @@ abbrev Byte := Cart Prop (Twice (Twice (Twice Unit)))
 
 inductive ThunkMode where
   | evaluated | pending
-  deriving Inhabited
+  deriving Inhabited, DecidableEq
 
 def thunkCase (m : ThunkMode) (a b : α) : α :=
   match m with | .evaluated => a | .pending => b

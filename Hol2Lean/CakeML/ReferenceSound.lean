@@ -9,7 +9,7 @@ private def proofs : List (String × String) := [
   have ordered := revRel args
   rw [List.reverse_reverse] at ordered
   obtain ⟨f,s,v,ext,typed,run,hv⟩ := primitive ffi ok.1 hs ops hop free ordered
-  exact ⟨f,s,ffi,.val v,ext,typed,run,hv⟩"),
+  exact ⟨f,s,ffi,.val v,ext,typed,(typedApp hop _ _).trans run,hv⟩"),
   ("ref_evaluate_sound", "rintro s env es r s' g ts m c ⟨run,hg,ok,he,_,hs,typed⟩
   cases evaluateSound (d := .empty) (n := 0) ok ⟨hg,trivial,rfl⟩ hs he (fun ne => (ne rfl).elim) typed with
   | success f s'' vs ext out nt ne eq values _ =>

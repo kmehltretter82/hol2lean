@@ -537,7 +537,7 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     (notCall : op ≠ .call) (notPtrEq : op ≠ .ptrEq) (notForeign : ∀ x, op ≠ .ffi x)
     (ht : typeOp op ts t) (free : checkFree 0 [] t) (args : listRel (Has 0 c m) vs ts) :
     ∃ f s' r, storeTypeExtension m f ∧ StoreOK c s' f ∧
-      doApp (s,ffi) op vs = some ((s',ffi),r) ∧
+      doTyped (s,ffi) op vs = some ((s',ffi),r) ∧
       match r with
       | .val v => Has 0 c f v t
       | .err (.raise v) => Has 0 c f v Texn
@@ -562,14 +562,14 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨xs,hx,hxs⟩ := listCanonical ok.1 ok.2.2.2 v1 args.1
     obtain ⟨ys,hy,hys⟩ := listCanonical ok.1 ok.2.2.2 v2 args.2
     have fa : checkFree 0 [] a := by simpa [Tlist,checkFree] using free
-    refine ⟨m,s,.val (listToV (xs ++ ys)),extR,hs,by simp only [doApp,hx,hy]; rfl,?_⟩
+    refine ⟨m,s,.val (listToV (xs ++ ys)),extR,hs,by simp only [doTyped,hx,hy]; rfl,?_⟩
     exact listToVTyped ok fa fun w hw => (List.mem_append.mp hw).elim (hxs w) (hys w)
   case equality =>
     obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨b,hb⟩ := checkEqSound ok.1 v1 v2 a args.1 args.2
     have hb' : checkEq v1 v2 = some b := hb
-    exact ⟨m,s,.val (if b then yes else no),extR,hs,by simp only [doApp,hb']; rfl,boolValTyped ok b⟩
+    exact ⟨m,s,.val (if b then yes else no),extR,hs,by simp only [doTyped,hb']; rfl,boolValTyped ok b⟩
   case configGC =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> simp [listRel] at args
@@ -581,17 +581,17 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
     obtain ⟨xs,hx,hxs⟩ := listCanonical ok.1 ok.2.2.2 v args
     have fa : checkFree 0 [] a := by simpa [Tvector,checkFree] using free
-    exact ⟨m,s,.val (.vector xs),extR,hs,by simp only [doApp,hx]; rfl,roll (.vector ⟨fa,hxs⟩)⟩
+    exact ⟨m,s,.val (.vector xs),extR,hs,by simp only [doTyped,hx]; rfl,roll (.vector ⟨fa,hxs⟩)⟩
   case vsub =>
     subst ts
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨xs,rfl,hxs⟩ := vectorCanonical ok.1 args.1
     obtain ⟨i,rfl⟩ := intCanonical ok.1 args.2
     by_cases neg : i < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_left neg]; rfl,subException ok⟩
     · by_cases lt : i.natAbs < xs.length
-      · exact ⟨m,s,.val xs[i.natAbs],extR,hs,by simp only [doApp,ite_eq_right neg,dite_eq_left lt]; rfl,hxs _ (List.getElem_mem lt)⟩
-      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
+      · exact ⟨m,s,.val xs[i.natAbs],extR,hs,by simp only [doTyped,ite_eq_right neg,dite_eq_left lt]; rfl,hxs _ (List.getElem_mem lt)⟩
+      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
   case vlength =>
     obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
@@ -605,9 +605,9 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨len,rfl⟩ := intCanonical ok.1 args.2.2
     have fa : checkFree 0 [] a := by simpa [Tvector,checkFree] using free
     cases h : copyArray (xs,off) len none with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,h]; rfl,subException ok⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,h]; rfl,subException ok⟩
     | some cs =>
-      refine ⟨m,s,.val (.vector cs),extR,hs,by simp only [doApp,h]; rfl,roll (.vector ⟨fa,fun x hx => ?_⟩)⟩
+      refine ⟨m,s,.val (.vector cs),extR,hs,by simp only [doTyped,h]; rfl,roll (.vector ⟨fa,fun x hx => ?_⟩)⟩
       rcases copyArrayMem h x hx with m1 | ⟨_,_,hc,_⟩
       · exact hxs x m1
       · cases hc
@@ -616,7 +616,7 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨k,rfl⟩ := intCanonical ok.1 args.1
     by_cases neg : k < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_left neg]; rfl,subException ok⟩
     · have fa : checkFree 0 [] a := by simpa [Tarray,checkFree] using free
       have elems : ∀ x ∈ List.replicate k.natAbs v2, Has 0 c m x a := fun x hx =>
         (List.eq_of_mem_replicate hx) ▸ args.2
@@ -624,7 +624,7 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
         store_alloc_type_sound staticModel c m s (.array (List.replicate k.natAbs v2)) (.array a)
           ⟨ok.1,hs,elems⟩
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj ha
-      exact ⟨f,_,.val (.loc True s.length),ext,typed,by simp only [doApp,ite_eq_right neg]; rfl,roll (.array ⟨fa,hk⟩)⟩
+      exact ⟨f,_,.val (.loc True s.length),ext,typed,by simp only [doTyped,ite_eq_right neg]; rfl,roll (.array ⟨fa,hk⟩)⟩
   case aallocEmpty =>
     obtain ⟨rfl,a,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
@@ -641,30 +641,30 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨k,xs,rfl,_,found,hxs⟩ := arrayCanonical ok.1 hs args.1
     obtain ⟨i,rfl⟩ := intCanonical ok.1 args.2
     by_cases neg : i < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_left neg]; rfl,subException ok⟩
     · by_cases lt : i.natAbs < xs.length
-      · exact ⟨m,s,.val xs[i.natAbs],extR,hs,by simp only [doApp,found,ite_eq_right neg,dite_eq_left lt]; rfl,hxs _ (List.getElem_mem lt)⟩
-      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
+      · exact ⟨m,s,.val xs[i.natAbs],extR,hs,by simp only [doTyped,found,ite_eq_right neg,dite_eq_left lt]; rfl,hxs _ (List.getElem_mem lt)⟩
+      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
   case alength =>
     obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
     obtain ⟨k,xs,rfl,_,found,_⟩ := arrayCanonical ok.1 hs args
-    exact ⟨m,s,.val (.lit (.int (Int.ofNat xs.length))),extR,hs,by simp only [doApp,found]; rfl,roll .int⟩
+    exact ⟨m,s,.val (.lit (.int (Int.ofNat xs.length))),extR,hs,by simp only [doTyped,found]; rfl,roll .int⟩
   case aupdate =>
     obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | _⟩⟩⟩ <;> simp [listRel] at args
     obtain ⟨k,xs,rfl,hk,found,hxs⟩ := arrayCanonical ok.1 hs args.1
     obtain ⟨i,rfl⟩ := intCanonical ok.1 args.2.1
     by_cases neg : i < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_left neg]; rfl,subException ok⟩
     · by_cases ge : i.natAbs ≥ xs.length
-      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_right neg,ite_eq_left ge]; rfl,subException ok⟩
+      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_right neg,ite_eq_left ge]; rfl,subException ok⟩
       · have elems : ∀ y ∈ lupdate v3 i.natAbs xs, Has 0 c m y a := fun y hy =>
           (memSet hy).elim (fun e => e ▸ args.2.2) (hxs y)
         obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s
           (.array (lupdate v3 i.natAbs xs)) (.array a) k ⟨hs,hk,elems⟩
         refine ⟨m,s',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-        simp only [doApp,found,ite_eq_right neg,ite_eq_right ge]
+        simp only [doTyped,found,ite_eq_right neg,ite_eq_right ge]
         erw [writeArrayEq,ha]
         rfl
   case copyVecArr =>
@@ -676,7 +676,7 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨dst,ws,rfl,hk,found,hws⟩ := arrayCanonical ok.1 hs args.2.2.2.1
     obtain ⟨dstoff,rfl⟩ := intCanonical ok.1 args.2.2.2.2
     cases h : copyArray (xs,off) len (some (ws,dstoff)) with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,h]; rfl,subException ok⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,h]; rfl,subException ok⟩
     | some cs =>
       have elems : ∀ x ∈ cs, Has 0 c m x a := fun x hx => by
         rcases copyArrayMem h x hx with m1 | ⟨_,_,hc,m2⟩
@@ -685,7 +685,7 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
           exact hws x m2
       obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s (.array cs) (.array a) dst ⟨hs,hk,elems⟩
       refine ⟨m,s',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-      simp only [doApp,found,h]
+      simp only [doTyped,found,h]
       erw [writeArrayEq,ha]
       rfl
   case copyArrVec =>
@@ -696,9 +696,9 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨len,rfl⟩ := intCanonical ok.1 args.2.2
     have fa : checkFree 0 [] a := by simpa [Tvector,checkFree] using free
     cases h : copyArray (ws,off) len none with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,h]; rfl,subException ok⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,h]; rfl,subException ok⟩
     | some cs =>
-      refine ⟨m,s,.val (.vector cs),extR,hs,by simp only [doApp,found,h]; rfl,roll (.vector ⟨fa,fun x hx => ?_⟩)⟩
+      refine ⟨m,s,.val (.vector cs),extR,hs,by simp only [doTyped,found,h]; rfl,roll (.vector ⟨fa,fun x hx => ?_⟩)⟩
       rcases copyArrayMem h x hx with m1 | ⟨_,_,hc,_⟩
       · exact hws x m1
       · cases hc
@@ -711,7 +711,7 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨dst,ds,rfl,hk,fdst,hds⟩ := arrayCanonical ok.1 hs args.2.2.2.1
     obtain ⟨dstoff,rfl⟩ := intCanonical ok.1 args.2.2.2.2
     cases h : copyArray (ws,off) len (some (ds,dstoff)) with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,fsrc,fdst,h]; rfl,subException ok⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,fsrc,fdst,h]; rfl,subException ok⟩
     | some cs =>
       have elems : ∀ x ∈ cs, Has 0 c m x a := fun x hx => by
         rcases copyArrayMem h x hx with m1 | ⟨_,_,hc,m2⟩
@@ -720,14 +720,14 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
           exact hds x m2
       obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s (.array cs) (.array a) dst ⟨hs,hk,elems⟩
       refine ⟨m,s',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-      simp only [doApp,fsrc,fdst,h]
+      simp only [doTyped,fsrc,fdst,h]
       erw [writeArrayEq,ha]
       rfl
   case implode =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
     obtain ⟨cs,hcs⟩ := charListCanonical ok.1 ok.2.2.2 v args
-    exact ⟨m,s,.val (.lit (.str (.implode cs))),extR,hs,by simp only [doApp,hcs]; rfl,roll .str⟩
+    exact ⟨m,s,.val (.lit (.str (.implode cs))),extR,hs,by simp only [doTyped,hcs]; rfl,roll .str⟩
   case explode =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
@@ -742,10 +742,10 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨str,rfl⟩ := strCanonical ok.1 args.1
     obtain ⟨i,rfl⟩ := intCanonical ok.1 args.2
     by_cases neg : i < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_left neg]; rfl,subException ok⟩
     · by_cases lt : i.natAbs < str.bytes.length
-      · exact ⟨m,s,.val (.lit (.char str.bytes[i.natAbs])),extR,hs,by simp only [doApp,ite_eq_right neg,dite_eq_left lt]; rfl,roll .char⟩
-      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
+      · exact ⟨m,s,.val (.lit (.char str.bytes[i.natAbs])),extR,hs,by simp only [doTyped,ite_eq_right neg,dite_eq_left lt]; rfl,roll .char⟩
+      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
   case strlen =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
@@ -756,7 +756,7 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
     obtain ⟨xs,hx,hxs⟩ := listCanonical ok.1 ok.2.2.2 v args
     obtain ⟨str,hstr⟩ := vsToStringCanonical ok.1 hxs
-    exact ⟨m,s,.val (.lit (.str str)),extR,hs,by simp only [doApp,hx,hstr]; rfl,roll .str⟩
+    exact ⟨m,s,.val (.lit (.str str)),extR,hs,by simp only [doTyped,hx,hstr]; rfl,roll .str⟩
   case copyStrStr =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | _⟩⟩⟩ <;> simp [listRel] at args
@@ -764,8 +764,8 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨off,rfl⟩ := intCanonical ok.1 args.2.1
     obtain ⟨len,rfl⟩ := intCanonical ok.1 args.2.2
     cases h : copyArray (str.bytes,off) len none with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,h]; rfl,subException ok⟩
-    | some cs => exact ⟨m,s,.val (.lit (.str (.implode cs))),extR,hs,by simp only [doApp,h]; rfl,roll .str⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,h]; rfl,subException ok⟩
+    | some cs => exact ⟨m,s,.val (.lit (.str (.implode cs))),extR,hs,by simp only [doTyped,h]; rfl,roll .str⟩
   case strScanEq =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | ⟨v4,_ | _⟩⟩⟩⟩ <;> simp [listRel] at args
@@ -775,8 +775,8 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨str,rfl⟩ := strCanonical ok.1 args.2.2.2
     by_cases h : 0 ≤ start ∧ start ≤ Int.ofNat (strlen str) ∧ 0 ≤ stop ∧ stop ≤ Int.ofNat (strlen str)
     · exact ⟨m,s,.val (.lit (.int (Int.ofNat (scanEq start.natAbs stop.natAbs ch str)))),extR,hs,
-        by simp only [doApp,ite_eq_left h]; rfl,roll .int⟩
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_right h]; rfl,subException ok⟩
+        by simp only [doTyped,ite_eq_left h]; rfl,roll .int⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_right h]; rfl,subException ok⟩
   case strScanNeq =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | ⟨v4,_ | _⟩⟩⟩⟩ <;> simp [listRel] at args
@@ -786,34 +786,34 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨str,rfl⟩ := strCanonical ok.1 args.2.2.2
     by_cases h : 0 ≤ start ∧ start ≤ Int.ofNat (strlen str) ∧ 0 ≤ stop ∧ stop ≤ Int.ofNat (strlen str)
     · exact ⟨m,s,.val (.lit (.int (Int.ofNat (scanNeq start.natAbs stop.natAbs ch str)))),extR,hs,
-        by simp only [doApp,ite_eq_left h]; rfl,roll .int⟩
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_right h]; rfl,subException ok⟩
+        by simp only [doTyped,ite_eq_left h]; rfl,roll .int⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_right h]; rfl,subException ok⟩
   case aw8alloc =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨k,rfl⟩ := intCanonical ok.1 args.1
     obtain ⟨w,rfl⟩ := word8Canonical ok.1 args.2
     by_cases neg : k < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,ite_eq_left neg]; rfl,subException ok⟩
     · obtain ⟨s',f,lnum,ext,ha,typed,hk⟩ :=
         store_alloc_type_sound staticModel c m s (.bytes (List.replicate k.natAbs w)) .bytes ⟨ok.1,hs,trivial⟩
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj ha
-      exact ⟨f,_,.val (.loc True s.length),ext,typed,by simp only [doApp,ite_eq_right neg]; rfl,roll (.bytes hk)⟩
+      exact ⟨f,_,.val (.loc True s.length),ext,typed,by simp only [doTyped,ite_eq_right neg]; rfl,roll (.bytes hk)⟩
   case aw8sub =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨k,ws,rfl,_,found⟩ := bytesCanonical ok.1 hs args.1
     obtain ⟨i,rfl⟩ := intCanonical ok.1 args.2
     by_cases neg : i < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_left neg]; rfl,subException ok⟩
     · by_cases lt : i.natAbs < ws.length
-      · exact ⟨m,s,.val (.lit (.word8 ws[i.natAbs])),extR,hs,by simp only [doApp,found,ite_eq_right neg,dite_eq_left lt]; rfl,roll .word8⟩
-      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
+      · exact ⟨m,s,.val (.lit (.word8 ws[i.natAbs])),extR,hs,by simp only [doTyped,found,ite_eq_right neg,dite_eq_left lt]; rfl,roll .word8⟩
+      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_right neg,dite_eq_right lt]; rfl,subException ok⟩
   case aw8length =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
     obtain ⟨k,ws,rfl,_,found⟩ := bytesCanonical ok.1 hs args
-    exact ⟨m,s,.val (.lit (.int (Int.ofNat ws.length))),extR,hs,by simp only [doApp,found]; rfl,roll .int⟩
+    exact ⟨m,s,.val (.lit (.int (Int.ofNat ws.length))),extR,hs,by simp only [doTyped,found]; rfl,roll .int⟩
   case aw8update =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | _⟩⟩⟩ <;> simp [listRel] at args
@@ -821,13 +821,13 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨i,rfl⟩ := intCanonical ok.1 args.2.1
     obtain ⟨w,rfl⟩ := word8Canonical ok.1 args.2.2
     by_cases neg : i < 0
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_left neg]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_left neg]; rfl,subException ok⟩
     · by_cases ge : i.natAbs ≥ ws.length
-      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_right neg,ite_eq_left ge]; rfl,subException ok⟩
+      · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_right neg,ite_eq_left ge]; rfl,subException ok⟩
       · obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s
           (.bytes (lupdate w i.natAbs ws)) .bytes k ⟨hs,hk,trivial⟩
         refine ⟨m,s',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-        simp only [doApp,found,ite_eq_right neg,ite_eq_right ge]
+        simp only [doTyped,found,ite_eq_right neg,ite_eq_right ge]
         erw [writeBytesEq,ha]
         rfl
   case copyAw8Aw8 =>
@@ -839,11 +839,11 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨dst,ds,rfl,hk,fdst⟩ := bytesCanonical ok.1 hs args.2.2.2.1
     obtain ⟨dstoff,rfl⟩ := intCanonical ok.1 args.2.2.2.2
     cases h : copyArray (ws,off) len (some (ds,dstoff)) with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,fsrc,fdst,h]; rfl,subException ok⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,fsrc,fdst,h]; rfl,subException ok⟩
     | some cs =>
       obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s (.bytes cs) .bytes dst ⟨hs,hk,trivial⟩
       refine ⟨m,s',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-      simp only [doApp,fsrc,fdst,h]
+      simp only [doTyped,fsrc,fdst,h]
       erw [writeBytesEq,ha]
       rfl
   case aw8ScanEq =>
@@ -854,8 +854,8 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨w,rfl⟩ := word8Canonical ok.1 args.2.2.1
     obtain ⟨k,ws,rfl,_,found⟩ := bytesCanonical ok.1 hs args.2.2.2
     by_cases h : 0 ≤ start ∧ start ≤ Int.ofNat ws.length ∧ 0 ≤ stop ∧ stop ≤ Int.ofNat ws.length
-    · exact ⟨m,s,.val (.lit (.int (Int.ofNat _))),extR,hs,by simp only [doApp,found,ite_eq_left h]; rfl,roll .int⟩
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_right h]; rfl,subException ok⟩
+    · exact ⟨m,s,.val (.lit (.int (Int.ofNat _))),extR,hs,by simp only [doTyped,found,ite_eq_left h]; rfl,roll .int⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_right h]; rfl,subException ok⟩
   case aw8ScanNeq =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | ⟨v4,_ | _⟩⟩⟩⟩ <;> simp [listRel] at args
@@ -864,42 +864,42 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨w,rfl⟩ := word8Canonical ok.1 args.2.2.1
     obtain ⟨k,ws,rfl,_,found⟩ := bytesCanonical ok.1 hs args.2.2.2
     by_cases h : 0 ≤ start ∧ start ≤ Int.ofNat ws.length ∧ 0 ≤ stop ∧ stop ≤ Int.ofNat ws.length
-    · exact ⟨m,s,.val (.lit (.int (Int.ofNat _))),extR,hs,by simp only [doApp,found,ite_eq_left h]; rfl,roll .int⟩
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,ite_eq_right h]; rfl,subException ok⟩
+    · exact ⟨m,s,.val (.lit (.int (Int.ofNat _))),extR,hs,by simp only [doTyped,found,ite_eq_left h]; rfl,roll .int⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,ite_eq_right h]; rfl,subException ok⟩
   case arith o p =>
     obtain ⟨same,rfl,count⟩ := ht
     rw [← relLength args] at count
     have valid : ∀ v ∈ vs, checkPrim p v := fun v hv => primSound ok.1 ok.2.1 p (relOf same args v hv)
     obtain ⟨r,run,typed⟩ := arithSound (m := m) ok count
     cases r with
-    | inl x => exact ⟨m,s,.err (.raise x),extR,hs,by simp only [doApp,ite_eq_left valid,run]; rfl,typed⟩
-    | inr v => exact ⟨m,s,.val v,extR,hs,by simp only [doApp,ite_eq_left valid,run]; rfl,typed⟩
+    | inl x => exact ⟨m,s,.err (.raise x),extR,hs,by simp only [doTyped,ite_eq_left valid,run]; rfl,typed⟩
+    | inr v => exact ⟨m,s,.val v,extR,hs,by simp only [doTyped,ite_eq_left valid,run]; rfl,typed⟩
   case convert p q =>
     obtain ⟨rfl,rfl,conv⟩ := ht
     rcases vs with _ | ⟨v,_ | _⟩ <;> simp [listRel] at args
     have valid : checkPrim p v := primSound ok.1 ok.2.1 p args
     obtain ⟨r,run,typed⟩ := convertSound (m := m) ok conv v
     cases r with
-    | inl x => exact ⟨m,s,.err (.raise x),extR,hs,by simp only [doApp,ite_eq_left valid,run]; rfl,typed⟩
-    | inr v => exact ⟨m,s,.val v,extR,hs,by simp only [doApp,ite_eq_left valid,run]; rfl,typed⟩
+    | inl x => exact ⟨m,s,.err (.raise x),extR,hs,by simp only [doTyped,ite_eq_left valid,run]; rfl,typed⟩
+    | inr v => exact ⟨m,s,.val v,extR,hs,by simp only [doTyped,ite_eq_left valid,run]; rfl,typed⟩
   case test o p =>
     obtain ⟨rfl,rfl,able⟩ := ht
     rcases vs with _ | ⟨v,_ | ⟨w,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨b,hb⟩ := testSound ok able args.1 args.2
-    exact ⟨m,s,.val (if b then yes else no),extR,hs,by simp only [doApp,hb]; rfl,boolValTyped ok b⟩
+    exact ⟨m,s,.val (if b then yes else no),extR,hs,by simp only [doTyped,hb]; rfl,boolValTyped ok b⟩
   case polyCompare =>
     obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_ | ⟨w,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨i,hi⟩ := compareSound ok.1 v w a args.1 args.2
-    exact ⟨m,s,.val (.lit (.int i)),extR,hs,by simp only [doApp,hi]; rfl,roll .int⟩
+    exact ⟨m,s,.val (.lit (.int i)),extR,hs,by simp only [doTyped,hi]; rfl,roll .int⟩
   case aw8subBit =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> simp [listRel] at args
     obtain ⟨k,ws,rfl,_,found⟩ := bytesCanonical ok.1 hs args.1
     obtain ⟨i,rfl⟩ := intCanonical ok.1 args.2
     by_cases h : 0 ≤ i ∧ i.natAbs / 8 < ws.length
-    · exact ⟨m,s,.val (if _ then yes else no),extR,hs,by simp only [doApp,found,dite_eq_left h]; rfl,boolTyped ok _⟩
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,dite_eq_right h]; rfl,subException ok⟩
+    · exact ⟨m,s,.val (if _ then yes else no),extR,hs,by simp only [doTyped,found,dite_eq_left h]; rfl,boolTyped ok _⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,dite_eq_right h]; rfl,subException ok⟩
   case aw8updateBit =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | _⟩⟩⟩ <;> simp [listRel] at args
@@ -912,10 +912,10 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
         (.bytes (lupdate (Words.setComponent (i.natAbs % 8) (b = true) ws[i.natAbs / 8] : Byte) (i.natAbs / 8) ws))
         .bytes k ⟨hs,hk,trivial⟩
       refine ⟨m,s',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-      simp only [doApp,found,hb',dite_eq_left h]
+      simp only [doTyped,found,hb',dite_eq_left h]
       erw [writeBytesEq,ha]
       rfl
-    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,hb',dite_eq_right h]; rfl,subException ok⟩
+    · exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,hb',dite_eq_right h]; rfl,subException ok⟩
   case copyStrAw8 =>
     obtain ⟨rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v1,_ | ⟨v2,_ | ⟨v3,_ | ⟨v4,_ | ⟨v5,_ | _⟩⟩⟩⟩⟩ <;> simp [listRel] at args
@@ -925,12 +925,12 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨dst,ws,rfl,hk,found⟩ := bytesCanonical ok.1 hs args.2.2.2.1
     obtain ⟨dstoff,rfl⟩ := intCanonical ok.1 args.2.2.2.2
     cases h : copyArray (str.bytes,off) len (some (ws.map Words.wordToChar,dstoff)) with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,h]; rfl,subException ok⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,h]; rfl,subException ok⟩
     | some cs =>
       obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s (.bytes (cs.map Words.charToWord)) .bytes dst
         ⟨hs,hk,trivial⟩
       refine ⟨m,s',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-      simp only [doApp,found,h]
+      simp only [doTyped,found,h]
       erw [writeBytesEq,ha]
       rfl
   case copyAw8Str =>
@@ -940,11 +940,11 @@ theorem localSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good 
     obtain ⟨off,rfl⟩ := intCanonical ok.1 args.2.1
     obtain ⟨len,rfl⟩ := intCanonical ok.1 args.2.2
     cases h : copyArray (ws,off) len none with
-    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doApp,found,h]; rfl,subException ok⟩
+    | none => exact ⟨m,s,.err (.raise subscriptExn),extR,hs,by simp only [doTyped,found,h]; rfl,subException ok⟩
     | some cs =>
-      exact ⟨m,s,.val (.lit (.str (.implode (cs.map Words.wordToChar)))),extR,hs,by simp only [doApp,found,h]; rfl,roll .str⟩
+      exact ⟨m,s,.val (.lit (.str (.implode (cs.map Words.wordToChar)))),extR,hs,by simp only [doTyped,found,h]; rfl,roll .str⟩
 
-/-- Soundness for every operator in `doApp`. Only a foreign call can change
+/-- Soundness for every operator with a type in `doApp`. Only a foreign call can change
     the foreign state or abort, and it never aborts with a type error. -/
 theorem opSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good c) (hs : StoreOK c s m)
     (notCall : op ≠ .call) (notPtrEq : op ≠ .ptrEq)
@@ -956,6 +956,7 @@ theorem opSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good c) 
       | .err (.raise v) => Has 0 c f v Texn
       | .err (.abort (.ffi _)) => True
       | .err (.abort _) => False := by
+  rw [typedApp ht]
   by_cases foreign : ∃ x, op = .ffi x
   · obtain ⟨x,rfl⟩ := foreign
     have extR := store_type_extension_refl Nat CellType m
@@ -964,11 +965,11 @@ theorem opSound {op : Op} {ts} {vs : List Val} (ffi : Foreign α) (ok : good c) 
     obtain ⟨conf,rfl⟩ := strCanonical ok.1 args.1
     obtain ⟨k,ws,rfl,hk,found⟩ := bytesCanonical ok.1 hs args.2
     cases h : callForeign ffi (.external x) (conf.bytes.map Words.charToWord) ws with
-    | final e => exact ⟨m,s,ffi,.err (.abort (.ffi e)),extR,hs,by simp only [doApp,found,h]; rfl,trivial⟩
+    | final e => exact ⟨m,s,ffi,.err (.abort (.ffi e)),extR,hs,by simp only [doTyped,found,h]; rfl,trivial⟩
     | back ffi' us =>
       obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s (.bytes us) .bytes k ⟨hs,hk,trivial⟩
       refine ⟨m,s',ffi',.val (.con none []),extR,typed,?_,roll (.tuple True.intro)⟩
-      simp only [doApp,found,h]
+      simp only [doTyped,found,h]
       erw [writeBytesEq,ha]
       rfl
   · obtain ⟨f,s',r,ext,typed,run,hr⟩ :=

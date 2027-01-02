@@ -1,130 +1,10 @@
-import Hol2Lean.CakeML.Primitives
+import Hol2Lean.CakeML.Untyped
 
 namespace Hol2Lean.CakeML.Ref
-open Candle (MLString)
+open Candle (MLString lit)
 
-abbrev Val := Value Expr
-abbrev Env := SemEnv Val
-
-inductive SharedOp where
-  | read | write
-  deriving Inhabited, DecidableEq
-
-inductive Channel where
-  | external (name : MLString)
-  | shared (op : SharedOp)
-  deriving Inhabited, DecidableEq
-
-inductive Outcome where
-  | failed | diverged
-  deriving Inhabited
-
-/-- A call that did not return. -/
-structure FinalEvent where
-  channel : Channel
-  config : List Byte
-  bytes : List Byte
-  outcome : Outcome
-  deriving Inhabited
-
-/-- A call that returned, with each byte before and after it. -/
-structure Event where
-  channel : Channel
-  config : List Byte
-  bytes : List (Byte × Byte)
-  deriving Inhabited
-
-inductive Answer (α : Type u) where
-  | back (data : α) (bytes : List Byte)
-  | final (o : Outcome)
-
-instance : Inhabited (Answer α) := ⟨.final .failed⟩
-
-/-- The environment of a program. An oracle answers each foreign call. -/
-structure Foreign (α : Type u) where
-  oracle : Channel → α → List Byte → List Byte → Answer α
-  data : α
-  events : List Event
-
-instance [Nonempty α] : Nonempty (Foreign α) :=
-  Nonempty.elim (inferInstance : Nonempty α) fun a => ⟨⟨fun _ _ _ _ => .final .failed,a,[]⟩⟩
-
-inductive Reply (α : Type u) where
-  | back (ffi : Foreign α) (bytes : List Byte)
-  | final (e : FinalEvent)
-
-instance : Inhabited (Reply α) := ⟨.final default⟩
-
-def answerCase (a : Answer α) (f : α → List Byte → β) (g : Outcome → β) :=
-  match a with | .back x ws => f x ws | .final o => g o
-def replyCase (r : Reply α) (f : Foreign α → List Byte → β) (g : FinalEvent → β) :=
-  match r with | .back x ws => f x ws | .final e => g e
-
-/-- A call with the empty name has no effect. A reply of the wrong length
-    counts as a failed call. -/
-def callForeign (t : Foreign α) (ch : Channel) (conf ws : List Byte) : Reply α :=
-  if ch ≠ .external (Candle.lit "") then
-    match t.oracle ch t.data conf ws with
-    | .back x us =>
-      if us.length = ws.length then
-        .back {t with data := x, events := t.events ++ [⟨ch,conf,ws.zip us⟩]} us
-      else .final ⟨ch,conf,ws,.failed⟩
-    | .final o => .final ⟨ch,conf,ws,o⟩
-  else .back t ws
-
-inductive Abort where
-  | typeError | timeout | ffi (event : FinalEvent)
-  deriving Inhabited
-
-inductive Err (V : Type u) where
-  | raise (v : V)
-  | abort (a : Abort)
-
-instance : Inhabited (Err V) := ⟨.abort .typeError⟩
-
-inductive Result (A : Type u) (V : Type v) where
-  | val (x : A)
-  | err (e : Err V)
-
-instance : Inhabited (Result A V) := ⟨.err (.abort .typeError)⟩
-
-def abortCase (e : Abort) (a b : α) (f : FinalEvent → α) :=
-  match e with | .typeError => a | .timeout => b | .ffi ev => f ev
-
-def errCase (e : Err V) (r : V → α) (a : Abort → α) :=
-  match e with | .raise v => r v | .abort x => a x
-
-def resultCase (r : Result A V) (f : A → α) (e : Err V → α) :=
-  match r with | .val x => f x | .err x => e x
-
-def listResult : Result A V → Result (List A) V
-  | .val x => .val [x]
-  | .err e => .err e
-
-/-- Only fields observed by these evaluation clauses. Dynamic evaluation state
-    is outside this model. -/
-structure State (α : Type u) where
-  refs : Memory Val
-  ffi : Foreign α
-  nextType : Nat
-  nextExn : Nat
-  clock : Nat
-  ptrEq : Nat → Nat → Bool
-
-instance [Nonempty α] : Nonempty (State α) :=
-  Nonempty.elim (inferInstance : Nonempty (Foreign α)) fun f => ⟨⟨[],f,0,0,0,fun _ _ => true⟩⟩
-
-def setRefs (f : Memory Val → Memory Val) (s : State α) := {s with refs := f s.refs}
-def setFfi (f : Foreign α → Foreign β) (s : State α) : State β :=
-  ⟨s.refs,f s.ffi,s.nextType,s.nextExn,s.clock,s.ptrEq⟩
-def setVars (f : Names V → Names W) (e : SemEnv V) : SemEnv W := ⟨f e.v,e.c⟩
-
--- HOL4 orders the type arguments by first occurrence.
-def failure {V A} (e : Err V) : Result A V := .err e
-
-abbrev StoreIO (α : Type u) := Memory Val × Foreign α
-
-def doApp (s : StoreIO α) : Op → List Val → Option (StoreIO α × Result Val Val)
+/-- The operators with a type, except those that the evaluator handles itself. -/
+def doTyped (s : StoreIO α) : Op → List Val → Option (StoreIO α × Result Val Val)
   | .listAppend, [x1,x2] =>
     match toList x1, toList x2 with
     | some xs, some ys => some (s,.val (listToV (xs ++ ys)))
@@ -362,6 +242,42 @@ def doApp (s : StoreIO α) : Op → List Val → Option (StoreIO α × Result Va
     | _ => none
   | _, _ => none
 
+/-- An unchecked access fails where the checked one raises an exception. -/
+def unchecked : Option (StoreIO α × Result Val Val) → Option (StoreIO α × Result Val Val)
+  | some (_,.err _) => none
+  | r => r
+
+/-- All operators except those that run code or compare pointers. -/
+def doApp (s : StoreIO α) : Op → List Val → Option (StoreIO α × Result Val Val)
+  | .strsubUnsafe, vs => unchecked (doTyped s .strsub vs)
+  | .vsubUnsafe, vs => unchecked (doTyped s .vsub vs)
+  | .asubUnsafe, vs => unchecked (doTyped s .asub vs)
+  | .aupdateUnsafe, vs => unchecked (doTyped s .aupdate vs)
+  | .aw8subUnsafe, vs => unchecked (doTyped s .aw8sub vs)
+  | .aw8updateUnsafe, vs => unchecked (doTyped s .aw8update vs)
+  | .aw8subBitUnsafe, vs => unchecked (doTyped s .aw8subBit vs)
+  | .aw8updateBitUnsafe, vs => unchecked (doTyped s .aw8updateBit vs)
+  | .xorAw8StrUnsafe, [.loc _ k,.lit (.str str)] =>
+    match CakeML.lookup k s.1 with
+    | some (.bytes ws) =>
+      ((xorBytes (str.bytes.map Words.charToWord) ws).bind fun us => writeBytes k us s.1).map fun store =>
+        ((store,s.2),.val (.con none []))
+    | _ => none
+  | .aallocFixed, vs =>
+    let (store,k) := alloc (.array vs) s.1
+    some ((store,s.2),.val (.loc True k))
+  | .unsafeIndexArith o, vs => (indexArith s.1 o vs).map fun
+    | .inl x => (s,.err (.raise x))
+    | .inr v => (s,.val v)
+  | .unsafeIndexTest o, vs => (indexTest s.1 o vs).map fun b => (s,.val (if b then yes else no))
+  | .envId, [.env _ (gen,id)] => some (s,.val (.con none [numV gen,numV id]))
+  | .envId, [.con none [gen,id]] => some (s,.val (.con none [gen,id]))
+  | .thunk o, vs => thunkOp s o vs
+  | op, vs => doTyped s op vs
+
+theorem typedApp {op ts t} (h : typeOp op ts t) (s : StoreIO α) (vs) : doApp s op vs = doTyped s op vs := by
+  cases op <;> first | rfl | exact h.elim
+
 abbrev Runner (α : Type u) (A : Type) := State α → Env → State α × Result A Val
 
 def sequence : List (Runner α Val) → Runner α (List Val)
@@ -395,24 +311,6 @@ def decClock (s : State α) := {s with clock := s.clock - 1}
 
 abbrev Recur (α : Type u) := Expr → Runner α Val
 
-def dispatch (recur : Recur α) (op : Op) (s : State α) (vs : List Val) :=
-  if op = .call then
-    match doOpApp vs.reverse with
-    | none => (s,.err (.abort .typeError))
-    | some (env,e) =>
-      if s.clock = 0 then (s,.err (.abort .timeout))
-      else recur e (decClock s) env
-  else if op = .ptrEq then
-    match vs.reverse with
-    | [v1,v2] =>
-      match checkEq v1 v2 with
-      | none => (s,.err (.abort .typeError))
-      | some b =>
-        ({s with ptrEq := fun i j => if i = 0 then s.ptrEq 0 (j + 1) else s.ptrEq i j},
-         .val (if b && s.ptrEq 0 0 then yes else no))
-    | _ => (s,.err (.abort .typeError))
-  else applyOp op s vs
-
 def andThen (out : State α × Result A Val) (next : State α → A → State α × Result B Val) :
     State α × Result B Val :=
   match out with
@@ -435,6 +333,105 @@ def extendEnv (inner env : Env) : Env := ⟨nsAppend inner.v env.v,nsAppend inne
 
 def openEnv (path : List MLString) (env : Env) : Option Env :=
   (openModule path env.v).bind fun v => (openModule path env.c).map fun c => ⟨v,c⟩
+
+mutual
+/-- Declarations, given a way to run expressions. Each one returns only the
+    names that it binds. -/
+def runDec (run : Recur α) : Dec → Runner α Env
+  | .letD _ p e => fun s env =>
+    if (patNames p).Nodup ∧ checkCtors env.c e then
+      andThen (run e s env) fun t v =>
+        match pmatch env.c t.refs p v [] with
+        | .miss => (t,.err (.raise bindExn))
+        | .wrong => (t,.err (.abort .typeError))
+        | .hit b => (t,.val ⟨fromList b,nsEmpty⟩)
+    else (s,.err (.abort .typeError))
+  | .letrecD _ fs => fun s env =>
+    if (fs.map Prod.fst).Nodup ∧ ∀ f ∈ fs, checkCtors env.c f.2.2 then
+      (s,.val ⟨buildRecEnv fs env nsEmpty,nsEmpty⟩)
+    else (s,.err (.abort .typeError))
+  | .typeD _ ts => fun s _ =>
+    if ∀ t ∈ ts, (t.2.2.map Prod.fst).Nodup then
+      ({s with nextType := s.nextType + ts.length},.val ⟨nsEmpty,buildTypes s.nextType ts⟩)
+    else (s,.err (.abort .typeError))
+  | .abbrevD .. => fun s _ => (s,.val ⟨nsEmpty,nsEmpty⟩)
+  | .exnD _ k ts => fun s _ =>
+    ({s with nextExn := s.nextExn + 1},.val ⟨nsEmpty,nsSing k (ts.length,.exnStamp s.nextExn)⟩)
+  | .modD m ds => fun s env => andThen (runDecs run ds s env) fun t inner =>
+    (t,.val ⟨nsLift m inner.v,nsLift m inner.c⟩)
+  | .localD inner outer => fun s env => andThen (runDecs run inner s env) fun t hidden =>
+    runDecs run outer t (extendEnv hidden env)
+  | .envD x => fun s env =>
+    match declareEnv s.evalState env with
+    | none => (s,.err (.abort .typeError))
+    | some (v,es) => ({s with evalState := es},.val ⟨nsSing x v,nsEmpty⟩)
+  | .openD _ path => fun s env =>
+    match openEnv path env with
+    | none => (s,.err (.abort .typeError))
+    | some inner => (s,.val inner)
+
+def runDecs (run : Recur α) : List Dec → Runner α Env
+  | [] => fun s _ => (s,.val ⟨nsEmpty,nsEmpty⟩)
+  | d::ds => fun s env => andThen (runDec run d s env) fun t first =>
+    andThen (runDecs run ds t (extendEnv first env)) fun u rest => (u,.val (extendEnv rest first))
+end
+
+/-- Force a thunk. A pending one runs its function and keeps the value. -/
+def force (recur : Recur α) (s : State α) (vs : List Val) : State α × Result Val Val :=
+  match destThunk vs s.refs with
+  | .thunk .evaluated v => (s,.val v)
+  | .thunk .pending f =>
+    match doOpApp [f,.con none []] with
+    | none => (s,.err (.abort .typeError))
+    | some (env,e) =>
+      if s.clock = 0 then (s,.err (.abort .timeout))
+      else andThen (recur e (decClock s) env) fun t v =>
+        match updateThunk vs t.refs [v] with
+        | none => (t,.err (.abort .typeError))
+        | some refs => ({t with refs},.val v)
+  | _ => (s,.err (.abort .typeError))
+
+/-- Initialise `Eval`, or run new declarations and return the environment
+    they produce. The generation of environment numbers from before the call
+    continues afterwards, except after an abort. -/
+def runEval (recur : Recur α) (s : State α) (vs : List Val) : State α × Result Val Val :=
+  match evalInit vs s.evalState with
+  | some es => ({s with evalState := some es},.val (.con none []))
+  | none => andThen (callEval vs s) fun
+    | t, .inl v => (t,.val v)
+    | t, .inr (env,ds) =>
+      if t.clock = 0 then (t,.err (.abort .timeout))
+      else match runDecs recur ds (decClock t) env with
+        | (u,.val inner) =>
+          match declareEnv u.evalState (extendEnv inner env) with
+          | none => (u,.err (.abort .typeError))
+          | some (x,es) =>
+            ({u with evalState := resumeGeneration s.evalState es},.val (.con none [x,.lit (.str (lit ""))]))
+        | (u,.err (.raise x)) =>
+          ({u with evalState := resumeGeneration s.evalState u.evalState},.err (.raise x))
+        | (u,.err (.abort a)) => (u,.err (.abort a))
+
+def dispatch (recur : Recur α) (op : Op) (s : State α) (vs : List Val) :=
+  if op = .call then
+    match doOpApp vs.reverse with
+    | none => (s,.err (.abort .typeError))
+    | some (env,e) =>
+      if s.clock = 0 then (s,.err (.abort .timeout))
+      else recur e (decClock s) env
+  else if op = .thunk .force then force recur s vs.reverse
+  else if op = .eval then runEval recur s vs.reverse
+  else if op = .ptrEq then
+    match vs.reverse with
+    | [v1,v2] =>
+      match checkEq v1 v2 with
+      | none => (s,.err (.abort .typeError))
+      | some b => ({s with ptrEq := skipAnswers 1 s.ptrEq},.val (if b && s.ptrEq 0 0 then yes else no))
+    | _ => (s,.err (.abort .typeError))
+  else applyOp op s vs
+
+theorem dispatchApp {op : Op} (h : op ≠ .call ∧ op ≠ .thunk .force ∧ op ≠ .eval ∧ op ≠ .ptrEq)
+    (recur : Recur α) (s : State α) (vs) : dispatch recur op s vs = applyOp op s vs := by
+  simp only [dispatch,h,ite_false]
 
 mutual
 /-- Structural recursion evaluates arguments, lets, rows and sequences.
@@ -522,6 +519,8 @@ termination_by s.clock
 
 def evaluate (s : State α) (env : Env) (es : List Expr) :=
   sequence (es.map evalOne) s env
+
+def evaluateDecs (s : State α) (env : Env) (ds : List Dec) := runDecs evalOne ds s env
 
 def evalRows (rows : Rows) (v x : Val) (s : State α) (env : Env) := layerRows evalOne rows v x s env
 

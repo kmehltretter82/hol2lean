@@ -1,0 +1,167 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.arithmetic.*	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.+	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.<=	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.arithmetic.>=	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.arithmetic.BIT1	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.BIT2	0:HOL4.num.num 0:HOL4.num.num 2:->
+HOL4.arithmetic.DIV	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.MOD	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:-> 2:->
+HOL4.arithmetic.ZERO	0:HOL4.num.num
+HOL4.ast.Char	0:HOL4.string.char 0:HOL4.ast.lit 2:->
+HOL4.ast.Evaluated	0:HOL4.ast.thunk_mode
+HOL4.ast.Float64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.IntLit	0:HOL4.integer.int 0:HOL4.ast.lit 2:->
+HOL4.ast.IntT	0:HOL4.ast.prim_type
+HOL4.ast.NotEvaluated	0:HOL4.ast.thunk_mode
+HOL4.ast.StrLit	0:HOL4.mlstring.mlstring 0:HOL4.ast.lit 2:->
+HOL4.ast.Word64	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.Word8	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 0:HOL4.ast.lit 2:->
+HOL4.ast.lit_CASE	0:HOL4.ast.lit 0:HOL4.integer.int 'a 2:-> 0:HOL4.string.char 'a 2:-> 0:HOL4.mlstring.mlstring 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 'a 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.op_CASE	0:HOL4.ast.op 0:HOL4.ast.arith 0:HOL4.ast.prim_type 'a 2:-> 2:-> 0:HOL4.ast.arith 'a 2:-> 0:HOL4.ast.test 'a 2:-> 0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 'a 2:-> 2:-> 'a 'a 'a 0:HOL4.ast.test 0:HOL4.ast.prim_type 'a 2:-> 2:-> 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 0:HOL4.ast.thunk_op 'a 2:-> 'a 'a 0:HOL4.mlstring.mlstring 'a 2:-> 'a 'a 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.thunk_mode_CASE	0:HOL4.ast.thunk_mode 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.ast.thunk_op_CASE	0:HOL4.ast.thunk_op 0:HOL4.ast.thunk_mode 'a 2:-> 0:HOL4.ast.thunk_mode 'a 2:-> 'a 'a 2:-> 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.COND	0:bool 'a 'a 'a 2:-> 2:-> 2:->
+HOL4.bool.F	0:bool
+HOL4.bool.LET	'a 'b 2:-> 'a 'b 2:-> 2:->
+HOL4.bool.T	0:bool
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.combin.I	'a 'a 2:->
+HOL4.combin.K	'a 'b 'a 2:-> 2:->
+HOL4.combin.UPDATE	'a 'b 'a 'b 2:-> 'a 'b 2:-> 2:-> 2:-> 2:->
+HOL4.combin.o	'c 'b 2:-> 'a 'c 2:-> 'a 'b 2:-> 2:-> 2:->
+HOL4.evaluate.do_eval_res	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 'ffi 1:HOL4.semanticPrimitives.state 'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.ast.dec 1:HOL4.list.list 2:HOL4.pair.prod 2:HOL4.sum.sum 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 2:-> 2:->
+HOL4.evaluate.skip_ptr_eq	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.fcp.:+	0:HOL4.num.num 'a 'a 'b 2:HOL4.fcp.cart 'a 'b 2:HOL4.fcp.cart 2:-> 2:-> 2:->
+HOL4.fcp.fcp_index	'a 'b 2:HOL4.fcp.cart 0:HOL4.num.num 'a 2:-> 2:->
+HOL4.ffi.ExtCall	0:HOL4.mlstring.mlstring 0:HOL4.ffi.ffiname 2:->
+HOL4.ffi.call_FFI	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.ffiname 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_result 2:-> 2:-> 2:-> 2:->
+HOL4.ffi.ffi_result_CASE	'ffi 1:HOL4.ffi.ffi_result 'ffi 1:HOL4.ffi.ffi_state 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.ffi.final_event 'a 2:-> 'a 2:-> 2:-> 2:->
+HOL4.integer.ABS	0:HOL4.integer.int 0:HOL4.integer.int 2:->
+HOL4.integer.Num	0:HOL4.integer.int 0:HOL4.num.num 2:->
+HOL4.integer.int_exp	0:HOL4.integer.int 0:HOL4.num.num 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_le	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_lt	0:HOL4.integer.int 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.integer.int_mul	0:HOL4.integer.int 0:HOL4.integer.int 0:HOL4.integer.int 2:-> 2:->
+HOL4.integer.int_neg	0:HOL4.integer.int 0:HOL4.integer.int 2:->
+HOL4.integer.int_of_num	0:HOL4.num.num 0:HOL4.integer.int 2:->
+HOL4.list.APPEND	'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.CONS	'a 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.DROP	0:HOL4.num.num 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.EL	0:HOL4.num.num 'a 1:HOL4.list.list 'a 2:-> 2:->
+HOL4.list.EVERY	'a 0:bool 2:-> 'a 1:HOL4.list.list 0:bool 2:-> 2:->
+HOL4.list.LENGTH	'a 1:HOL4.list.list 0:HOL4.num.num 2:->
+HOL4.list.LUPDATE	'a 0:HOL4.num.num 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:-> 2:->
+HOL4.list.MAP	'a 'b 2:-> 'a 1:HOL4.list.list 'b 1:HOL4.list.list 2:-> 2:->
+HOL4.list.NIL	'a 1:HOL4.list.list
+HOL4.list.TAKE	0:HOL4.num.num 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.list.list_CASE	'a 1:HOL4.list.list 'b 'a 'a 1:HOL4.list.list 'b 2:-> 2:-> 'b 2:-> 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.misc.shift_seq	0:HOL4.num.num 0:HOL4.num.num 'a 2:-> 0:HOL4.num.num 'a 2:-> 2:-> 2:->
+HOL4.mlstring.explode	0:HOL4.mlstring.mlstring 0:HOL4.string.char 1:HOL4.list.list 2:->
+HOL4.mlstring.implode	0:HOL4.string.char 1:HOL4.list.list 0:HOL4.mlstring.mlstring 2:->
+HOL4.mlstring.scan_eq	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.string.char 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:-> 2:-> 2:-> 2:->
+HOL4.mlstring.scan_neq	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.string.char 0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:-> 2:-> 2:-> 2:->
+HOL4.mlstring.strlen	0:HOL4.mlstring.mlstring 0:HOL4.num.num 2:->
+HOL4.num.0	0:HOL4.num.num
+HOL4.option.NONE	'a 1:HOL4.option.option
+HOL4.option.OPTION_MAP	'a 'b 2:-> 'a 1:HOL4.option.option 'b 1:HOL4.option.option 2:-> 2:->
+HOL4.option.SOME	'a 'a 1:HOL4.option.option 2:->
+HOL4.option.option_CASE	'a 1:HOL4.option.option 'b 'a 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.SND	'a 'b 2:HOL4.pair.prod 'b 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.pair.pair_CASE	'a 'b 2:HOL4.pair.prod 'a 'b 'c 2:-> 2:-> 'c 2:-> 2:->
+HOL4.prim_rec.<	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:->
+HOL4.rich_list.REPLICATE	0:HOL4.num.num 'a 'a 1:HOL4.list.list 2:-> 2:->
+HOL4.rich_list.SPLITP	'a 0:bool 2:-> 'a 1:HOL4.list.list 'a 1:HOL4.list.list 'a 1:HOL4.list.list 2:HOL4.pair.prod 2:-> 2:->
+HOL4.semanticPrimitives.BadRef	0:HOL4.semanticPrimitives.dest_thunk_ret
+HOL4.semanticPrimitives.Boolv	0:bool 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.Closure	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 0:HOL4.semanticPrimitives.v 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Conv	0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.Env	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.IsThunk	0:HOL4.ast.thunk_mode 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.dest_thunk_ret 2:-> 2:->
+HOL4.semanticPrimitives.Litv	0:HOL4.ast.lit 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.Loc	0:bool 0:HOL4.num.num 0:HOL4.semanticPrimitives.v 2:-> 2:->
+HOL4.semanticPrimitives.NotThunk	0:HOL4.semanticPrimitives.dest_thunk_ret
+HOL4.semanticPrimitives.Rabort	0:HOL4.semanticPrimitives.abort 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Recclosure	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 0:HOL4.semanticPrimitives.v 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.Refv	'a 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.Rerr	'b 1:HOL4.semanticPrimitives.error_result 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.Rffi_error	0:HOL4.ffi.final_event 0:HOL4.semanticPrimitives.abort 2:->
+HOL4.semanticPrimitives.Rraise	'a 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rtype_error	0:HOL4.semanticPrimitives.abort
+HOL4.semanticPrimitives.Rval	'a 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.Thunk	0:HOL4.ast.thunk_mode 'a 'a 1:HOL4.semanticPrimitives.store_v 2:-> 2:->
+HOL4.semanticPrimitives.Varray	'a 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.Vectorv	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.W8array	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 2:->
+HOL4.semanticPrimitives.bad_thunk_update	0:HOL4.ast.thunk_mode 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.chars_to_ws	0:HOL4.string.char 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 2:->
+HOL4.semanticPrimitives.check_type	0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.cmp_result_CASE	0:HOL4.semanticPrimitives.cmp_result 0:HOL4.integer.int 'a 2:-> 'a 'a 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.copy_array	'a 1:HOL4.list.list 0:HOL4.integer.int 2:HOL4.pair.prod 0:HOL4.integer.int 'a 1:HOL4.list.list 0:HOL4.integer.int 2:HOL4.pair.prod 1:HOL4.option.option 'a 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.data_v	0:HOL4.semanticPrimitives.v 0:bool 2:->
+HOL4.semanticPrimitives.data_v_list	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:bool 2:->
+HOL4.semanticPrimitives.dest_thunk	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.semanticPrimitives.dest_thunk_ret 2:-> 2:->
+HOL4.semanticPrimitives.dest_thunk_ret_CASE	0:HOL4.semanticPrimitives.dest_thunk_ret 'a 'a 0:HOL4.ast.thunk_mode 0:HOL4.semanticPrimitives.v 'a 2:-> 2:-> 'a 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_app	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.ast.op 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_arith	0:HOL4.ast.arith 0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.sum.sum 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_compare	0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.cmp_result 2:-> 2:->
+HOL4.semanticPrimitives.do_conversion	0:HOL4.semanticPrimitives.v 0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.sum.sum 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_eq	0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.eq_result 2:-> 2:->
+HOL4.semanticPrimitives.do_eval	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.ast.dec 1:HOL4.list.list 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.do_eval_init	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.do_test	0:HOL4.ast.test 0:HOL4.ast.prim_type 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.eq_result 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_unsafe_index_arith	'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.ast.arith 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:HOL4.sum.sum 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.do_unsafe_index_test	'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.ast.test 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:bool 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.eq_result_CASE	0:HOL4.semanticPrimitives.eq_result 0:bool 'a 2:-> 'a 'a 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.eval_error_msg	0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 2:->
+HOL4.semanticPrimitives.index_in_bounds	0:HOL4.num.num 1:HOL4.option.option 0:HOL4.integer.int 0:bool 2:-> 2:->
+HOL4.semanticPrimitives.index_witness_length	'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 0:HOL4.num.num 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.list_to_v	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.nat_to_v	0:HOL4.num.num 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.closure	0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.semanticPrimitives.v 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.closure_fupd	0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 2:-> 0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.semanticPrimitives.source_eval_state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.decode_decs	0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.semanticPrimitives.v 0:HOL4.ast.dec 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.env_id_counter	0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.env_id_counter_fupd	0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 0:HOL4.num.num 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 2:HOL4.pair.prod 2:-> 0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.semanticPrimitives.source_eval_state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.history	0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.history_fupd	0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 2:-> 0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.semanticPrimitives.source_eval_state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.init_ok	0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.initialised	0:HOL4.semanticPrimitives.source_eval_state 0:bool 2:->
+HOL4.semanticPrimitives.recordtype\.source_eval_state\.seldef\.initialised_fupd	0:bool 0:bool 2:-> 0:HOL4.semanticPrimitives.source_eval_state 0:HOL4.semanticPrimitives.source_eval_state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.eval_oracle	'ffi 1:HOL4.semanticPrimitives.state 0:bool 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 0:HOL4.num.num 2:-> 2:-> 2:-> 2:HOL4.pair.prod 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.eval_state	'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.eval_state_fupd	0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 2:-> 'ffi 1:HOL4.semanticPrimitives.state 'ffi 1:HOL4.semanticPrimitives.state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.ptr_eq_oracle	'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.ptr_eq_oracle_fupd	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 2:-> 'ffi 1:HOL4.semanticPrimitives.state 'ffi 1:HOL4.semanticPrimitives.state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.refs	'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 2:->
+HOL4.semanticPrimitives.reset_env_generation	0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 0:HOL4.semanticPrimitives.source_eval_state 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.store_alloc	'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 2:HOL4.pair.prod 2:-> 2:->
+HOL4.semanticPrimitives.store_assign	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.store_lookup	0:HOL4.num.num 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.store_v_CASE	'a 1:HOL4.semanticPrimitives.store_v 'a 'b 2:-> 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'b 2:-> 'a 1:HOL4.list.list 'b 2:-> 0:HOL4.ast.thunk_mode 'a 'b 2:-> 2:-> 'b 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.sub_exn_v	0:HOL4.semanticPrimitives.v
+HOL4.semanticPrimitives.thunk_op	0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.ast.thunk_op 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 'ffi 1:HOL4.ffi.ffi_state 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 'a 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.unsafe_index_bound	'a 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.num.num 1:HOL4.option.option 1:HOL4.option.option 2:-> 2:->
+HOL4.semanticPrimitives.update_thunk	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.v_CASE	0:HOL4.semanticPrimitives.v 0:HOL4.ast.lit 'a 2:-> 0:HOL4.semanticPrimitives.stamp 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 'a 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 'a 2:-> 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.mlstring.mlstring 0:HOL4.mlstring.mlstring 0:HOL4.ast.exp 2:HOL4.pair.prod 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.mlstring.mlstring 'a 2:-> 2:-> 2:-> 0:bool 0:HOL4.num.num 'a 2:-> 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 'a 2:-> 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 'a 2:-> 2:-> 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.v_to_char_list	0:HOL4.semanticPrimitives.v 0:HOL4.string.char 1:HOL4.list.list 1:HOL4.option.option 2:->
+HOL4.semanticPrimitives.v_to_list	0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 1:HOL4.list.list 1:HOL4.option.option 2:->
+HOL4.semanticPrimitives.vs_to_string	0:HOL4.semanticPrimitives.v 1:HOL4.list.list 0:HOL4.mlstring.mlstring 1:HOL4.option.option 2:->
+HOL4.semanticPrimitives.ws_to_chars	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:HOL4.string.char 1:HOL4.list.list 2:->
+HOL4.semanticPrimitives.xor_bytes	0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 1:HOL4.option.option 2:-> 2:->
+HOL4.string.CHR	0:HOL4.num.num 0:HOL4.string.char 2:->
+HOL4.string.ORD	0:HOL4.string.char 0:HOL4.num.num 2:->
+HOL4.sum.INL	'a 'a 'b 2:HOL4.sum.sum 2:->
+HOL4.sum.INR	'b 'a 'b 2:HOL4.sum.sum 2:->
+HOL4.sum.sum_CASE	'a 'b 2:HOL4.sum.sum 'a 'c 2:-> 'b 'c 2:-> 'c 2:-> 2:-> 2:->
+HOL4.words.n2w	0:HOL4.num.num 0:bool 'a 2:HOL4.fcp.cart 2:->
+HOL4.words.word_xor	0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 0:bool 'a 2:HOL4.fcp.cart 2:-> 2:->
+Unwanted.id	0:HOL4.num.num 0:HOL4.num.num 2:->

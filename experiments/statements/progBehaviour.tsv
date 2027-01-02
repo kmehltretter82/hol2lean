@@ -1,0 +1,21 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.ffi.Diverge	0:HOL4.ffi.io_event 1:HOL4.llist.llist 0:HOL4.ffi.behaviour 2:->
+HOL4.ffi.FFI_outcome	0:HOL4.ffi.final_event 0:HOL4.ffi.outcome 2:->
+HOL4.ffi.Fail	0:HOL4.ffi.behaviour
+HOL4.ffi.Resource_limit_hit	0:HOL4.ffi.outcome
+HOL4.ffi.Success	0:HOL4.ffi.outcome
+HOL4.ffi.Terminate	0:HOL4.ffi.outcome 0:HOL4.ffi.io_event 1:HOL4.list.list 0:HOL4.ffi.behaviour 2:-> 2:->
+HOL4.ffi.behaviour_CASE	0:HOL4.ffi.behaviour 0:HOL4.ffi.io_event 1:HOL4.llist.llist 'a 2:-> 0:HOL4.ffi.outcome 0:HOL4.ffi.io_event 1:HOL4.list.list 'a 2:-> 2:-> 'a 'a 2:-> 2:-> 2:-> 2:->
+HOL4.ffi.outcome_CASE	0:HOL4.ffi.outcome 'a 'a 0:HOL4.ffi.final_event 'a 2:-> 'a 2:-> 2:-> 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.ffi_state	'ffi 1:HOL4.ffi.ffi_state 'ffi 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.ffi_state_fupd	'ffi 'ffi 2:-> 'ffi 1:HOL4.ffi.ffi_state 'ffi 1:HOL4.ffi.ffi_state 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.io_events	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.io_event 1:HOL4.list.list 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.io_events_fupd	0:HOL4.ffi.io_event 1:HOL4.list.list 0:HOL4.ffi.io_event 1:HOL4.list.list 2:-> 'ffi 1:HOL4.ffi.ffi_state 'ffi 1:HOL4.ffi.ffi_state 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.oracle	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.ffiname 'ffi 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.oracle_result 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.oracle_fupd	0:HOL4.ffi.ffiname 'ffi 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.oracle_result 2:-> 2:-> 2:-> 2:-> 0:HOL4.ffi.ffiname 'ffi 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 0:bool 0:HOL4.one.one 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 1:HOL4.fcp.bit0 2:HOL4.fcp.cart 1:HOL4.list.list 'ffi 1:HOL4.ffi.oracle_result 2:-> 2:-> 2:-> 2:-> 2:-> 'ffi 1:HOL4.ffi.ffi_state 'ffi 1:HOL4.ffi.ffi_state 2:-> 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->

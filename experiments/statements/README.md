@@ -34,7 +34,7 @@ A certificate cannot tell whether a HOL4 statement says what its authors intende
 Run both commands from the repository root with the recorded articles.
 
 ```sh
-~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules +Tests.CandleUpdates +Tests.CandleSession +Tests.CandleSemantics +Tests.CakeMLStore +Tests.CakeML +Tests.CakeMLReferences
+~/.local/bin/leap build --wfail +Tests.Statements +Tests.CandleDefinitions +Tests.CandleMonadic +Tests.CandleProof +Tests.CandleRules +Tests.CandleUpdates +Tests.CandleSession +Tests.CandleSemantics +Tests.CakeMLStore +Tests.CakeML +Tests.CakeMLReferences +Tests.CakeMLDeclarations
 ~/.local/bin/leap lean --offline --no-olean Tests/StatementCoverage.lean
 ```
 
@@ -331,11 +331,11 @@ The [canonical-values theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e
 
 [Functions.lean](../../Hol2Lean/CakeML/Functions.lean) interprets the [two clauses of function typing](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/typeSystemScript.sml#L889-L899) by induction on the list of functions. The expression type and `type_e` remain arbitrary. The [HOL4 projection](functionTypingScript.sml) saves the two rules and the case equation from the mutual expression judgments. Lean verifies those facts and the four [lookup theorems](cakeFunctionLookup.names) before certifying the original conjunction. The [proof](../../Hol2Lean/CakeML/Canonical.lean) uses constructor table validity to exclude ordinary constructors at these primitive types. Exception stamps have their own type number and are treated separately.
 
-These are new Lean proofs of selected HOL4 statements. Full expression evaluation and `semantics_type_sound` remain open.
+These are new Lean proofs of selected HOL4 statements. The next section supplies a concrete expression judgment and leads to [`semantics_type_sound`](#declarations-and-whole-programs).
 
 ## Reference expressions
 
-[The evaluator](../../Hol2Lean/CakeML/Evaluation.lean) runs all 16 expression forms of CakeML: literals, variables, functions, `let` bindings, recursive function groups, constructors, tuples, conditionals, matches, `Raise`, handlers, annotations, `Open`, `Assert` and applications of 44 operators. The evaluation state retains the reference store, foreign state, clock, both stamp counters and the oracle for pointer equality. Dynamic evaluation is outside this model.
+[The evaluator](../../Hol2Lean/CakeML/Evaluation.lean) runs all 16 expression forms of CakeML: literals, variables, functions, `let` bindings, recursive function groups, constructors, tuples, conditionals, matches, `Raise`, handlers, annotations, `Open`, `Assert` and applications of all 59 operators. It also runs [declarations and whole programs](#declarations-and-whole-programs). The evaluation state has all eight fields of HOL4's state. The subsections follow the order in which the model grew.
 
 [The HOL4 script](referenceFragmentScript.sml) derives two statements about the reference operations from the pinned source proofs. The original CakeML sources are unchanged. Lean proves both statements again, using the [concrete expression and operator typing rules](../../Hol2Lean/CakeML/Expressions.lean). The [certificates](../../Hol2Lean/CakeML/ReferenceSound.lean) check the HOL4 conclusions under this restricted interpretation.
 
@@ -358,7 +358,7 @@ The agreement check instantiates the earlier store typing table at `Ref.staticMo
 | `value_instantiation` | [`type_subst`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSysPropsScript.sml#L2422), the theorem that a value with open type variables also has every well-formed instance of its type. |
 | `expression_type_sound` | The [first conjunct of `exp_type_sound`](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1764-L1786) with its environment, binder count, result and clock left general. |
 
-The syntax and operators are still those of the fragment, so this is not yet CakeML's full expression theorem. The second conjunct is covered [below](#patterns-and-handlers). The HOL4 statement allows a value, an exception, a timeout or a foreign abort, and excludes type errors. In this fragment Lean proves that a foreign abort cannot occur.
+At this stage the syntax and operators are those of the fragment. The sections below complete them and [add the second conjunct](#patterns-and-handlers). The HOL4 statement allows a value, an exception, a timeout or a foreign abort, and excludes type errors. In this fragment Lean proves that a foreign abort cannot occur.
 
 A call evaluates its operands from right to left, checks the closure, then tests the clock. At zero it times out and keeps the effects of the operands. Otherwise it consumes one tick and enters the body. The Lean evaluator recurses on the clock behind a guard. [Clock.lean](../../Hol2Lean/CakeML/Clock.lean) proves that the clock never increases, also for ill-typed programs, so the guard is never reached and the HOL4 equations hold.
 
@@ -381,7 +381,7 @@ Environment entries may be polymorphic. As in CakeML's type system, only syntact
 | `pat_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1317-L1343). A well-typed pattern either does not match or binds values of the expected types. It never reports a type error. |
 | `exp_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L1764-L1809) with both conjuncts, for expression lists and for the rows of a match. |
 
-The patterns and source types are complete datatypes. With `Open` and `Assert` added [below](#opened-modules-and-shape-assertions), the expression type is also complete, while the operator type remains restricted to the supported operations.
+The patterns and source types are complete datatypes. With `Open` and `Assert` added [below](#opened-modules-and-shape-assertions), the expression type is also complete. The operator type gets its last constructors [at the end](#operators-without-a-type).
 
 - **Matching.** Or-patterns may bind their names in different orders. The [matcher](../../Hol2Lean/CakeML/Matching.lean) then reorders the bindings of the right side. All patterns are checked before the first row is tried, and the remaining ones again after a guard that returned false, since the guard may have changed the store.
 - **Words.** HOL4 words are functions into `bool`, which a Lean program cannot compare. The theorems cover word and floating-point literals in patterns, but running such a comparison does not terminate. All other patterns run.
@@ -425,19 +425,54 @@ The patterns and source types are complete datatypes. With `Open` and `Assert` a
 | `prim_type_op`, `prim_do_app`, `prim_do_app_bytes` | The clauses of `type_op` and `do_app` for the nine operators, for arguments of any shape. |
 | `prim_evaluate_app` | The evaluation clause for applying them. |
 
-- **Operators.** The operator type has 44 of CakeML's 59 constructors. CakeML gives the other 15, such as the unchecked array accesses, `Eval` and `ThunkOp`, no type. No well-typed expression contains them, but HOL4's theorems also quantify over them.
+- **Operators.** These nine complete the 44 operators with a typing rule. The [other 15](#operators-without-a-type) follow below.
 - **Words.** [Words.lean](../../Hol2Lean/CakeML/Words.lean) follows HOL4, where a word is a function from a finite index type into `bool`. Lean checks the index laws and the definitions of 14 word operations. HOL4 treats an infinite index type as having one element, and so does the model.
 - **Floating point.** HOL4 computes `fp64_add` and 13 similar functions by rounding real numbers. Lean uses [one unspecified value](../../Hol2Lean/CakeML/Primitives.lean) that supplies all 14. The audit marks them as arbitrary. The theorems hold for any choice, and no IEEE law was checked.
 - **Foreign calls.** An oracle may end the program. `op_type_sound` then promises nothing about the value, as in HOL4.
 - **Running.** Integer, character and string operations and foreign calls run in Lean. Operations that inspect the bits of a word or the result of a floating-point operation do not terminate there. The theorems cover them.
 
-### Running the fragment
+### Declarations and whole programs
+
+[The main script](statementsScript.sml) exports 73 more statements in 12 articles, all of them straight from CakeML's theories. They have [their own table](../../Hol2Lean/CakeML/ProgramTable.lean), which imports everything about types, values and expressions from the table above.
+
+| Certificate | Scope and conclusion |
+| --- | --- |
+| `type_d_rules`, `type_d_ind`, `type_d_cases` | [The typing rules](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/typeSystemScript.sml#L937-L1042) for all nine forms of declaration, with induction and cases. |
+| `evaluate_decs_def` | [The evaluator](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/evaluateScript.sml#L262-L334) for declarations. |
+| `decs_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L3259-L3280). Well-typed declarations return values of their types, raise a typed exception, run out of clock or are stopped by a foreign call. |
+| `semantics_type_sound` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/typeSoundScript.sml#L3292-L3297). `Fail` is never the behaviour of a well-typed program, whatever the oracles for pointer equality and `Eval` answer. |
+| `prim_type_sound_invariants` | [The original theorem](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/proofs/primSemEnvScript.sml#L15-L22). CakeML's initial state satisfies the invariant that `semantics_type_sound` assumes. |
+
+- **Datatypes.** A definition numbers its types and constructors. The [proof](../../Hol2Lean/CakeML/DatatypeSound.lean) shows that the new numbers clash with no earlier ones, so values created before keep their types.
+- **Modules and local declarations.** A module puts a path in front of its names. The first part of a `local` declaration is visible only in the second. The [proof](../../Hol2Lean/CakeML/DeclarationSound.lean) follows the typing rules and uses the soundness theorems for expressions and patterns at each `val`.
+- **Behaviour.** [HOL4](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/semanticsScript.sml#L44-L80) runs a program with every clock. If the clock always runs out, the program diverges, and its trace is the least upper bound of the traces of all runs. Such a trace can be infinite. HOL4 uses lazy lists for this, and [Lean](../../Hol2Lean/CakeML/Programs.lean) uses functions from positions to elements. Lean proves HOL4's law that every way to produce elements gives exactly one lazy list.
+- **Initial state.** CakeML evaluates six declarations before a program. They define four exceptions, Booleans and lists. Lean runs them and [gets the state](../../Hol2Lean/CakeML/InitialSound.lean) that HOL4 states in `prim_sem_env_eq`. `programsSafe` in the same file combines the last two theorems of the table.
+- **Not covered.** The theorem starts with a syntax tree and a typing derivation. CakeML's parser, type inference and compiler are separate.
+
+### Operators without a type
+
+CakeML has no typing rule for 15 operators: eight unchecked accesses, `XorAw8Str_unsafe`, `AallocFixed`, `UnsafeIndexArith`, `UnsafeIndexTest`, `ThunkOp`, `Eval` and `Env_id`. Well-typed programs do not contain them, so they add no case to the soundness proofs. But HOL4's theorems quantify over them. Another 37 statements in four articles add them to the same table.
+
+| Certificate | Scope and conclusion |
+| --- | --- |
+| `op_11`, `op_distinct`, `op_induction` | [The operator type](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/astScript.sml#L82-L164) with its 59 constructors. |
+| `type_op_def`, `do_app_def` | The complete definitions of [operator typing](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/typeSystemScript.sml#L466-L529) and [operator application](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/semanticPrimitivesScript.sml#L1261-L1728). |
+| `evaluate_def` | [The complete evaluator](https://github.com/CakeML/cakeml/blob/b149d738c9e784fde5ade985097bc26ec3ee19e6/semantics/evaluateScript.sml#L76-L260) for expressions and matches. |
+
+With these, the types in `semantics_type_sound` have exactly the constructors and fields that they have in HOL4, and Lean has proved the laws that say so.
+
+- **`Eval`.** This operator decodes a value to declarations and runs them. HOL4's evaluators for expressions and declarations are therefore mutually recursive. The [Lean evaluator](../../Hol2Lean/CakeML/Evaluation.lean) for declarations takes the one for expressions as an argument, so one recursion on the clock is enough.
+- **Thunks.** A location carries a proposition that says whether equality may compare it. Lean cannot compute it, so a program that forces or updates a thunk does not terminate when Lean runs it. The theorems cover thunks, and the tests prove their results.
+- **Proofs.** [OperatorProof.lean](../../Hol2Lean/CakeML/OperatorProof.lean) derives the definitions from the clauses certified for the typed operators. A small tactic handles the different order of the case distinctions.
+- **Left out.** HOL4's induction principles for the evaluators are not exported. The Lean proofs use induction on the clock and the syntax.
+
+### Running the programs
 
 ```sh
-~/.local/bin/leap build --wfail +Tests.CakeMLReferences
+~/.local/bin/leap build --wfail +Tests.CakeMLReferences +Tests.CakeMLDeclarations
 ```
 
-[The tests](../../Tests/CakeMLReferences.lean) run the evaluator and use the exported contracts. For a reference `r` initially containing 1, the assignment below reads the right operand before evaluating the left operand, so the final write restores 1. Evaluating the left operand first would leave 7.
+[The expression tests](../../Tests/CakeMLReferences.lean) run the evaluator and use the exported contracts. For a reference `r` initially containing 1, the assignment below reads the right operand before evaluating the left operand, so the final write restores 1. Evaluating the left operand first would leave 7.
 
 ```sml
 let val r = ref 1 in
@@ -447,6 +482,8 @@ end
 ```
 
 The [runtime operations](../../Hol2Lean/CakeML/Runtime.lean) use decidable equality on names and inspect the old cell before writing. Lean proves they agree with the general lookup and assignment functions. The [mapping audit](../../Hol2Lean/CakeML/References.lean) checks 379 statements in 47 articles, including negative cases for malformed operands.
+
+[The program tests](../../Tests/CakeMLDeclarations.lean) run declarations from CakeML's initial state. They cover shadowing, modules, local declarations, datatypes that reuse a name, unchecked accesses and `Eval` with its environments and failures. One program defines a polymorphic tree, an exception and a module with a hidden reference. Lean proves that it is well typed, applies the two theorems above to it and computes its result. Another program sends the same byte forever. Lean proves that this infinite trace is its only behaviour. The [second audit](../../Hol2Lean/CakeML/ProgramReferences.lean) checks 110 statements in 16 articles.
 
 ## Regenerating the articles
 
@@ -474,7 +511,10 @@ experiments/statements/export.sh HOL_DIRECTORY CAKEML_SLICE OUTPUT_DIRECTORY sto
   openLibrary openNamespace openSyntax openTyping \
   openRuntime openEvaluation openSoundness \
   opsLibrary opsSyntax opsTyping opsRuntime opsEvaluation opsSoundness \
-  primLibrary primWords primBits primSyntax primTyping primForeign primRuntime primEvaluation
+  primLibrary primWords primBits primSyntax primTyping primForeign primRuntime primEvaluation \
+  progLibrary progSyntax progStates progTyping progRuntime progEvaluation \
+  progInvariants progDeclarations progBehaviour progSemantics progSoundness progInitial \
+  fullOperators fullTyping fullRuntime fullEvaluation
 ```
 
 List every article of a group in one run. Object numbers in a file continue from the article before it, so a changed article renumbers the later ones.

@@ -29,9 +29,80 @@ theorem thenAgree {a b : State α × Result A Val} {p q : State α → A → Sta
   · exact (rest s v le).imp_right (Nat.le_trans · le)
   · exact ⟨rfl,le⟩
 
-theorem dispatchAgree {f g : Recur α} {k : Nat}
-    (call : ∀ e s env, s.clock < k → f e s env = g e s env ∧ (f e s env).1.clock ≤ s.clock)
-    (op vs) (s : State α) (le : s.clock ≤ k) :
+mutual
+/-- Declarations agree if all expressions in them do. -/
+theorem decAgree {f g : Recur α} {k : Nat} (h : ∀ e, Agree k (f e) (g e)) :
+    ∀ d, Agree k (runDec f d) (runDec g d)
+  | .letD _ p e => fun s env le => by
+    simp only [runDec]
+    split
+    · refine thenAgree (h e s env le) fun t v _ => ?_
+      split <;> exact ⟨rfl,Nat.le_refl _⟩
+    · exact ⟨rfl,Nat.le_refl _⟩
+  | .letrecD .. | .typeD .. | .envD _ | .openD .. => fun _ _ _ => by
+    simp only [runDec]
+    split <;> exact ⟨by trivial,Nat.le_refl _⟩
+  | .abbrevD .. | .exnD .. => fun _ _ _ => by simp only [runDec]; exact ⟨trivial,Nat.le_refl _⟩
+  | .modD m ds => fun s env le => by
+    simp only [runDec]
+    exact thenAgree (decsAgree h ds s env le) fun _ _ _ => ⟨rfl,Nat.le_refl _⟩
+  | .localD a b => fun s env le => by
+    simp only [runDec]
+    exact thenAgree (decsAgree h a s env le) fun t _ lt => decsAgree h b t _ (Nat.le_trans lt le)
+
+theorem decsAgree {f g : Recur α} {k : Nat} (h : ∀ e, Agree k (f e) (g e)) :
+    ∀ ds, Agree k (runDecs f ds) (runDecs g ds)
+  | [] => fun _ _ _ => by simp only [runDecs]; exact ⟨trivial,Nat.le_refl _⟩
+  | d::ds => fun s env le => by
+    simp only [runDecs]
+    refine thenAgree (decAgree h d s env le) fun t first lt => ?_
+    exact thenAgree (decsAgree h ds t _ (Nat.le_trans lt le)) fun _ _ _ => ⟨rfl,Nat.le_refl _⟩
+end
+
+section
+variable {f g : Recur α} {k : Nat}
+  (call : ∀ e s env, s.clock < k → f e s env = g e s env ∧ (f e s env).1.clock ≤ s.clock)
+include call
+
+theorem forceAgree (s : State α) (vs) (le : s.clock ≤ k) :
+    force f s vs = force g s vs ∧ (force f s vs).1.clock ≤ s.clock := by
+  unfold force
+  split
+  · exact ⟨rfl,Nat.le_refl _⟩
+  · split <;> first | exact ⟨rfl,Nat.le_refl _⟩ | split <;> try exact ⟨rfl,Nat.le_refl _⟩
+    refine (thenAgree (call _ _ _ (by simp [decClock]; omega)) fun t v _ => ?_).imp_right
+      (Nat.le_trans · (Nat.sub_le _ _))
+    split <;> exact ⟨rfl,Nat.le_refl _⟩
+  · exact ⟨rfl,Nat.le_refl _⟩
+
+omit call in
+theorem callClock (vs) (s : State α) : (callEval vs s).1.clock = s.clock := by
+  unfold callEval
+  split <;> first | rfl | split <;> rfl
+
+theorem evalAgree (s : State α) (vs) (le : s.clock ≤ k) :
+    runEval f s vs = runEval g s vs ∧ (runEval f s vs).1.clock ≤ s.clock := by
+  unfold runEval
+  split
+  · exact ⟨rfl,Nat.le_refl _⟩
+  · refine thenAgree ⟨rfl,Nat.le_of_eq (callClock vs s)⟩ fun t r lt => ?_
+    rcases r with v | ⟨env,ds⟩
+    · exact ⟨rfl,Nat.le_refl _⟩
+    · dsimp only
+      split
+      · exact ⟨rfl,Nat.le_refl _⟩
+      · obtain ⟨same,less⟩ := decsAgree (k := (decClock t).clock)
+          (fun e u ρ hu => call e u ρ (by simp [decClock] at hu; omega)) ds (decClock t) env (Nat.le_refl _)
+        rw [← same]
+        have less := Nat.le_trans less (Nat.sub_le _ _)
+        generalize runDecs f ds (decClock t) env = out at less
+        rcases out with ⟨u,inner|x|a⟩
+        · dsimp only
+          split <;> exact ⟨rfl,less⟩
+        · exact ⟨rfl,less⟩
+        · exact ⟨rfl,less⟩
+
+theorem dispatchAgree (op vs) (s : State α) (le : s.clock ≤ k) :
     dispatch f op s vs = dispatch g op s vs ∧ (dispatch f op s vs).1.clock ≤ s.clock := by
   simp only [dispatch]
   split
@@ -40,9 +111,14 @@ theorem dispatchAgree {f g : Recur α} {k : Nat}
     exact ⟨(call e (decClock s) env (by simp [decClock]; omega)).1,
       Nat.le_trans (call e (decClock s) env (by simp [decClock]; omega)).2 (Nat.sub_le _ _)⟩
   · split
-    · split <;> first | exact ⟨rfl,Nat.le_refl _⟩ | split <;> exact ⟨rfl,Nat.le_refl _⟩
-    · unfold applyOp
-      split <;> exact ⟨rfl,Nat.le_refl _⟩
+    · exact forceAgree call s _ le
+    · split
+      · exact evalAgree call s _ le
+      · split
+        · split <;> first | exact ⟨rfl,Nat.le_refl _⟩ | split <;> exact ⟨rfl,Nat.le_refl _⟩
+        · unfold applyOp
+          split <;> exact ⟨rfl,Nat.le_refl _⟩
+end
 
 theorem raiseAgree {a b : State α × Result A Val} {p q : State α → Val → State α × Result A Val}
     {n : Nat} (h : a = b ∧ a.1.clock ≤ n)

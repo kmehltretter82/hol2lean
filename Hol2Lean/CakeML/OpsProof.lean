@@ -179,11 +179,11 @@ private def runtimeProofs : List (String × String) := [
   ("ops_do_app_misc","refine ⟨?_,?_,?_,?_⟩
   · intro s t vs
     rcases vs with _ | ⟨v1,_|⟨v2,_|_⟩⟩ <;> try rfl
-    simp only [doApp,listCase,pairCase]
+    simp only [doApp,doTyped,listCase,pairCase]
     cases toList v1 <;> cases toList v2 <;> rfl
   · intro s t vs
     rcases vs with _ | ⟨v1,_|⟨v2,_|_⟩⟩ <;> try rfl
-    simp only [doApp,listCase,← checkEqSpec]
+    simp only [doApp,doTyped,listCase,← checkEqSpec]
     cases checkEq v1 v2 with
     | none => rfl
     | some b => cases b <;> simp [ofOptBool,eqResultCase,boolV,cond]
@@ -200,7 +200,7 @@ private def runtimeProofs : List (String × String) := [
   · intro s t vs
     rcases vs with _ | ⟨v,r1⟩ <;> try rfl
     cases r1 <;> try rfl
-    simp only [doApp,listCase]
+    simp only [doApp,doTyped,listCase]
     cases toList v <;> rfl
   · intro s t vs
     rcases vs with _ | ⟨v1,r1⟩ <;> try rfl
@@ -211,7 +211,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i i
     cases r2 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     exact indexBranch xs i (fun v => some ((s,t),.val v)) (some ((s,t),failure (.raise subscriptExn)))
   · intro s t vs
     rcases vs with _ | ⟨v,r1⟩ <;> try rfl
@@ -230,7 +230,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i len
     cases r3 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases copyArray (xs,off) len none <;> rfl"),
   ("ops_do_app_arr","refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩
   · intro s t vs
@@ -240,7 +240,7 @@ private def runtimeProofs : List (String × String) := [
     rename_i n
     rcases r1 with _ | ⟨v2,r2⟩ <;> try rfl
     cases r2 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase,iteCond,letIn,uncurry]; rfl
+    simp only [doApp,doTyped,listCase,valueCase,litCase,iteCond,letIn,uncurry]; rfl
   · intro s t vs
     rcases vs with _ | ⟨v,r1⟩ <;> try rfl
     cases v <;> try rfl
@@ -257,7 +257,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i i
     cases r2 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i xs
@@ -267,7 +267,7 @@ private def runtimeProofs : List (String × String) := [
     cases v <;> try rfl
     rename_i _ k
     cases r1 <;> try rfl
-    simp only [doApp,listCase,valueCase]
+    simp only [doApp,doTyped,listCase,valueCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> rfl
   · intro s t vs
@@ -280,7 +280,7 @@ private def runtimeProofs : List (String × String) := [
     rename_i i
     rcases r2 with _ | ⟨v3,r3⟩ <;> try rfl
     cases r3 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i xs
@@ -306,7 +306,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i dstoff
     cases r5 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup dst s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i ws
@@ -327,7 +327,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i len
     cases r3 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup src s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i ws
@@ -353,7 +353,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i dstoff
     cases r5 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase,pairCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase,pairCase]
     cases CakeML.lookup src s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     cases CakeML.lookup dst s <;> try rfl
@@ -367,7 +367,7 @@ private def runtimeProofs : List (String × String) := [
   · intro s t vs
     rcases vs with _ | ⟨v,r1⟩ <;> try rfl
     cases r1 <;> try rfl
-    simp only [doApp,listCase]
+    simp only [doApp,doTyped,listCase]
     cases toCharList v <;> rfl
   · intro s t vs
     rcases vs with _ | ⟨v,r1⟩ <;> try rfl
@@ -384,7 +384,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i i
     cases r2 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase,strlen]
+    simp only [doApp,doTyped,listCase,valueCase,litCase,strlen]
     exact indexBranch str.bytes i (fun c => some ((s,t),Result.val (Value.lit (Literal.char c)))) (some ((s,t),failure (.raise subscriptExn)))
   · intro s t vs
     rcases vs with _ | ⟨v,r1⟩ <;> try rfl
@@ -394,7 +394,7 @@ private def runtimeProofs : List (String × String) := [
   · intro s t vs
     rcases vs with _ | ⟨v,r1⟩ <;> try rfl
     cases r1 <;> try rfl
-    simp only [doApp,listCase,optionCase]
+    simp only [doApp,doTyped,listCase,optionCase]
     cases toList v with
     | none => rfl
     | some xs => dsimp only; cases vsToString xs <;> rfl
@@ -412,7 +412,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i len
     cases r3 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases copyArray (str.bytes,off) len none <;> rfl
   · intro s t vs
     rcases vs with _ | ⟨v1,r1⟩ <;> try rfl
@@ -428,7 +428,7 @@ private def runtimeProofs : List (String × String) := [
     cases v4 <;> try rfl
     cases ‹Literal› <;> try rfl
     cases r4 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase,iteCond]; rfl
+    simp only [doApp,doTyped,listCase,valueCase,litCase,iteCond]; rfl
   · intro s t vs
     rcases vs with _ | ⟨v1,r1⟩ <;> try rfl
     cases v1 <;> try rfl
@@ -443,7 +443,7 @@ private def runtimeProofs : List (String × String) := [
     cases v4 <;> try rfl
     cases ‹Literal› <;> try rfl
     cases r4 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase,iteCond]; rfl"),
+    simp only [doApp,doTyped,listCase,valueCase,litCase,iteCond]; rfl"),
   ("ops_do_app_w8","refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
   · intro s t vs
     rcases vs with _ | ⟨v1,r1⟩ <;> try rfl
@@ -453,7 +453,7 @@ private def runtimeProofs : List (String × String) := [
     cases v2 <;> try rfl
     cases ‹Literal› <;> try rfl
     cases r2 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase,iteCond,letIn,uncurry]; rfl
+    simp only [doApp,doTyped,listCase,valueCase,litCase,iteCond,letIn,uncurry]; rfl
   · intro s t vs
     rcases vs with _ | ⟨v1,r1⟩ <;> try rfl
     cases v1 <;> try rfl
@@ -463,7 +463,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i i
     cases r2 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i ws
@@ -473,7 +473,7 @@ private def runtimeProofs : List (String × String) := [
     cases v <;> try rfl
     rename_i _ k
     cases r1 <;> try rfl
-    simp only [doApp,listCase,valueCase]
+    simp only [doApp,doTyped,listCase,valueCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> rfl
   · intro s t vs
@@ -489,7 +489,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i w
     cases r3 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i ws
@@ -515,7 +515,7 @@ private def runtimeProofs : List (String × String) := [
     cases ‹Literal› <;> try rfl
     rename_i dstoff
     cases r5 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase,pairCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase,pairCase]
     cases CakeML.lookup src s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     cases CakeML.lookup dst s <;> try rfl
@@ -542,7 +542,7 @@ private def runtimeProofs : List (String × String) := [
     cases v4 <;> try rfl
     rename_i _ k
     cases r4 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i ws
@@ -565,7 +565,7 @@ private def runtimeProofs : List (String × String) := [
     cases v4 <;> try rfl
     rename_i _ k
     cases r4 <;> try rfl
-    simp only [doApp,listCase,valueCase,litCase]
+    simp only [doApp,doTyped,listCase,valueCase,litCase]
     cases CakeML.lookup k s <;> try rfl
     cases ‹Cell Val› <;> try rfl
     rename_i ws
@@ -591,10 +591,9 @@ run_cmd do
 
 private def evalSoundProofs : List (String × String) := [
   ("ops_evaluate_ptreq","intro s env es
-  have ne : Op.ptrEq ≠ Op.call := nofun
   rw [single,evalApp]
   rcases h : evaluate s env es.reverse with ⟨mid,vs|err⟩ <;> try rfl
-  simp only [dispatch,ne,ite_false,ite_true,pairCase,resultCase,listCase]
+  simp only [dispatch,reduceCtorEq,ite_false,ite_true,pairCase,resultCase,listCase]
   rcases vs.reverse with _ | ⟨v1,_|⟨v2,_|_⟩⟩ <;> try rfl
   simp only [listCase,← checkEqSpec]
   cases checkEq v1 v2 with
@@ -604,17 +603,17 @@ private def evalSoundProofs : List (String × String) := [
     congr 1
     · cases mid; congr 1
       funext i j
-      simp only [getPtrEq,setPtrEq,const,update,shiftSeq,cond,id,bit1]
+      simp only [getPtrEq,setPtrEq,skipAnswers,const,update,shiftSeq,cond,id,bit1]
       by_cases hi : i = 0
       · subst hi; simp [shiftSeq,getPtrEq]
       · have h0 : 0 ≠ i := Ne.symm hi; simp [hi,h0,getPtrEq]
     · cases b <;> cases h0 : mid.ptrEq 0 0 <;> simp [boolV,cond,getPtrEq,h0]"),
   ("ops_evaluate_app","intro s env op es mem
-  have notCall : op ≠ .call := by rintro rfl; simp [holds,listSet] at mem
-  have notPtrEq : op ≠ .ptrEq := by rintro rfl; simp [holds,listSet] at mem
   rw [single,evalApp]
   rcases h : evaluate s env es.reverse with ⟨mid,vs|err⟩
-  · simp only [dispatch,notCall,notPtrEq,ite_false,applyOp,pairCase,resultCase]
+  · dsimp only
+    rw [dispatchApp (by refine ⟨?_,?_,?_,?_⟩ <;> (rintro rfl; simp [holds,listSet] at mem))]
+    simp only [applyOp,pairCase,resultCase]
     rcases hr : doApp (mid.refs,mid.ffi) op vs.reverse with _|⟨⟨_,_⟩,_⟩ <;> rfl
   · rfl"),
   ("op_type_sound","rintro c m vs op ts t store ffi ⟨ok,notCall,notPtrEq,hs,hop,free,args⟩

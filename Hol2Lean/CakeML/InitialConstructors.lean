@@ -40,8 +40,11 @@ private theorem entriesValid : ∀ p ∈ initialEntries, valid p := by
   simp [initialEntries,valid,origin,Tlist,checkFree]
   decide
 
+theorem initialMem {s p} (h : flookup initialCtors s = some p) : (s,p) ∈ initialEntries :=
+  member ((flookup_eq _ _ _).mp h)
+
 private theorem atKey {s p} (h : flookup initialCtors s = some p) : valid (s,p) :=
-  entriesValid _ (member ((flookup_eq _ _ _).mp h))
+  entriesValid _ (initialMem h)
 
 private theorem ctorsOK : ctOK initialCtors := by
   refine ⟨fun s p h => (atKey h).1,fun _ _ _ _ h => (atKey h).2.2,
@@ -54,7 +57,7 @@ private theorem absent {s : Stamp} (h : ∀ p : SignatureEntry, (s,p) ∉ initia
     flookup initialCtors s = none := by
   cases e : flookup initialCtors s with
   | none => rfl
-  | some p => exact False.elim (h p (member ((flookup_eq _ _ _).mp e)))
+  | some p => exact False.elim (h p (initialMem e))
 
 theorem initialGood : good initialCtors := by
   refine ⟨ctorsOK,⟨?_,?_,?_⟩,⟨?_,?_,?_,?_⟩,⟨?_,?_,?_⟩⟩

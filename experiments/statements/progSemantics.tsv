@@ -1,0 +1,38 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.LET	'a 'b 2:-> 'a 'b 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.combin.K	'a 'b 'a 2:-> 2:->
+HOL4.evaluate.evaluate_decs	'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.ast.dec 1:HOL4.list.list 'ffi 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 2:-> 2:-> 2:->
+HOL4.ffi.Diverge	0:HOL4.ffi.io_event 1:HOL4.llist.llist 0:HOL4.ffi.behaviour 2:->
+HOL4.ffi.FFI_outcome	0:HOL4.ffi.final_event 0:HOL4.ffi.outcome 2:->
+HOL4.ffi.Fail	0:HOL4.ffi.behaviour
+HOL4.ffi.Success	0:HOL4.ffi.outcome
+HOL4.ffi.Terminate	0:HOL4.ffi.outcome 0:HOL4.ffi.io_event 1:HOL4.list.list 0:HOL4.ffi.behaviour 2:-> 2:->
+HOL4.ffi.recordtype\.ffi_state\.seldef\.io_events	'ffi 1:HOL4.ffi.ffi_state 0:HOL4.ffi.io_event 1:HOL4.list.list 2:->
+HOL4.llist.fromList	'a 1:HOL4.list.list 'a 1:HOL4.llist.llist 2:->
+HOL4.lprefix_lub.lprefix_lub	'a 1:HOL4.llist.llist 0:bool 2:-> 'a 1:HOL4.llist.llist 0:bool 2:-> 2:->
+HOL4.pair.,	'a 'b 'a 'b 2:HOL4.pair.prod 2:-> 2:->
+HOL4.pair.FST	'a 'b 2:HOL4.pair.prod 'a 2:->
+HOL4.pair.SND	'a 'b 2:HOL4.pair.prod 'b 2:->
+HOL4.pair.UNCURRY	'a 'b 'c 2:-> 2:-> 'a 'b 2:HOL4.pair.prod 'c 2:-> 2:->
+HOL4.pred_set.IMAGE	'a 'b 2:-> 'a 0:bool 2:-> 'b 0:bool 2:-> 2:-> 2:->
+HOL4.pred_set.UNIV	'a 0:bool 2:->
+HOL4.semanticPrimitives.Rabort	0:HOL4.semanticPrimitives.abort 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rerr	'b 1:HOL4.semanticPrimitives.error_result 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.Rraise	'a 'a 1:HOL4.semanticPrimitives.error_result 2:->
+HOL4.semanticPrimitives.Rtimeout_error	0:HOL4.semanticPrimitives.abort
+HOL4.semanticPrimitives.Rtype_error	0:HOL4.semanticPrimitives.abort
+HOL4.semanticPrimitives.Rval	'a 'a 'b 2:HOL4.semanticPrimitives.result 2:->
+HOL4.semanticPrimitives.abort_CASE	0:HOL4.semanticPrimitives.abort 'a 'a 0:HOL4.ffi.final_event 'a 2:-> 'a 2:-> 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.error_result_CASE	'a 1:HOL4.semanticPrimitives.error_result 'a 'b 2:-> 0:HOL4.semanticPrimitives.abort 'b 2:-> 'b 2:-> 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.clock_fupd	0:HOL4.num.num 0:HOL4.num.num 2:-> 'ffi 1:HOL4.semanticPrimitives.state 'ffi 1:HOL4.semanticPrimitives.state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.eval_oracle_fupd	0:bool 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 0:HOL4.num.num 2:-> 2:-> 2:-> 2:HOL4.pair.prod 2:-> 0:bool 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.num.num 2:HOL4.pair.prod 0:HOL4.semanticPrimitives.v 2:HOL4.pair.prod 2:HOL4.pair.prod 2:HOL4.pair.prod 0:HOL4.mlstring.mlstring 1:HOL4.option.option 0:HOL4.semanticPrimitives.v 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.store_v 1:HOL4.list.list 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 0:HOL4.num.num 2:-> 2:-> 2:-> 2:HOL4.pair.prod 2:-> 2:-> 'ffi 1:HOL4.semanticPrimitives.state 'ffi 1:HOL4.semanticPrimitives.state 2:-> 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.ffi	'ffi 1:HOL4.semanticPrimitives.state 'ffi 1:HOL4.ffi.ffi_state 2:->
+HOL4.semanticPrimitives.recordtype\.state\.seldef\.ptr_eq_oracle_fupd	0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 0:HOL4.num.num 0:HOL4.num.num 0:bool 2:-> 2:-> 2:-> 'ffi 1:HOL4.semanticPrimitives.state 'ffi 1:HOL4.semanticPrimitives.state 2:-> 2:->
+HOL4.semanticPrimitives.result_CASE	'a 'b 2:HOL4.semanticPrimitives.result 'a 'c 2:-> 'b 1:HOL4.semanticPrimitives.error_result 'c 2:-> 'c 2:-> 2:-> 2:->
+HOL4.semantics.evaluate_prog_with_clock	'a 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.num.num 0:HOL4.ast.dec 1:HOL4.list.list 'a 1:HOL4.ffi.ffi_state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.semanticPrimitives.v 2:HOL4.semanticPrimitives.result 2:HOL4.pair.prod 2:-> 2:-> 2:-> 2:->
+HOL4.semantics.semantics_determ	'a 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.ast.dec 1:HOL4.list.list 0:HOL4.ffi.behaviour 0:bool 2:-> 2:-> 2:-> 2:->
+HOL4.semantics.semantics_prog	'a 1:HOL4.semanticPrimitives.state 0:HOL4.semanticPrimitives.v 1:HOL4.semanticPrimitives.sem_env 0:HOL4.ast.dec 1:HOL4.list.list 0:HOL4.ffi.behaviour 0:bool 2:-> 2:-> 2:-> 2:->

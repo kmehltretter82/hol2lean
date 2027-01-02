@@ -37,7 +37,7 @@ theorem primitive {op : Op} {ts vs} (ffi : Foreign α) (ok : ctOK c) (hs : Store
     (ops : op = .alloc ∨ op = .read ∨ op = .write) (ht : typeOp op ts t) (free : checkFree 0 [] t)
     (args : listRel (Has 0 c m) vs ts) :
     ∃ f s' v, storeTypeExtension m f ∧ StoreOK c s' f ∧
-      doApp (s,ffi) op vs = some ((s',ffi),.val v) ∧ Has 0 c f v t := by
+      doTyped (s,ffi) op vs = some ((s',ffi),.val v) ∧ Has 0 c f v t := by
   rcases ops with rfl | rfl | rfl <;> simp only [typeOp] at ht
   · obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_|_⟩ <;> simp [listRel] at args
@@ -51,13 +51,13 @@ theorem primitive {op : Op} {ts vs} (ffi : Foreign α) (ok : ctOK c) (hs : Store
     obtain ⟨k,rfl,hk⟩ := location args ok
     obtain ⟨w,hw,typed⟩ := type_s_reference staticModel c s m k t ⟨hs,hk⟩
     exact ⟨m,s,w,store_type_extension_refl Nat CellType _,hs,
-      by simp only [doApp]; erw [hw]; rfl,typed⟩
+      by simp only [doTyped]; erw [hw]; rfl,typed⟩
   · obtain ⟨a,rfl,rfl⟩ := ht
     rcases vs with _ | ⟨v,_|⟨w,_|_⟩⟩ <;> simp [listRel] at args
     obtain ⟨k,rfl,hk⟩ := location args.1 ok
     obtain ⟨s',ha,typed⟩ := store_assign_type_sound staticModel c m s (.ref w) (.ref a) k
       ⟨hs,hk,args.2⟩
     exact ⟨m,s',.con none [],store_type_extension_refl Nat CellType _,typed,
-      by simp only [doApp]; erw [writeRefEq,ha]; rfl,roll (.tuple True.intro)⟩
+      by simp only [doTyped]; erw [writeRefEq,ha]; rfl,roll (.tuple True.intro)⟩
 
 end Hol2Lean.CakeML.Ref

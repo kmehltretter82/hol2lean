@@ -21,7 +21,8 @@ OUT = ROOT / ".replay"
 TARGETS = ["Hol2Lean", "Tests.Signatures", "Tests.Consumer", "Tests.Reader", "Tests.WithoutReverse",
            "Tests.Audit", "Tests.Bytes", "Tests.Statements", "Tests.CandleDefinitions", "Tests.CandleMonadic",
            "Tests.CandleProof", "Tests.CandleRules", "Tests.CandleUpdates", "Tests.CandleSession",
-           "Tests.CandleSemantics", "Tests.CakeMLStore", "Tests.CakeML", "Tests.CakeMLReferences"]
+           "Tests.CandleSemantics", "Tests.CakeMLStore", "Tests.CakeML", "Tests.CakeMLReferences",
+           "Tests.CakeMLDeclarations"]
 
 
 def main():

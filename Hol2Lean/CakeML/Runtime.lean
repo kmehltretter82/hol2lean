@@ -65,6 +65,17 @@ theorem writeBytesEq (k : Nat) (ws : List Byte) (s : Memory V) :
   unfold writeBytes assign
   cases CakeML.lookup k s <;> first | rfl | cases ‹Cell V› <;> simp [sameKind]
 
+/-- Only a pending thunk can be overwritten. -/
+def writeThunk (k : Nat) (m : ThunkMode) (v : V) (s : Memory V) :=
+  match CakeML.lookup k s with
+  | some (.thunk .pending _) => some (s.set k (.thunk m v))
+  | _ => none
+
+theorem writeThunkEq (k : Nat) (m : ThunkMode) (v : V) (s : Memory V) :
+    writeThunk k m v s = assign k (.thunk m v) s := by
+  unfold writeThunk assign
+  cases CakeML.lookup k s <;> first | rfl | cases ‹Cell V› <;> first | (cases ‹ThunkMode› <;> simp [sameKind]) | simp [sameKind]
+
 def absInt (i : Int) : Int := Int.ofNat i.natAbs
 
 theorem absIntEq (i : Int) : absInt i = if i < 0 then -i else i := by

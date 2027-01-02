@@ -4,7 +4,7 @@
 Theory statements
 Ancestors
   typeSound evaluateProps semantics holSyntaxExtra holKernelProof parmoveDefs parmoveReplay candleRefl candleTrans functionTyping
-  referenceFragment callFragment dataFragment matchFragment openFragment opsFragment primFragment
+  referenceFragment callFragment dataFragment matchFragment openFragment opsFragment primFragment primSemEnv
 Libs
   preamble
 
@@ -312,3 +312,50 @@ val _ = export "primRuntime"
       "int_cmp_def","str_cmp_def","do_test_def","do_arith_def","do_conversion_def"]) @
    map (fn n => (n, DB.fetch "primFragment" n)) ["prim_do_app","prim_do_app_bytes"])
 val _ = prims "primEvaluation" ["prim_evaluate_app"]
+
+(* Declarations, whole programs and CakeML's initial state. These are the
+   original theorems. The states and the two soundness theorems are complete. *)
+val _ = library "progLibrary" [
+  ("bool",["EXISTS_UNIQUE_DEF"]),
+  ("pred_set",["INTER_DEF","DISJOINT_DEF","SUBSET_DEF","DIFF_DEF"]),
+  ("option",["OPTION_ALL_def","OPTION_MAP_DEF"]),
+  ("list",["MAP2_DEF","isPREFIX"]),
+  ("indexedLists",["MAPi_def"]),
+  ("finite_map",["FLOOKUP_o_f"]),
+  ("llist",["LCONS_11","LCONS_NOT_NIL","llist_CASES","llist_Axiom_1ue","LTAKE_THM","toList_THM",
+    "fromList_def","LPREFIX_def"]),
+  ("lprefix_lub",["lprefix_lub_def"])]
+val _ = selected "ast" "progSyntax" (dataFacts "dec")
+val _ = selected "semanticPrimitives" "progStates"
+  (List.concat (map (facts ["component_equality","accfupds"]) ["source_eval_state","state"]))
+val _ = selected "typeSystem" "progTyping" ["tscheme_inst_def","tenv_add_tvs_def","type_pe_determ_def",
+  "check_ctor_tenv_def","build_ctor_tenv_def","tenvLift_def","type_d_rules","type_d_ind","type_d_cases"]
+val _ = selected "semanticPrimitives" "progRuntime" ["check_exp_constructors_def","check_dup_ctors_def",
+  "build_constrs_def","build_tdefs_def","combine_dec_result_def","declare_env_def"]
+val _ = selected "evaluate" "progEvaluation" ["evaluate_decs_def"]
+val _ = selected "typeSoundInvariants" "progInvariants" ["datatype_signature_def",
+  "preserves_datatype_signatures_def","consistent_ctMap_def","type_sound_invariant_def"]
+val _ = selected "typeSound" "progDeclarations" ["decs_type_sound"]
+val _ = selected "ffi" "progBehaviour"
+  (facts ["component_equality","accfupds"] "ffi_state" @ List.concat (map dataFacts ["outcome","behaviour"]))
+val _ = selected "semantics" "progSemantics" ["evaluate_prog_with_clock_def","semantics_determ_def",
+  "semantics_prog_def"]
+val _ = selected "typeSound" "progSoundness" ["semantics_type_sound"]
+val _ = export "progInitial"
+  (map (fn n => (n, DB.fetch "primTypes" n))
+    ["prim_types_program_def","add_to_sem_env_def","prim_sem_env_def","prim_tenv_def","prim_type_ids_def"] @
+   map (fn n => (n, DB.fetch "primSemEnv" n)) ["prim_sem_env_eq","prim_type_sound_invariants"])
+
+(* The operators without a type, among them thunks and Eval. With these, the
+   operator type and the rules for typing and evaluation are complete. *)
+val _ = selected "ast" "fullOperators"
+  (List.concat (map dataFacts ["thunk_op","op"]) @ ["lop_induction"])
+val _ = selected "typeSystem" "fullTyping" ["type_op_def"]
+val _ = export "fullRuntime"
+  (map (fn n => (n, DB.fetch "semanticPrimitives" n))
+    (dataFacts "dest_thunk_ret" @ ["dest_thunk_def","update_thunk_def","bad_thunk_update_def","thunk_op_def",
+      "xor_bytes_def","index_in_bounds_def","index_witness_length_def","unsafe_index_bound_def",
+      "do_unsafe_index_arith_def","do_unsafe_index_test_def","nat_to_v_def","data_v_def","eval_error_msg_def",
+      "do_eval_def","do_eval_init_def","reset_env_generation_def","do_app_def"]) @
+   map (fn n => (n, DB.fetch "evaluate" n)) ["skip_ptr_eq_def","do_eval_res_def"])
+val _ = selected "evaluate" "fullEvaluation" ["evaluate_def"]

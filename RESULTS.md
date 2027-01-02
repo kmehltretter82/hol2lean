@@ -1,6 +1,6 @@
 # OpenTheory and HOL4 replay
 
-**1 January 2027 · Apple silicon · Leap 4.36-0.20 (`22b9cc423b`, Lean 4.36.0) · Poly/ML 5.9.2**
+**2 January 2027 · Apple silicon · Leap 4.36-0.20 (`22b9cc423b`, Lean 4.36.0) · Poly/ML 5.9.2**
 
 [Run the checks](README.md#try-it) · [Proof graph and assumptions](experiments/list-export/check/inventory.json) · [Independent OpenTheory report](experiments/list-export/check/listPilot.txt)
 
@@ -108,21 +108,28 @@ The [CakeML store pilot](experiments/statements/#cakeml-store-extension) added a
 
 ### CakeML typing and stores
 
-The [reference fragment](experiments/statements/#reference-expressions) now has 379 facts. Function calls, recursion and polymorphism added 16 of them, constructors, conditionals and `raise` another 23, patterns, handlers and annotations 44, `open`, shape assertions and the full expression typing theorems 38, the collection, string, byte-array and equality operators 41, and arithmetic, comparisons, conversions, bit operations and foreign calls the last 156. The 190-module Leap build passed with warnings treated as errors. The other 13 model reports, the earlier articles of this model and the Candle operation counts matched the saved baseline. The [independent check](README.md#check-with-standard-lean) then built all 381 jobs from scratch with standard Lean 4.36.0. The build and report took 715 seconds with `--threads 1`, and the coverage report matched Leap's byte for byte.
+The [reference model](experiments/statements/#reference-expressions) has 379 facts about expressions. Function calls, recursion and polymorphism added 16 of them, constructors, conditionals and `raise` another 23, patterns, handlers and annotations 44, `open`, shape assertions and the full expression typing theorems 38, the collection, string, byte-array and equality operators 41, and arithmetic, comparisons, conversions, bit operations and foreign calls the last 156. A second table adds 110 facts: 73 about [declarations, whole programs and the initial state](experiments/statements/#declarations-and-whole-programs) and 37 about the [operators without a type](experiments/statements/#operators-without-a-type).
+
+The 207-module Leap build passed with warnings treated as errors. The 14 earlier model reports and the Candle operation counts matched the saved baseline. The [independent check](README.md#check-with-standard-lean) then built all 415 jobs from scratch with standard Lean 4.36.0. The build and report took 809 seconds with `--threads 1`, and the coverage report matched Leap's byte for byte.
 
 | Coverage in Leap | Models | Mappings | Proved | Excluded | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Reference expressions | 1 | 534 | 379 | 0 | 0 |
-| CakeML including the pilot | 7 | 900 | 561 | 0 | 0 |
-| Whole statement suite | 14 | 1,859 | 1,565 | 30 | 0 |
+| Declarations, programs and the remaining operators | 1 | 452 | 110 | 0 | 0 |
+| CakeML including the pilot | 8 | 1,352 | 671 | 0 | 0 |
+| Whole statement suite | 15 | 2,311 | 1,675 | 30 | 0 |
 
-Counts cover the selected articles. The 69 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean), [store tests](Tests/CakeML.lean) and [evaluator tests](Tests/CakeMLReferences.lean) are separate from these counts.
+Counts cover the selected articles. The 85 CakeML articles come from the pinned HOL4 and CakeML sources. The export reported zero unexpected oracle tags, and a second export reproduced all 255 files byte for byte. The only Lean axioms reported for these certificates are `propext`, `Quot.sound` and `Classical.choice`. The [sequence theorem](Hol2Lean/CakeML/Trace.lean), [store tests](Tests/CakeML.lean), [expression tests](Tests/CakeMLReferences.lean) and [program tests](Tests/CakeMLDeclarations.lean) are separate from these counts.
 
 Assignment and allocation quantify over both static typing judgments. The earlier canonical-values table supplies function typing and leaves expression typing as a parameter. The reference table now supplies both judgments and [proves both binder weakening laws](Hol2Lean/CakeML/Expansion.lean). Its audit compares shared symbols with the two earlier tables at one fixed instance each. A changed expression or function typing judgment is rejected.
 
 The [reference evaluator](Hol2Lean/CakeML/Evaluation.lean) returned 7 after a write and read, and 1 in the program that distinguishes argument order. Lean also checked both exact results and applied the exported expression soundness contract to them. The [tests](Tests/CakeMLReferences.lean) also run captured variables, mutual recursion at two clock budgets, a diverging loop that times out, short-circuit connectives, exceptions raised after an allocation, or-patterns, guards with side effects, handlers, module opening with local variable shadowing, shape assertions on primitives, constructors, tuples and lists, bounds errors for every kind of collection, pointer equality under an oracle whose answers vary, both roundings of integer division, bit operations on negative integers, both string orders, and foreign calls that answer, answer with the wrong length or stop the program.
 
-Lean proves both conjuncts of HOL4's original `exp_type_sound` for every CakeML expression form, along with `op_type_sound`, `shape_type_sound` and HOL4's original `exp` and `type_e` induction and case theorems. Variables, binder counts and the clock are left general. The operator type has all 44 operators that CakeML can type. The other 15, such as the unchecked array accesses, have no typing rule and are missing. The 14 floating-point functions stand for unspecified operations of the right type, so nothing about IEEE arithmetic was checked. Declarations and whole-program soundness remain open.
+Lean proves HOL4's original `exp_type_sound`, `op_type_sound`, `shape_type_sound`, `decs_type_sound` and `semantics_type_sound`. The last one says that a well-typed program never has the behaviour `Fail`, which stands for a type error at run time. It assumes an invariant on the starting state, and `prim_type_sound_invariants` proves this invariant for CakeML's initial state. Every constructor and field of the types in these statements has a certified HOL4 law, including the 15 operators that CakeML cannot type.
+
+The [program tests](Tests/CakeMLDeclarations.lean) apply the last two theorems to a program with a polymorphic datatype, an exception and a module. They also prove that a program which sends the same byte forever has exactly one behaviour. Five test expectations were changed to wrong values in a copy, and Lean rejected each one.
+
+Three limits remain. The 14 floating-point functions stand for unspecified operations of the right type, so nothing about IEEE arithmetic was checked. The theorems start from a typing derivation, so the parser and type inference are outside. Lean cannot run programs that force thunks, compare references or inspect words and floating-point results. The theorems cover them.
 
 ## Candle kernel
 

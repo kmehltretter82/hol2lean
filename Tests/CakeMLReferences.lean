@@ -31,7 +31,7 @@ private def orderTest : Expr :=
   .letE (some r) refOne (.letE none (.app .write [.letE none writeSeven localRef,readRef]) readRef)
 
 private def machine : State Unit :=
-  ⟨[],⟨fun _ _ _ _ => .final .failed,(),[]⟩,13,9,0,fun _ _ => true⟩
+  ⟨[],⟨fun _ _ _ _ => .final .failed,(),[]⟩,13,9,0,fun _ _ => true,none,fun _ => (none,fun _ _ _ => 0)⟩
 
 private def values : Env := ⟨nsEmpty,nsEmpty⟩
 private def types : TypeEnv := ⟨nsEmpty,nsEmpty,nsEmpty⟩
@@ -117,12 +117,12 @@ private def observe (es : List Expr) :=
 
 private theorem programRun : evaluate machine values [program] = result 7 := by
   simp [program,values,result,refOne,one,seven,writeSeven,readRef,localRef,evaluate,
-    sequence,evalOne,layer,dispatch,applyOp,doApp,alloc,writeRef,CakeML.lookup,machine,nsOptBind,
+    sequence,evalOne,layer,dispatch,applyOp,doApp,doTyped,alloc,writeRef,CakeML.lookup,machine,nsOptBind,
     nsEmpty,nsBind,Lib.optionCase,resolve,search]
 
 private theorem orderRun : evaluate machine values [orderTest] = result 1 := by
   simp [orderTest,values,result,refOne,one,seven,writeSeven,readRef,localRef,evaluate,
-    sequence,evalOne,layer,dispatch,applyOp,doApp,alloc,writeRef,CakeML.lookup,machine,nsOptBind,
+    sequence,evalOne,layer,dispatch,applyOp,doApp,doTyped,alloc,writeRef,CakeML.lookup,machine,nsOptBind,
     nsEmpty,nsBind,Lib.optionCase,resolve,search]
 
 /-- Apply the exported soundness statement to an actual execution. -/
@@ -292,13 +292,13 @@ private theorem evalLit (l : Literal) (s : State Unit) (e : Env) :
 
 private theorem polyRun : evaluate (ticks 2) polyValues polyProgram = polyResult := by
   simp [polyProgram,polyResult,ticks,polyValues,values,machine,call,one,useName,refOne,
-    evaluate,sequence,evalApp,evalVar,evalLit,dispatch,applyOp,doOpApp,decClock,doApp,alloc,
+    evaluate,sequence,evalApp,evalVar,evalLit,dispatch,applyOp,doOpApp,decClock,doApp,doTyped,alloc,
     nsEmpty,nsBind,resolve,search,x,f,Candle.lit]
 
 private theorem timeoutRun : evaluate machine values [effect] =
     (polyResult.1,.err (.abort .timeout)) := by
   simp [polyResult,values,machine,call,one,refOne,effect,
-    evaluate,sequence,evalOne,layer,dispatch,applyOp,doOpApp,doApp,alloc,
+    evaluate,sequence,evalOne,layer,dispatch,applyOp,doOpApp,doApp,doTyped,alloc,
     nsEmpty,nsBind]
 
 private theorem polyBase : Base types polyContext :=
@@ -475,7 +475,7 @@ private theorem names : nilName ≠ yesName ∧ failName ≠ yesName ∧ failNam
 private theorem guardedRun : evaluate machine dataValues [guarded] =
     (polyResult.1,.err (.raise exnValue)) := by
   simp [guarded,truth,fail,build,dataValues,values,machine,one,refOne,polyResult,exnValue,
-    evaluate,sequence,andThen,evalIf,evalRaise,evalCon,evalLet,evalLit,evalApp,dispatch,applyOp,doApp,alloc,
+    evaluate,sequence,andThen,evalIf,evalRaise,evalCon,evalLet,evalLit,evalApp,dispatch,applyOp,doApp,doTyped,alloc,
     conCheck,buildConv,asBool,nsOptBind,nsEmpty,nsBind,resolve,search,names.2.1.symm,names.2.2.symm]
 
 private theorem exceptionPreserved :
@@ -819,7 +819,7 @@ private theorem typedShadowedOpen : Typed openTypesEnv .empty shadowedOpen Tint 
 private theorem shadowedOpenRun : evaluate machine openValues [shadowedOpen] =
     (polyResult.1,.val [.lit (.int 7)]) := by
   simp [shadowedOpen,refOne,one,useName,openValues,modV,machine,polyResult,
-    evaluate,sequence,andThen,evalLet,evalApp,evalOpen,evalVar,evalLit,dispatch,applyOp,doApp,alloc,
+    evaluate,sequence,andThen,evalLet,evalApp,evalOpen,evalVar,evalLit,dispatch,applyOp,doApp,doTyped,alloc,
     openEnv,openModule,enter,extendEnv,nsOptBind,nsAppend,nsBind,Lib.optionCase,resolve,search]
 
 private theorem openPreserved :
@@ -853,7 +853,7 @@ private theorem listAssertRun : evaluate machine openValues [listAssert] =
     (polyResult.1,.val [singleList]) := by
   simp [listAssert,consExpr,empty,build,refOne,one,openValues,listC,dataValues,values,machine,polyResult,
     singleList,nilValue,consName,evaluate,sequence,andThen,evalAssert,evalLet,evalCon,evalApp,evalLit,
-    dispatch,applyOp,doApp,alloc,conCheck,buildConv,checkShape,shapeHolds,toList,checkPrim,nsOptBind,
+    dispatch,applyOp,doApp,doTyped,alloc,conCheck,buildConv,checkShape,shapeHolds,toList,checkPrim,nsOptBind,
     nsBind,nsEmpty,resolve,search,names.1.symm,show lit "::" ≠ nilName by decide]
 
 private theorem assertPreserved :
@@ -994,7 +994,7 @@ example : doApp ([.bytes [zeroByte,oneByte,zeroByte]],machine.ffi) .aw8ScanEq
     simp [zeroByte,oneByte] at this
   have h0 : checkProp (zeroByte = oneByte) = false :=
     Bool.eq_false_iff.mpr fun h => ne ((checkPropIff _).mp h)
-  simp [doApp,CakeML.lookup,splitP,h0]
+  simp [doApp,doTyped,CakeML.lookup,splitP,h0]
 
 -- Integer arithmetic. Div and Mod round down or towards zero.
 private def arith (o : Arith) (a b : Int) := lookOpen (.app (.arith o .int) [int a,int b])
@@ -1108,7 +1108,7 @@ private theorem opSoundAlloc :
       ⟨initialGood,nofun,nofun,initialStore,⟨Tint,rfl,rfl⟩,by simp [Tarray,Tint,checkFree],args⟩
   have eval : doApp ([],machine.ffi) .aalloc [.lit (.int 1),.lit (.int 7)] =
       some (([.array [.lit (.int 7)]],machine.ffi),.val (.loc True 0)) := by
-    simp [doApp,alloc]
+    simp [doApp,doTyped,alloc]
   simp only [List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append] at run
   obtain ⟨pairEq,rEq⟩ := Prod.mk.inj (Option.some.inj (run.symm.trans eval))
   obtain ⟨rfl,rfl⟩ := Prod.mk.inj pairEq
@@ -1127,7 +1127,7 @@ private theorem opSoundSubscript :
       ⟨initialGood,nofun,nofun,initialStore,rfl,by simp [Tint,checkFree],args⟩
   have eval : doApp ([],machine.ffi) .vsub [.vector [],.lit (.int (-1))] =
       some (([],machine.ffi),.err (.raise subscriptExn)) := by
-    simp [doApp]
+    simp [doApp,doTyped]
   simp only [List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append] at run
   obtain ⟨_,rEq⟩ := Prod.mk.inj (Option.some.inj (run.symm.trans eval))
   subst rEq
@@ -1143,7 +1143,7 @@ private theorem opSoundDiv :
       ⟨initialGood,nofun,nofun,initialStore,by simp [typeOp,arity?,primType],by simp [Tint,checkFree],args⟩
   have eval : doApp ([],machine.ffi) (.arith (.div .down) .int) [.lit (.int 7),.lit (.int 0)] =
       some (([],machine.ffi),.err (.raise divExn)) := by
-    simp [doApp,doArith,intArith,checkPrim,theInt]
+    simp [doApp,doTyped,doArith,intArith,checkPrim,theInt]
   simp only [List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append] at run
   obtain ⟨_,rEq⟩ := Prod.mk.inj (Option.some.inj (run.symm.trans eval))
   subst rEq
@@ -1157,6 +1157,7 @@ private theorem ptrEqPreserved :
       ({alternatingMachine with ptrEq := fun i j => if i = 0 then alternatingMachine.ptrEq 0 (j + 1) else alternatingMachine.ptrEq i j},
         .val [yes]) := by
     simp [one,alternatingMachine,machine,evaluate,sequence,evalApp,evalLit,dispatch,checkEq,litCompare]
+    rfl
   obtain ⟨m,_,_,_,_,hv⟩ :=
     (exp_type_sound Unit initialCtors).1 alternatingMachine openValues [.app .ptrEq [one,one]] (.val [yes]) _
       openTypesEnv .empty [Tbool] 0 fempty

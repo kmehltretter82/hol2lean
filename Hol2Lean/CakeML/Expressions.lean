@@ -18,6 +18,12 @@ inductive Op where
   | arith (a : Arith) (p : Prim) | convert (p q : Prim) | test (o : Test) (p : Prim) | polyCompare
   | ffi (name : MLString)
   | aw8subBit | aw8updateBit | copyStrAw8 | copyAw8Str
+  -- CakeML's type system gives these no type.
+  | strsubUnsafe | vsubUnsafe | asubUnsafe | aupdateUnsafe
+  | aw8subUnsafe | aw8updateUnsafe | aw8subBitUnsafe | aw8updateBitUnsafe
+  | xorAw8StrUnsafe | aallocFixed
+  | unsafeIndexArith (a : Arith) | unsafeIndexTest (o : Test)
+  | thunk (o : ThunkOp) | eval | envId
   deriving Inhabited, DecidableEq
 
 inductive LogOp where
@@ -94,6 +100,7 @@ def typeOp : Op → List Ty → Ty → Prop
   | .aw8updateBit, ts, t => ts = [Tword8array,Tint,Tbool] ∧ t = Ttup []
   | .copyStrAw8, ts, t => ts = [Tstring,Tint,Tint,Tword8array,Tint] ∧ t = Ttup []
   | .copyAw8Str, ts, t => ts = [Tword8array,Tint,Tint] ∧ t = Tstring
+  | _, _, _ => False
 
 def shift (skip inc : Nat) : Ty → Ty
   | .var x => .var x

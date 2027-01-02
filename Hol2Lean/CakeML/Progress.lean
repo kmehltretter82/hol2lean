@@ -165,28 +165,33 @@ theorem dispatchSound {α : Type u} {s : State α} {op t vs ts}
     · have lt : (decClock s).clock < k := by simp [decClock]; omega
       have body := ih _ lt h typed (decClock s) m env (Nat.le_refl _) hs he
       exact Checked.chain (s := s) (s' := decClock s) body (refl m) rfl rfl (by simp) (by simp)
-  · split
-    · subst op
-      obtain ⟨a,rfl,rfl⟩ := hop
-      rcases hrev : vs.reverse with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> rw [hrev] at args <;> simp [listRel] at args
-      obtain ⟨b,hb⟩ := checkEqSound ok.1 v1 v2 a args.1 args.2
-      exact .success m {s with ptrEq := fun i j => if i = 0 then s.ptrEq 0 (j + 1) else s.ptrEq i j}
-        _ (refl m) hs rfl rfl (by simp only [hb]; rfl)
-        (boolValTyped ok (b && s.ptrEq 0 0)) (by simp)
-    · rename_i notCall notPtrEq
-      obtain ⟨f,store,ffi,r,ext,typed,run,hr⟩ := opSound s.ffi ok hs notCall notPtrEq hop free args
-      have local' (refOp : op = .alloc ∨ op = .read ∨ op = .write) : ffi = s.ffi ∧ ∃ v, r = .val v := by
-        obtain ⟨_,_,v,_,_,run',_⟩ := primitive s.ffi ok.1 hs refOp hop free args
-        cases Option.some.inj (run.symm.trans run')
-        exact ⟨rfl,v,rfl⟩
-      unfold applyOp
-      rw [run]
-      rcases r with v | v | a
-      · exact .success f {s with refs := store,ffi} v ext typed rfl rfl rfl hr
-          (fun refOp => by rw [(local' refOp).1])
-      · exact .raised f {s with refs := store,ffi} v ext typed rfl rfl rfl hr (fun refOp => nomatch (local' refOp).2)
-      · refine .stopped f {s with refs := store,ffi} a ext typed rfl rfl ?_ rfl (fun refOp => nomatch (local' refOp).2)
-        rintro rfl
-        exact hr
+  split
+  · subst op
+    exact hop.elim
+  split
+  · subst op
+    exact hop.elim
+  split
+  · subst op
+    obtain ⟨a,rfl,rfl⟩ := hop
+    rcases hrev : vs.reverse with _ | ⟨v1,_ | ⟨v2,_ | _⟩⟩ <;> rw [hrev] at args <;> simp [listRel] at args
+    obtain ⟨b,hb⟩ := checkEqSound ok.1 v1 v2 a args.1 args.2
+    exact .success m {s with ptrEq := skipAnswers 1 s.ptrEq} _ (refl m) hs rfl rfl (by simp only [hb]; rfl)
+      (boolValTyped ok (b && s.ptrEq 0 0)) (by simp)
+  · rename_i notCall _ _ notPtrEq
+    obtain ⟨f,store,ffi,r,ext,typed,run,hr⟩ := opSound s.ffi ok hs notCall notPtrEq hop free args
+    have local' (refOp : op = .alloc ∨ op = .read ∨ op = .write) : ffi = s.ffi ∧ ∃ v, r = .val v := by
+      obtain ⟨_,_,v,_,_,run',_⟩ := primitive s.ffi ok.1 hs refOp hop free args
+      cases Option.some.inj (run.symm.trans ((typedApp hop _ _).trans run'))
+      exact ⟨rfl,v,rfl⟩
+    unfold applyOp
+    rw [run]
+    rcases r with v | v | a
+    · exact .success f {s with refs := store,ffi} v ext typed rfl rfl rfl hr
+        (fun refOp => by rw [(local' refOp).1])
+    · exact .raised f {s with refs := store,ffi} v ext typed rfl rfl rfl hr (fun refOp => nomatch (local' refOp).2)
+    · refine .stopped f {s with refs := store,ffi} a ext typed rfl rfl ?_ rfl (fun refOp => nomatch (local' refOp).2)
+      rintro rfl
+      exact hr
 
 end Hol2Lean.CakeML.Ref

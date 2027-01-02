@@ -5,6 +5,7 @@ import Hol2Lean.Candle.Semantics.Statement
 import Tests.CakeMLStore
 import Tests.CakeML
 import Tests.CakeMLReferences
+import Tests.CakeMLDeclarations
 
 /- Run directly with Leap to assemble the cached audits. Check the partition
    of facts independently against the name files on disk. -/
@@ -25,11 +26,102 @@ def models : List (String × Name) := [
   ("cakeMLTyping", ``CakeML.Source.Table.coverage),
   ("cakeMLWeakening", ``CakeML.Weakening.Table.coverage),
   ("cakeMLCanonical", ``CakeML.Forms.Table.coverage),
-  ("cakeMLReferences", ``CakeML.Ref.Article.Table.coverage)]
+  ("cakeMLReferences", ``CakeML.Ref.Article.Table.coverage),
+  ("cakeMLPrograms", ``CakeML.Ref.Article.Programs.Table.coverage)]
 
 private def fields (j : Json) (key : String) : IO (List (String × Json)) := do
   let obj ← IO.ofExcept (j.getObjVal? key >>= Json.getObj?)
   return obj.toList
+
+/-- The laws that must define important constants of the two closed CakeML tables. -/
+private def requirements : List (String × List (String × String × List String)) := [
+  ("cakeMLReferences",[
+    ("HOL4.ast.Open","datatype",["exp_11","exp_distinct","exp_induction"]),
+    ("HOL4.ast.Assert","datatype",["exp_11","exp_distinct","exp_induction"]),
+    ("HOL4.ast.Equality","datatype",["ops_op_distinct"]),
+    ("HOL4.ast.PtrEq","datatype",["ops_op_distinct"]),
+    ("HOL4.ast.Aalloc","datatype",["ops_op_distinct"]),
+    ("HOL4.ast.StrScanEq","datatype",["ops_op_distinct"]),
+    ("HOL4.ast.Aw8ScanEq","datatype",["ops_op_distinct"]),
+    ("HOL4.ast.Arith","datatype",["prim_op_injective","prim_op_distinct"]),
+    ("HOL4.ast.FFI","datatype",["prim_op_injective","prim_op_distinct"]),
+    ("HOL4.ast.Aw8subBit","datatype",["prim_op_distinct"]),
+    ("HOL4.bool.the_value","datatype",["bool_ITSELF_UNIQUE"]),
+    ("HOL4.fcp.fcp_index","specification",["fcp_CART_EQ","fcp_FCP_BETA"]),
+    ("HOL4.fcp.dimindex","specification",["fcp_dimindex_def","fcp_index_one","fcp_index_bit0"]),
+    ("HOL4.words.w2n","equation",["words_w2n_def"]),
+    ("HOL4.words.n2w","equation",["words_n2w_def"]),
+    ("HOL4.int_bitwise.int_and","equation",["int_and_def"]),
+    ("HOL4.integer.int_div","specification",["integer_int_div"]),
+    ("HOL4.integer.int_quot","specification",["integer_int_quot"]),
+    ("HOL4.machine_ieee.fp64_add","arbitrary",[]),
+    ("HOL4.semanticPrimitives.do_arith","equation",["do_arith_def"]),
+    ("HOL4.semanticPrimitives.do_conversion","equation",["do_conversion_def"]),
+    ("HOL4.semanticPrimitives.do_test","equation",["do_test_def"]),
+    ("HOL4.semanticPrimitives.do_compare","equation",["do_compare_def"]),
+    ("HOL4.ffi.call_FFI","equation",["call_FFI_def"]),
+    ("HOL4.ffi.recordtype\\.ffi_state\\.seldef\\.oracle","specification",["prim_ffi_equal"]),
+    ("HOL4.typeSystem.type_e","specification",["type_e_rules","type_e_ind","type_e_cases"]),
+    ("HOL4.typeSystem.type_p","specification",["type_p_rules","type_p_ind","type_p_cases"]),
+    ("HOL4.typeSysProps.type_pes","equation",["type_pes_def"]),
+    ("HOL4.typeSystem.type_es","specification",["type_e_rules","type_e_ind","type_e_cases"]),
+    ("HOL4.typeSystem.type_op","specification",["ref_type_op","call_type_op","ops_type_op","prim_type_op"]),
+    ("HOL4.typeSystem.is_value","specification",["is_value_def"]),
+    ("HOL4.typeSystem.open_tenv","equation",["open_tenv_def"]),
+    ("HOL4.typeSystem.extend_dec_tenv","equation",["extend_dec_tenv_def"]),
+    ("HOL4.typeSystem.tveMask","equation",["tveMask_def"]),
+    ("HOL4.typeSystem.type_shape","equation",["type_shape_def"]),
+    ("HOL4.namespace.nsOpen","equation",["nsOpen_def"]),
+    ("HOL4.semanticPrimitives.do_app","specification",["ref_allocate","ref_read","ref_write","ref_bad_args",
+      "ops_do_app_misc","ops_do_app_vec","ops_do_app_arr","ops_do_app_str","ops_do_app_w8",
+      "prim_do_app","prim_do_app_bytes"]),
+    ("HOL4.evaluate.evaluate","specification",["ref_evaluate_app","call_evaluate","call_letrec",
+      "data_evaluate_raise","data_evaluate_con","data_evaluate_log","data_evaluate_if",
+      "match_evaluate_mat","match_evaluate_handle","match_evaluate_annotation",
+      "open_evaluate_open","open_evaluate_assert","ops_evaluate_ptreq","ops_evaluate_app","prim_evaluate_app"]),
+    ("HOL4.evaluate.evaluate_match","specification",["match_rows_nil","match_rows_cons"]),
+    ("HOL4.evaluate.dec_clock","equation",["dec_clock_def"]),
+    ("HOL4.semanticPrimitives.do_opapp","equation",["do_opapp_def"]),
+    ("HOL4.semanticPrimitives.build_rec_env","equation",["build_rec_env_def"]),
+    ("HOL4.semanticPrimitives.do_con_check","equation",["do_con_check_def"]),
+    ("HOL4.semanticPrimitives.build_conv","equation",["build_conv_def"]),
+    ("HOL4.semanticPrimitives.Boolv","equation",["Boolv_def"]),
+    ("HOL4.semanticPrimitives.do_log","equation",["do_log_def"]),
+    ("HOL4.semanticPrimitives.do_if","equation",["do_if_def"]),
+    ("HOL4.semanticPrimitives.can_pmatch_all","equation",["can_pmatch_all_def"]),
+    ("HOL4.semanticPrimitives.reorder_bindings","equation",["reorder_bindings_def"]),
+    ("HOL4.semanticPrimitives.open_dec_env","equation",["open_dec_env_def"]),
+    ("HOL4.semanticPrimitives.extend_dec_env","equation",["extend_dec_env_def"]),
+    ("HOL4.semanticPrimitives.check_shape","equation",["check_shape_def"]),
+    ("HOL4.semanticPrimitives.check_type","equation",["check_type_def"]),
+    ("HOL4.semanticPrimitives.v_to_list","equation",["v_to_list_def"]),
+    ("HOL4.semanticPrimitives.con_arity","equation",["con_arity_def"]),
+    ("HOL4.semanticPrimitives.do_eq","equation",["do_eq_def"]),
+    ("HOL4.semanticPrimitives.copy_array","equation",["copy_array_def"]),
+    ("HOL4.semanticPrimitives.recordtype\\.state\\.seldef\\.ptr_eq_oracle","specification",["ops_state_ptreq"])]),
+  ("cakeMLPrograms",[
+    ("HOL4.ast.Dlet","datatype",["dec_11","dec_distinct","dec_induction"]),
+    ("HOL4.ast.Dtype","datatype",["dec_11","dec_distinct","dec_induction"]),
+    ("HOL4.ffi.Terminate","datatype",["behaviour_11","behaviour_distinct","behaviour_induction"]),
+    ("HOL4.ffi.recordtype\\.ffi_state\\.seldef\\.oracle_fupd","specification",["ffi_state_accfupds"]),
+    ("HOL4.llist.LCONS","datatype",["llist_LCONS_11","llist_LCONS_NOT_NIL","llist_llist_CASES","llist_llist_Axiom_1ue"]),
+    ("HOL4.typeSystem.type_d","specification",["type_d_rules","type_d_ind","type_d_cases"]),
+    ("HOL4.typeSystem.type_ds","specification",["type_d_rules","type_d_ind","type_d_cases"]),
+    ("HOL4.evaluate.evaluate_decs","equation",["evaluate_decs_def"]),
+    ("HOL4.typeSoundInvariants.type_sound_invariant","equation",["type_sound_invariant_def"]),
+    ("HOL4.semantics.semantics_determ","equation",["semantics_determ_def"]),
+    ("HOL4.semantics.semantics_prog","equation",["semantics_prog_def"]),
+    ("HOL4.primTypes.prim_sem_env","equation",["prim_sem_env_def"]),
+    ("HOL4.primTypes.prim_tenv","equation",["prim_tenv_def"]),
+    ("HOL4.ast.ThunkOp","datatype",["op_11","op_distinct","op_induction"]),
+    ("HOL4.ast.Eval","datatype",["op_distinct","op_induction"]),
+    ("HOL4.ast.Env_id","datatype",["op_distinct","op_induction"]),
+    ("HOL4.ast.AallocFixed","datatype",["op_distinct","op_induction"]),
+    ("HOL4.semanticPrimitives.IsThunk","datatype",
+      ["dest_thunk_ret_11","dest_thunk_ret_distinct","dest_thunk_ret_induction"]),
+    ("HOL4.semanticPrimitives.thunk_op","equation",["thunk_op_def"]),
+    ("HOL4.semanticPrimitives.do_unsafe_index_arith","equation",["do_unsafe_index_arith_def"]),
+    ("HOL4.evaluate.do_eval_res","equation",["do_eval_res_def"])])]
 
 def check (key : String) (model : Json) (tables : List (String × Json)) : IO Unit := do
   let articles ← IO.ofExcept (model.getObjValAs? (List Json) "articles")
@@ -57,7 +149,7 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
     | _ => []
   unless parameters.mergeSort == expected.mergeSort do
     throw <| IO.userError s!"unexpected parameter list for {key}: {parameters}"
-  if key == "cakeMLReferences" then
+  if let some required := requirements.lookup key then
     let inst ← IO.ofExcept (model.getObjValAs? String "modelInstance")
     unless inst == "Hol2Lean.CakeML.Ref.staticModel" && !(model.getObjVal? "modelParameter").isOk do
       throw <| IO.userError "the expression fragment must supply its own closed static model"
@@ -67,70 +159,7 @@ def check (key : String) (model : Json) (tables : List (String × Json)) : IO Un
       return (n, ← IO.ofExcept p.getStr?)
     unless provided == [("Hol2Lean.CakeML.Expressions","Hol2Lean.CakeML.Ref.expressions")] do
       throw <| IO.userError s!"unexpected provider instances {provided}"
-    for (n,kind,laws) in [
-        ("HOL4.ast.Open","datatype",["exp_11","exp_distinct","exp_induction"]),
-        ("HOL4.ast.Assert","datatype",["exp_11","exp_distinct","exp_induction"]),
-        ("HOL4.ast.Equality","datatype",["ops_op_distinct"]),
-        ("HOL4.ast.PtrEq","datatype",["ops_op_distinct"]),
-        ("HOL4.ast.Aalloc","datatype",["ops_op_distinct"]),
-        ("HOL4.ast.StrScanEq","datatype",["ops_op_distinct"]),
-        ("HOL4.ast.Aw8ScanEq","datatype",["ops_op_distinct"]),
-        ("HOL4.ast.Arith","datatype",["prim_op_injective","prim_op_distinct"]),
-        ("HOL4.ast.FFI","datatype",["prim_op_injective","prim_op_distinct"]),
-        ("HOL4.ast.Aw8subBit","datatype",["prim_op_distinct"]),
-        ("HOL4.bool.the_value","datatype",["bool_ITSELF_UNIQUE"]),
-        ("HOL4.fcp.fcp_index","specification",["fcp_CART_EQ","fcp_FCP_BETA"]),
-        ("HOL4.fcp.dimindex","specification",["fcp_dimindex_def","fcp_index_one","fcp_index_bit0"]),
-        ("HOL4.words.w2n","equation",["words_w2n_def"]),
-        ("HOL4.words.n2w","equation",["words_n2w_def"]),
-        ("HOL4.int_bitwise.int_and","equation",["int_and_def"]),
-        ("HOL4.integer.int_div","specification",["integer_int_div"]),
-        ("HOL4.integer.int_quot","specification",["integer_int_quot"]),
-        ("HOL4.machine_ieee.fp64_add","arbitrary",[]),
-        ("HOL4.semanticPrimitives.do_arith","equation",["do_arith_def"]),
-        ("HOL4.semanticPrimitives.do_conversion","equation",["do_conversion_def"]),
-        ("HOL4.semanticPrimitives.do_test","equation",["do_test_def"]),
-        ("HOL4.semanticPrimitives.do_compare","equation",["do_compare_def"]),
-        ("HOL4.ffi.call_FFI","equation",["call_FFI_def"]),
-        ("HOL4.ffi.recordtype\\.ffi_state\\.seldef\\.oracle","specification",["prim_ffi_equal"]),
-        ("HOL4.typeSystem.type_e","specification",["type_e_rules","type_e_ind","type_e_cases"]),
-        ("HOL4.typeSystem.type_p","specification",["type_p_rules","type_p_ind","type_p_cases"]),
-        ("HOL4.typeSysProps.type_pes","equation",["type_pes_def"]),
-        ("HOL4.typeSystem.type_es","specification",["type_e_rules","type_e_ind","type_e_cases"]),
-        ("HOL4.typeSystem.type_op","specification",["ref_type_op","call_type_op","ops_type_op","prim_type_op"]),
-        ("HOL4.typeSystem.is_value","specification",["is_value_def"]),
-        ("HOL4.typeSystem.open_tenv","equation",["open_tenv_def"]),
-        ("HOL4.typeSystem.extend_dec_tenv","equation",["extend_dec_tenv_def"]),
-        ("HOL4.typeSystem.tveMask","equation",["tveMask_def"]),
-        ("HOL4.typeSystem.type_shape","equation",["type_shape_def"]),
-        ("HOL4.namespace.nsOpen","equation",["nsOpen_def"]),
-        ("HOL4.semanticPrimitives.do_app","specification",["ref_allocate","ref_read","ref_write","ref_bad_args",
-          "ops_do_app_misc","ops_do_app_vec","ops_do_app_arr","ops_do_app_str","ops_do_app_w8",
-          "prim_do_app","prim_do_app_bytes"]),
-        ("HOL4.evaluate.evaluate","specification",["ref_evaluate_app","call_evaluate","call_letrec",
-          "data_evaluate_raise","data_evaluate_con","data_evaluate_log","data_evaluate_if",
-          "match_evaluate_mat","match_evaluate_handle","match_evaluate_annotation",
-          "open_evaluate_open","open_evaluate_assert","ops_evaluate_ptreq","ops_evaluate_app","prim_evaluate_app"]),
-        ("HOL4.evaluate.evaluate_match","specification",["match_rows_nil","match_rows_cons"]),
-        ("HOL4.evaluate.dec_clock","equation",["dec_clock_def"]),
-        ("HOL4.semanticPrimitives.do_opapp","equation",["do_opapp_def"]),
-        ("HOL4.semanticPrimitives.build_rec_env","equation",["build_rec_env_def"]),
-        ("HOL4.semanticPrimitives.do_con_check","equation",["do_con_check_def"]),
-        ("HOL4.semanticPrimitives.build_conv","equation",["build_conv_def"]),
-        ("HOL4.semanticPrimitives.Boolv","equation",["Boolv_def"]),
-        ("HOL4.semanticPrimitives.do_log","equation",["do_log_def"]),
-        ("HOL4.semanticPrimitives.do_if","equation",["do_if_def"]),
-        ("HOL4.semanticPrimitives.can_pmatch_all","equation",["can_pmatch_all_def"]),
-        ("HOL4.semanticPrimitives.reorder_bindings","equation",["reorder_bindings_def"]),
-        ("HOL4.semanticPrimitives.open_dec_env","equation",["open_dec_env_def"]),
-        ("HOL4.semanticPrimitives.extend_dec_env","equation",["extend_dec_env_def"]),
-        ("HOL4.semanticPrimitives.check_shape","equation",["check_shape_def"]),
-        ("HOL4.semanticPrimitives.check_type","equation",["check_type_def"]),
-        ("HOL4.semanticPrimitives.v_to_list","equation",["v_to_list_def"]),
-        ("HOL4.semanticPrimitives.con_arity","equation",["con_arity_def"]),
-        ("HOL4.semanticPrimitives.do_eq","equation",["do_eq_def"]),
-        ("HOL4.semanticPrimitives.copy_array","equation",["copy_array_def"]),
-        ("HOL4.semanticPrimitives.recordtype\\.state\\.seldef\\.ptr_eq_oracle","specification",["ops_state_ptreq"])] do
+    for (n,kind,laws) in required do
       let some m := mappings.lookup n | throw <| IO.userError s!"missing reference mapping for {n}"
       let used ← IO.ofExcept (m.getObjValAs? (List String) "laws")
       unless (m.getObjValAs? String "kind").toOption == some kind && laws.all used.contains do

@@ -1,0 +1,73 @@
+=	'a 'a 0:bool 2:-> 2:->
+HOL4.ast.Aalloc	0:HOL4.ast.op
+HOL4.ast.AallocEmpty	0:HOL4.ast.op
+HOL4.ast.AallocFixed	0:HOL4.ast.op
+HOL4.ast.Alength	0:HOL4.ast.op
+HOL4.ast.AllocThunk	0:HOL4.ast.thunk_mode 0:HOL4.ast.thunk_op 2:->
+HOL4.ast.Andalso	0:HOL4.ast.lop
+HOL4.ast.Arith	0:HOL4.ast.arith 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.Asub	0:HOL4.ast.op
+HOL4.ast.Asub_unsafe	0:HOL4.ast.op
+HOL4.ast.Aupdate	0:HOL4.ast.op
+HOL4.ast.Aupdate_unsafe	0:HOL4.ast.op
+HOL4.ast.Aw8ScanEq	0:HOL4.ast.op
+HOL4.ast.Aw8ScanNeq	0:HOL4.ast.op
+HOL4.ast.Aw8alloc	0:HOL4.ast.op
+HOL4.ast.Aw8length	0:HOL4.ast.op
+HOL4.ast.Aw8sub	0:HOL4.ast.op
+HOL4.ast.Aw8subBit	0:HOL4.ast.op
+HOL4.ast.Aw8subBit_unsafe	0:HOL4.ast.op
+HOL4.ast.Aw8sub_unsafe	0:HOL4.ast.op
+HOL4.ast.Aw8update	0:HOL4.ast.op
+HOL4.ast.Aw8updateBit	0:HOL4.ast.op
+HOL4.ast.Aw8updateBit_unsafe	0:HOL4.ast.op
+HOL4.ast.Aw8update_unsafe	0:HOL4.ast.op
+HOL4.ast.ConfigGC	0:HOL4.ast.op
+HOL4.ast.CopyArrArr	0:HOL4.ast.op
+HOL4.ast.CopyArrVec	0:HOL4.ast.op
+HOL4.ast.CopyAw8Aw8	0:HOL4.ast.op
+HOL4.ast.CopyAw8Str	0:HOL4.ast.op
+HOL4.ast.CopyStrAw8	0:HOL4.ast.op
+HOL4.ast.CopyStrStr	0:HOL4.ast.op
+HOL4.ast.CopyVecArr	0:HOL4.ast.op
+HOL4.ast.CopyVecVec	0:HOL4.ast.op
+HOL4.ast.Env_id	0:HOL4.ast.op
+HOL4.ast.Equality	0:HOL4.ast.op
+HOL4.ast.Eval	0:HOL4.ast.op
+HOL4.ast.Explode	0:HOL4.ast.op
+HOL4.ast.FFI	0:HOL4.mlstring.mlstring 0:HOL4.ast.op 2:->
+HOL4.ast.ForceThunk	0:HOL4.ast.thunk_op
+HOL4.ast.FromTo	0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.Implode	0:HOL4.ast.op
+HOL4.ast.ListAppend	0:HOL4.ast.op
+HOL4.ast.Opapp	0:HOL4.ast.op
+HOL4.ast.Opassign	0:HOL4.ast.op
+HOL4.ast.Opderef	0:HOL4.ast.op
+HOL4.ast.Opref	0:HOL4.ast.op
+HOL4.ast.Orelse	0:HOL4.ast.lop
+HOL4.ast.PolyCompare	0:HOL4.ast.op
+HOL4.ast.PtrEq	0:HOL4.ast.op
+HOL4.ast.StrScanEq	0:HOL4.ast.op
+HOL4.ast.StrScanNeq	0:HOL4.ast.op
+HOL4.ast.Strcat	0:HOL4.ast.op
+HOL4.ast.Strlen	0:HOL4.ast.op
+HOL4.ast.Strsub	0:HOL4.ast.op
+HOL4.ast.Strsub_unsafe	0:HOL4.ast.op
+HOL4.ast.Test	0:HOL4.ast.test 0:HOL4.ast.prim_type 0:HOL4.ast.op 2:-> 2:->
+HOL4.ast.ThunkOp	0:HOL4.ast.thunk_op 0:HOL4.ast.op 2:->
+HOL4.ast.UnsafeIndexArith	0:HOL4.ast.arith 0:HOL4.ast.op 2:->
+HOL4.ast.UnsafeIndexTest	0:HOL4.ast.test 0:HOL4.ast.op 2:->
+HOL4.ast.UpdateThunk	0:HOL4.ast.thunk_mode 0:HOL4.ast.thunk_op 2:->
+HOL4.ast.VfromList	0:HOL4.ast.op
+HOL4.ast.Vlength	0:HOL4.ast.op
+HOL4.ast.Vsub	0:HOL4.ast.op
+HOL4.ast.Vsub_unsafe	0:HOL4.ast.op
+HOL4.ast.XorAw8Str_unsafe	0:HOL4.ast.op
+HOL4.ast.op_CASE	0:HOL4.ast.op 0:HOL4.ast.arith 0:HOL4.ast.prim_type 'a 2:-> 2:-> 0:HOL4.ast.arith 'a 2:-> 0:HOL4.ast.test 'a 2:-> 0:HOL4.ast.prim_type 0:HOL4.ast.prim_type 'a 2:-> 2:-> 'a 'a 'a 0:HOL4.ast.test 0:HOL4.ast.prim_type 'a 2:-> 2:-> 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 'a 0:HOL4.ast.thunk_op 'a 2:-> 'a 'a 0:HOL4.mlstring.mlstring 'a 2:-> 'a 'a 'a 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:-> 2:->
+HOL4.ast.thunk_op_CASE	0:HOL4.ast.thunk_op 0:HOL4.ast.thunk_mode 'a 2:-> 0:HOL4.ast.thunk_mode 'a 2:-> 'a 'a 2:-> 2:-> 2:-> 2:->
+HOL4.bool.!	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool./\\	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.?	'a 0:bool 2:-> 0:bool 2:->
+HOL4.bool.\\/	0:bool 0:bool 0:bool 2:-> 2:->
+HOL4.bool.~	0:bool 0:bool 2:->
+HOL4.min.==>	0:bool 0:bool 0:bool 2:-> 2:->
